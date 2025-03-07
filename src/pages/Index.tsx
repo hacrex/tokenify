@@ -29,18 +29,18 @@ const Index: React.FC = () => {
               {
                 step: '01',
                 title: 'Connect Wallet',
-                description: 'Link your Solana wallet to securely create and manage your tokens',
+                description: 'Link your Solana wallet to securely create and manage your tokens'
               },
               {
                 step: '02',
                 title: 'Configure Token',
-                description: 'Customize your token's name, symbol, supply, and other parameters',
+                description: 'Customize your token's name, symbol, supply, and other parameters'
               },
               {
                 step: '03',
                 title: 'Deploy & Share',
-                description: 'Launch your token on Solana and share it with the world',
-              },
+                description: 'Launch your token on Solana and share it with the world'
+              }
             ].map((item, index) => (
               <motion.div
                 key={index}
