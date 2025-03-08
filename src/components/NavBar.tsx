@@ -1,14 +1,17 @@
+
 import React, { useState, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { Menu, X, ChevronRight, Moon, Sun } from 'lucide-react';
+import { Menu, X, ChevronRight, Moon, Sun, Coins } from 'lucide-react';
 import WalletConnect from './WalletConnect';
+
 const NavBar: React.FC = () => {
   const isMobile = useIsMobile();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>('dark');
+
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
@@ -18,11 +21,13 @@ const NavBar: React.FC = () => {
       window.removeEventListener('scroll', handleScroll);
     };
   }, []);
+
   const toggleTheme = () => {
     const newTheme = theme === 'light' ? 'dark' : 'light';
     setTheme(newTheme);
     document.documentElement.classList.toggle('dark', newTheme === 'dark');
   };
+
   useEffect(() => {
     // Set initial theme based on system preference
     if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
@@ -33,6 +38,7 @@ const NavBar: React.FC = () => {
       document.documentElement.classList.remove('dark');
     }
   }, []);
+
   const navLinks = [{
     to: '/',
     label: 'Home'
@@ -40,9 +46,13 @@ const NavBar: React.FC = () => {
     to: '/create',
     label: 'Create Token'
   }, {
+    to: '/liquidity',
+    label: 'Create Liquidity'
+  }, {
     to: '/dashboard',
     label: 'Dashboard'
   }];
+
   return <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled ? 'py-3 bg-background/80 backdrop-blur-lg shadow-sm' : 'py-5 bg-transparent'}`}>
       <div className="container mx-auto px-6 flex items-center justify-between">
         <NavLink to="/" className="flex items-center gap-2 text-2xl font-semibold">
@@ -152,4 +162,5 @@ const NavBar: React.FC = () => {
       </AnimatePresence>
     </header>;
 };
+
 export default NavBar;
