@@ -1,16 +1,13 @@
-
 import React from 'react';
 import NavBar from './NavBar';
 import { motion } from 'framer-motion';
-
 interface LayoutProps {
   children: React.ReactNode;
 }
-
 const pageVariants = {
   initial: {
     opacity: 0,
-    y: 20,
+    y: 20
   },
   animate: {
     opacity: 1,
@@ -29,28 +26,20 @@ const pageVariants = {
     }
   }
 };
-
-const Layout: React.FC<LayoutProps> = ({ children }) => {
-  return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col">
+const Layout: React.FC<LayoutProps> = ({
+  children
+}) => {
+  return <div className="min-h-screen bg-background text-foreground flex flex-col">
       <NavBar />
-      <motion.main 
-        className="flex-grow"
-        initial="initial"
-        animate="animate"
-        exit="exit"
-        variants={pageVariants}
-      >
+      <motion.main className="flex-grow" initial="initial" animate="animate" exit="exit" variants={pageVariants}>
         {children}
       </motion.main>
       <footer className="py-8 px-6 md:px-12 border-t border-border/60">
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div>
-              <h3 className="text-lg font-medium mb-4">Tokenify</h3>
-              <p className="text-muted-foreground">
-                Create and deploy Solana tokens effortlessly with our intuitive platform.
-              </p>
+              <h3 className="text-lg font-medium mb-4">MemeByte.fun</h3>
+              <p className="text-muted-foreground">Create and deploy Meme tokens effortlessly with our intuitive platform.</p>
             </div>
             <div>
               <h3 className="text-lg font-medium mb-4">Resources</h3>
@@ -74,8 +63,6 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           </div>
         </div>
       </footer>
-    </div>
-  );
+    </div>;
 };
-
 export default Layout;
