@@ -47,7 +47,7 @@ const NavBar: React.FC = () => {
     label: 'Dashboard'
   }];
   return <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled ? 'py-3 bg-background/80 backdrop-blur-lg shadow-sm' : 'py-5 bg-transparent'}`}>
-      <div className="container mx-auto px-6 flex items-center justify-between">
+      <div className="container mx-auto flex items-center justify-between px-0">
         <NavLink to="/" className="flex items-center gap-2 text-2xl font-semibold">
           <motion.div initial={{
           opacity: 0,
@@ -57,7 +57,7 @@ const NavBar: React.FC = () => {
           scale: 1
         }} transition={{
           duration: 0.3
-        }} className="relative w-8 h-8 rounded-md bg-gradient-to-br from-solana-purple to-solana-green px-0 mx-0 my-0">
+        }} className="relative w-8 h-8 bg-gradient-to-br from-solana-purple to-solana-green px-0 mx-0 my-0 rounded-sm">
             <motion.div className="absolute inset-1 bg-background rounded" initial={{
             scale: 0
           }} animate={{
@@ -67,7 +67,7 @@ const NavBar: React.FC = () => {
             duration: 0.3
           }} />
           </motion.div>
-          <span className="text-gradient">MemeByte</span>
+          <span className="text-gradient font-normal">MemeByte</span>
         </NavLink>
 
         {!isMobile && <nav className="hidden md:flex items-center gap-8">
@@ -110,7 +110,7 @@ const NavBar: React.FC = () => {
             }} transition={{
               duration: 0.2
             }}>
-                {theme === 'dark' ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
+                {theme === 'dark' ? <Moon className="w-5 h-5px-0" /> : <Sun className="w-5 h-5" />}
               </motion.div>
             </AnimatePresence>
           </button>
@@ -118,7 +118,7 @@ const NavBar: React.FC = () => {
           <WalletConnect />
 
           {isMobile && <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="p-2 rounded-md hover:bg-muted transition-colors md:hidden" aria-label="Toggle menu">
-              {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {isMenuOpen ? <X className="w-6 h-6 my-0 rounded-lg" /> : <Menu className="w-6 h-6" />}
             </button>}
         </div>
       </div>
