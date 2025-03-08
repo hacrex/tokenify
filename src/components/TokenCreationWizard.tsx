@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { WandSparkles, ArrowLeft, ArrowRight, Check, AlertTriangle, Loader } from 'lucide-react';
@@ -17,6 +16,21 @@ export type TokenParams = {
   decimals: number;
   website?: string;
   description?: string;
+  logo?: string | null;
+  authorities?: {
+    freeze: boolean;
+    mint: boolean;
+    update: boolean;
+  };
+  socials?: {
+    twitter?: string;
+    telegram?: string;
+    discord?: string;
+    medium?: string;
+  };
+  creatorInfo?: {
+    name?: string;
+  };
 };
 
 export type WizardStepProps = {
@@ -38,10 +52,25 @@ const TokenCreationWizard: React.FC = () => {
   const [tokenParams, setTokenParams] = useState<TokenParams>({
     name: '',
     symbol: '',
-    supply: '1000000',
+    supply: '1000000000',
     decimals: 9,
     website: '',
     description: '',
+    logo: null,
+    authorities: {
+      freeze: false,
+      mint: false,
+      update: false,
+    },
+    socials: {
+      twitter: '',
+      telegram: '',
+      discord: '',
+      medium: '',
+    },
+    creatorInfo: {
+      name: 'CoinLauncher',
+    },
   });
   
   const updateTokenParams = (params: Partial<TokenParams>) => {

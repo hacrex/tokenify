@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { WizardStepProps } from '@/components/TokenCreationWizard';
-import { Circle, CheckCircle2, Info, AlertTriangle, Edit } from 'lucide-react';
+import { Circle, CheckCircle2, Info, AlertTriangle, Edit, LockIcon, PlusCircle, Pencil, LinkIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
 import { Separator } from '@/components/ui/separator';
@@ -26,7 +26,15 @@ const ReviewStep: React.FC<WizardStepProps> = ({
       </div>
       
       <div className="space-y-5 mb-8">
-        <div className="grid md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {tokenParams.logo && (
+            <div className="md:col-span-2 flex justify-center mb-2">
+              <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-primary/20">
+                <img src={tokenParams.logo} alt="Token Logo" className="w-full h-full object-cover" />
+              </div>
+            </div>
+          )}
+          
           <InfoItem 
             label="Token Name" 
             value={tokenParams.name}
@@ -55,9 +63,58 @@ const ReviewStep: React.FC<WizardStepProps> = ({
           <InfoItem 
             label="Description" 
             value={tokenParams.description || "Not specified"} 
-            isRequired={false}
+            isRequired
           />
         </div>
+        
+        <Separator className="my-6" />
+        
+        <div>
+          <h3 className="font-medium mb-3">Token Authorities</h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <AuthorityItem 
+              name="Freeze Authority" 
+              enabled={tokenParams.authorities?.freeze || false}
+              icon={<LockIcon className="h-4 w-4" />}
+            />
+            <AuthorityItem 
+              name="Mint Authority" 
+              enabled={tokenParams.authorities?.mint || false}
+              icon={<PlusCircle className="h-4 w-4" />}
+            />
+            <AuthorityItem 
+              name="Update Authority" 
+              enabled={tokenParams.authorities?.update || false}
+              icon={<Pencil className="h-4 w-4" />}
+            />
+          </div>
+        </div>
+        
+        {(tokenParams.socials?.twitter || 
+          tokenParams.socials?.telegram || 
+          tokenParams.socials?.discord || 
+          tokenParams.socials?.medium) && (
+          <>
+            <Separator className="my-6" />
+            <div>
+              <h3 className="font-medium mb-3">Social Links</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {tokenParams.socials?.twitter && (
+                  <InfoItem label="Twitter" value={tokenParams.socials.twitter} isRequired={false} />
+                )}
+                {tokenParams.socials?.telegram && (
+                  <InfoItem label="Telegram" value={tokenParams.socials.telegram} isRequired={false} />
+                )}
+                {tokenParams.socials?.discord && (
+                  <InfoItem label="Discord" value={tokenParams.socials.discord} isRequired={false} />
+                )}
+                {tokenParams.socials?.medium && (
+                  <InfoItem label="Medium" value={tokenParams.socials.medium} isRequired={false} />
+                )}
+              </div>
+            </div>
+          </>
+        )}
         
         <Separator className="my-6" />
         
@@ -109,6 +166,32 @@ const InfoItem: React.FC<InfoItemProps> = ({ label, value, isRequired }) => {
       </div>
       <div className="font-medium">
         {value || <span className="text-muted-foreground">Not provided</span>}
+      </div>
+    </div>
+  );
+};
+
+interface AuthorityItemProps {
+  name: string;
+  enabled: boolean;
+  icon: React.ReactNode;
+}
+
+const AuthorityItem: React.FC<AuthorityItemProps> = ({ name, enabled, icon }) => {
+  return (
+    <div className={`p-3 rounded-md border ${enabled ? 'border-primary/30 bg-primary/5' : 'border-border bg-muted/30'}`}>
+      <div className="flex items-center gap-2">
+        <div className={`${enabled ? 'text-primary' : 'text-muted-foreground'}`}>
+          {icon}
+        </div>
+        <div className="text-sm font-medium">{name}</div>
+      </div>
+      <div className="mt-1 text-xs">
+        {enabled ? (
+          <span className="text-primary-foreground/70">Enabled</span>
+        ) : (
+          <span className="text-muted-foreground">Disabled</span>
+        )}
       </div>
     </div>
   );
