@@ -90,9 +90,10 @@ const TokenCreationWizard: React.FC = () => {
 
   const currentTitle = steps[currentStep]?.title || '';
   
+  // Fix the type error by ensuring canProceed is always a boolean
   const canProceed = 
-    (currentStep === 0 && connectedWallet) ||
-    (currentStep === 1 && tokenParams.name && tokenParams.symbol && tokenParams.supply) ||
+    (currentStep === 0 && Boolean(connectedWallet)) ||
+    (currentStep === 1 && Boolean(tokenParams.name) && Boolean(tokenParams.symbol) && Boolean(tokenParams.supply)) ||
     currentStep > 1;
   
   return (
