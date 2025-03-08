@@ -1,20 +1,20 @@
-
 import React from 'react';
 import Layout from '@/components/Layout';
 import TokenCreationWizard from '@/components/TokenCreationWizard';
 import { motion } from 'framer-motion';
-
 const Create: React.FC = () => {
-  return (
-    <Layout>
+  return <Layout>
       <div className="container mx-auto px-4 py-8 md:py-12">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-8"
-        >
-          <h1 className="text-3xl md:text-4xl font-bold mb-3">Create Your Token</h1>
+        <motion.div initial={{
+        opacity: 0,
+        y: 20
+      }} animate={{
+        opacity: 1,
+        y: 0
+      }} transition={{
+        duration: 0.5
+      }} className="text-center mb-8">
+          <h1 className="text-3xl md:text-4xl font-bold mb-3 my-[40px] px-[20px]">Create Your Token</h1>
           <p className="text-muted-foreground max-w-2xl mx-auto">
             Launch your own Solana token in minutes with our easy-to-use platform
           </p>
@@ -22,8 +22,6 @@ const Create: React.FC = () => {
         
         <TokenCreationWizard />
       </div>
-    </Layout>
-  );
+    </Layout>;
 };
-
 export default Create;
