@@ -70,7 +70,7 @@ const NavBar: React.FC = () => {
           <span className="text-gradient font-normal">MemeByte</span>
         </NavLink>
 
-        {!isMobile && <nav className="hidden md:flex items-center gap-8">
+        {!isMobile && <nav className="hidden md:flex items-center gap-8 py-0 px-[4px]">
             {navLinks.map(({
           to,
           label
