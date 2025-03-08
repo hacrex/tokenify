@@ -10,7 +10,7 @@ interface AuthoritiesSectionProps {
     mint: boolean;
     update: boolean;
   };
-  handleAuthorityChange: (authority: keyof typeof authorities) => void;
+  handleAuthorityChange: (authority: keyof TokenParams['authorities']) => void;
 }
 
 const TokenAuthoritiesSection: React.FC<AuthoritiesSectionProps> = ({
