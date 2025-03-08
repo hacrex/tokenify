@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Layout from '@/components/Layout';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
@@ -18,6 +18,26 @@ const Liquidity: React.FC = () => {
   const [selectedToken, setSelectedToken] = useState<string>('');
   const [isWalletConnected, setIsWalletConnected] = useState(false);
   const { toast } = useToast();
+
+  // Check wallet connection status whenever WalletConnect state might change
+  useEffect(() => {
+    // We'll monitor for any wallet connection events
+    const checkWalletStatus = () => {
+      // For the demo, we're just checking local storage (mock implementation)
+      const connected = localStorage.getItem('walletConnected') === 'true';
+      setIsWalletConnected(connected);
+    };
+    
+    // Initial check
+    checkWalletStatus();
+    
+    // Set up event listener for wallet connection changes
+    window.addEventListener('walletConnectionChanged', checkWalletStatus);
+    
+    return () => {
+      window.removeEventListener('walletConnectionChanged', checkWalletStatus);
+    };
+  }, []);
 
   const handleTokenSelect = (value: string) => {
     setSelectedToken(value);
@@ -63,10 +83,6 @@ const Liquidity: React.FC = () => {
     { value: 'usdc', label: 'USDC' },
     { value: 'ray', label: 'Raydium (RAY)' },
   ];
-
-  const checkWalletConnection = (connected: boolean) => {
-    setIsWalletConnected(connected);
-  };
 
   return (
     <Layout>
@@ -116,7 +132,7 @@ const Liquidity: React.FC = () => {
                   <p className="mb-4 text-sm text-muted-foreground">
                     Please connect your wallet to view your Raydium pools.
                   </p>
-                  <WalletConnect onConnect={() => checkWalletConnection(true)} />
+                  <WalletConnect />
                 </div>
               )}
               
