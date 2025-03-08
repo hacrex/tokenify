@@ -7,7 +7,7 @@ const Dashboard: React.FC = () => {
   return <Layout>
       <div className="container mx-auto px-4 py-12 my-[40px]">
         <div className="flex justify-between items-center mb-8">
-          <h1 className="text-3xl md:text-4xl font-bold mb-3 my-[40px] px-[20px] text-gradient">My Tokens</h1>
+          <h1 className="text-3xl md:text-4xl font-bold mb-3 text-gradient mx-[240px] my-[39px] px-[50px] py-0">My Tokens</h1>
         </div>
         
         <div className="bg-card rounded-xl shadow-sm border border-border p-6">
