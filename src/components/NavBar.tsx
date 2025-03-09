@@ -67,7 +67,7 @@ const NavBar: React.FC = () => {
             duration: 0.3
           }} />
           </motion.div>
-          <span className="text-gradient font-extrabold text-2xl">MemeByte</span>
+          <span className="text-gradient font-extrabold text-2xl">Meme Byte</span>
         </NavLink>
 
         {!isMobile && <nav className="hidden md:flex items-center gap-8 py-0 px-[4px]">
