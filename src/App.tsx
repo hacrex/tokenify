@@ -10,14 +10,18 @@ import Dashboard from "./pages/Dashboard";
 import Liquidity from "./pages/Liquidity";
 import NotFound from "./pages/NotFound";
 
+// Create a new query client instance
 const queryClient = new QueryClient();
+
+// Get the base URL from the environment or default to '/'
+const baseUrl = import.meta.env.BASE_URL || '/';
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
       <Sonner />
-      <BrowserRouter>
+      <BrowserRouter basename={baseUrl}>
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/create" element={<Create />} />
