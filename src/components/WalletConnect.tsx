@@ -223,7 +223,7 @@ const WalletConnect: React.FC<WalletConnectProps> = ({
           </div>
           <span className="text-sm font-medium">{shortenedAddress}</span>
           <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isDropdownOpen ? 'rotate-180' : ''}`} />
-        </button> : <Button onClick={() => setIsDropdownOpen(!isDropdownOpen)} className="relative overflow-hidden button-glow my-0 mx-0 py-0 text-center px-[3px] font-bold rounded-sm">
+        </button> : <Button onClick={() => setIsDropdownOpen(!isDropdownOpen)} className="relative overflow-hidden button-glow mx-0 py-0 rounded-sm font-semibold text-xs text-center my-[8px] px-[4px]">
           <span className="mr-2 my-0 font-normal">
             <Wallet className="w-4 h-4" />
           </span>
