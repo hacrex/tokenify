@@ -47,7 +47,7 @@ const NavBar: React.FC = () => {
     label: 'Dashboard'
   }];
   return <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled ? 'py-3 bg-background/80 backdrop-blur-lg shadow-sm' : 'py-5 bg-transparent'}`}>
-      <div className="container mx-auto flex items-center justify-between py-0 px-0">
+      <div className="container flex items-center justify-between py-[4px] my-0 mx-0 px-0">
         <NavLink to="/" className="flex items-center gap-2 text-2xl font-semibold">
           <motion.div initial={{
           opacity: 0,
@@ -95,7 +95,7 @@ const NavBar: React.FC = () => {
               </NavLink>)}
           </nav>}
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 py-0 text-gradient">
           <button onClick={toggleTheme} className="p-2 rounded-full hover:bg-muted transition-colors" aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}>
             <AnimatePresence mode="wait" initial={false}>
               <motion.div key={theme} initial={{
@@ -110,14 +110,14 @@ const NavBar: React.FC = () => {
             }} transition={{
               duration: 0.2
             }}>
-                {theme === 'dark' ? <Moon className="w-5 h-5px-0" /> : <Sun className="w-5 h-5" />}
+                {theme === 'dark' ? <Moon className="w-5 h-5px-0 py-0 my-0 rounded-sm" /> : <Sun className="w-5 h-5" />}
               </motion.div>
             </AnimatePresence>
           </button>
 
           <WalletConnect />
 
-          {isMobile && <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="p-2 rounded-md hover:bg-muted transition-colors md:hidden" aria-label="Toggle menu">
+          {isMobile && <button onClick={() => setIsMenuOpen(!isMenuOpen)} aria-label="Toggle menu" className="p-2 rounded-md hover:bg-muted transition-colors md:hidden px-0 py-0">
               {isMenuOpen ? <X className="w-6 h-6 my-0 rounded-lg" /> : <Menu className="w-6 h-6" />}
             </button>}
         </div>
