@@ -4,7 +4,6 @@ import { Wallet, ChevronDown, ExternalLink, Copy, Check, LogOut } from 'lucide-r
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 
-// Define the wallet adapter interfaces - in production, this would use real Solana wallet adapters
 interface WalletAdapter {
   id: string;
   name: string;
@@ -18,25 +17,20 @@ const MOCK_WALLETS: WalletAdapter[] = [{
   name: 'Phantom',
   logo: '🌗',
   connect: async () => {
-    // In production: return await window.phantom?.solana.connect() 
     console.log('Connecting to Phantom wallet...');
-    // Simulate successful connection
     localStorage.setItem('walletConnected', 'true');
     localStorage.setItem('connectedWallet', 'phantom');
     localStorage.setItem('walletPublicKey', 'FZLEu1A3mSg8KriNRdCxw5dPNCqMaDhHDVYQXtsJe1y2');
 
-    // Dispatch a custom event that wallet connection changed
     window.dispatchEvent(new Event('walletConnectionChanged'));
     return true;
   },
   disconnect: async () => {
-    // In production: await window.phantom?.solana.disconnect()
     console.log('Disconnecting from Phantom wallet...');
     localStorage.removeItem('walletConnected');
     localStorage.removeItem('connectedWallet');
     localStorage.removeItem('walletPublicKey');
 
-    // Dispatch a custom event that wallet connection changed
     window.dispatchEvent(new Event('walletConnectionChanged'));
   }
 }, {
@@ -44,25 +38,20 @@ const MOCK_WALLETS: WalletAdapter[] = [{
   name: 'Solflare',
   logo: '🔆',
   connect: async () => {
-    // In production: Similar to Phantom but for Solflare
     console.log('Connecting to Solflare wallet...');
-    // Simulate successful connection
     localStorage.setItem('walletConnected', 'true');
     localStorage.setItem('connectedWallet', 'solflare');
     localStorage.setItem('walletPublicKey', 'FZLEu1A3mSg8KriNRdCxw5dPNCqMaDhHDVYQXtsJe1y2');
 
-    // Dispatch a custom event that wallet connection changed
     window.dispatchEvent(new Event('walletConnectionChanged'));
     return true;
   },
   disconnect: async () => {
-    // In production: await solflareWallet.disconnect()
     console.log('Disconnecting from Solflare wallet...');
     localStorage.removeItem('walletConnected');
     localStorage.removeItem('connectedWallet');
     localStorage.removeItem('walletPublicKey');
 
-    // Dispatch a custom event that wallet connection changed
     window.dispatchEvent(new Event('walletConnectionChanged'));
   }
 }, {
@@ -70,31 +59,28 @@ const MOCK_WALLETS: WalletAdapter[] = [{
   name: 'Backpack',
   logo: '🎒',
   connect: async () => {
-    // In production: Similar but for Backpack
     console.log('Connecting to Backpack wallet...');
-    // Simulate successful connection
     localStorage.setItem('walletConnected', 'true');
     localStorage.setItem('connectedWallet', 'backpack');
     localStorage.setItem('walletPublicKey', 'FZLEu1A3mSg8KriNRdCxw5dPNCqMaDhHDVYQXtsJe1y2');
 
-    // Dispatch a custom event that wallet connection changed
     window.dispatchEvent(new Event('walletConnectionChanged'));
     return true;
   },
   disconnect: async () => {
-    // In production: await backpackWallet.disconnect()
     console.log('Disconnecting from Backpack wallet...');
     localStorage.removeItem('walletConnected');
     localStorage.removeItem('connectedWallet');
     localStorage.removeItem('walletPublicKey');
 
-    // Dispatch a custom event that wallet connection changed
     window.dispatchEvent(new Event('walletConnectionChanged'));
   }
 }];
+
 interface WalletConnectProps {
   onConnect?: (walletId: string) => void;
 }
+
 const WalletConnect: React.FC<WalletConnectProps> = ({
   onConnect
 }) => {
@@ -107,11 +93,9 @@ const WalletConnect: React.FC<WalletConnectProps> = ({
     toast
   } = useToast();
 
-  // The wallet address would come from the connected wallet
   const [walletAddress, setWalletAddress] = useState<string | null>(null);
   const shortenedAddress = walletAddress ? `${walletAddress.slice(0, 4)}...${walletAddress.slice(-4)}` : '';
 
-  // Check if wallet is already connected on mount
   useEffect(() => {
     const savedWallet = localStorage.getItem('connectedWallet');
     const savedPublicKey = localStorage.getItem('walletPublicKey');
@@ -131,6 +115,7 @@ const WalletConnect: React.FC<WalletConnectProps> = ({
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, []);
+
   const connectWallet = async (walletId: string) => {
     setSelectedWallet(walletId);
     toast({
@@ -138,7 +123,6 @@ const WalletConnect: React.FC<WalletConnectProps> = ({
       description: "Waiting for wallet approval"
     });
 
-    // Find the wallet adapter
     const walletAdapter = MOCK_WALLETS.find(w => w.id === walletId);
     if (!walletAdapter) {
       toast({
@@ -149,18 +133,16 @@ const WalletConnect: React.FC<WalletConnectProps> = ({
       return;
     }
     try {
-      // Connect to wallet
       const success = await walletAdapter.connect();
       if (success) {
         setConnectedWallet(walletId);
-        setWalletAddress('FZLEu1A3mSg8KriNRdCxw5dPNCqMaDhHDVYQXtsJe1y2'); // In production, this would be the actual public key
+        setWalletAddress('FZLEu1A3mSg8KriNRdCxw5dPNCqMaDhHDVYQXtsJe1y2');
         setIsDropdownOpen(false);
         toast({
           title: "Connected",
           description: `Successfully connected to ${walletAdapter.name}`
         });
 
-        // Notify parent component about successful connection
         if (onConnect) {
           onConnect(walletId);
         }
@@ -174,6 +156,7 @@ const WalletConnect: React.FC<WalletConnectProps> = ({
       });
     }
   };
+
   const disconnectWallet = async () => {
     const walletToDisconnect = MOCK_WALLETS.find(w => w.id === connectedWallet);
     if (!walletToDisconnect) {
@@ -198,6 +181,7 @@ const WalletConnect: React.FC<WalletConnectProps> = ({
       });
     }
   };
+
   const copyAddress = () => {
     if (walletAddress) {
       navigator.clipboard.writeText(walletAddress);
@@ -211,11 +195,13 @@ const WalletConnect: React.FC<WalletConnectProps> = ({
       }, 2000);
     }
   };
+
   const viewOnExplorer = () => {
     if (walletAddress) {
       window.open(`https://explorer.solana.com/address/${walletAddress}`, '_blank');
     }
   };
+
   return <div ref={dropdownRef} className="relative z-10 px-0 ">
       {connectedWallet ? <button onClick={() => setIsDropdownOpen(!isDropdownOpen)} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-gradient-to-r from-primary/10 to-secondary/10 hover:from-primary/20 hover:to-secondary/20 transition-colors border border-border/60">
           <div className="text-xl">
@@ -223,11 +209,11 @@ const WalletConnect: React.FC<WalletConnectProps> = ({
           </div>
           <span className="text-sm font-medium">{shortenedAddress}</span>
           <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isDropdownOpen ? 'rotate-180' : ''}`} />
-        </button> : <Button onClick={() => setIsDropdownOpen(!isDropdownOpen)} className="relative overflow-hidden button-glow mx-0 py-0 rounded-sm font-semibold text-xs text-center my-[8px] px-[4px] text-gradient">
+        </button> : <Button onClick={() => setIsDropdownOpen(!isDropdownOpen)} className="relative overflow-hidden bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 transition-all duration-300 mx-0 py-0 rounded-sm font-semibold text-xs text-center my-[8px] px-[4px]">
           <span className="mr-2 my-0 font-normal">
-            <Wallet className="w-4 h-4" />
+            <Wallet className="w-4 h-4 text-white" />
           </span>
-          Connect Wallet
+          <span className="text-white">Connect Wallet</span>
         </Button>}
       
       <AnimatePresence>
@@ -313,4 +299,5 @@ const WalletConnect: React.FC<WalletConnectProps> = ({
       </AnimatePresence>
     </div>;
 };
+
 export default WalletConnect;
