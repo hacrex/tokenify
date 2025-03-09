@@ -216,7 +216,7 @@ const WalletConnect: React.FC<WalletConnectProps> = ({
       window.open(`https://explorer.solana.com/address/${walletAddress}`, '_blank');
     }
   };
-  return <div ref={dropdownRef} className="relative z-10 px-0 text-gradient">
+  return <div ref={dropdownRef} className="relative z-10 px-0 ">
       {connectedWallet ? <button onClick={() => setIsDropdownOpen(!isDropdownOpen)} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-gradient-to-r from-primary/10 to-secondary/10 hover:from-primary/20 hover:to-secondary/20 transition-colors border border-border/60">
           <div className="text-xl">
             {MOCK_WALLETS.find(w => w.id === connectedWallet)?.logo}
