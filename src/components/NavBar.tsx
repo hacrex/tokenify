@@ -47,7 +47,7 @@ const NavBar: React.FC = () => {
     label: 'Dashboard'
   }];
   return <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled ? 'py-3 bg-background/80 backdrop-blur-lg shadow-sm' : 'py-5 bg-transparent'}`}>
-      <div className="container flex items-center justify-between my-0 mx-0 px-0 py-0">
+      <div className="container flex items-center justify-between py-[21px] my-[24px] mx-[25px] px-0">
         <NavLink to="/" className="flex items-center gap-2 text-2xl font-semibold">
           <motion.div initial={{
           opacity: 0,
