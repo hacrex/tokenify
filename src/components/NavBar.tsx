@@ -95,7 +95,7 @@ const NavBar: React.FC = () => {
               </NavLink>)}
           </nav>}
 
-        <div className="flex items-center gap-3 py-0 text-gradient">
+        <div className="flex items-center gap-3 py-0 ">
           <button onClick={toggleTheme} className="p-2 rounded-full hover:bg-muted transition-colors" aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}>
             <AnimatePresence mode="wait" initial={false}>
               <motion.div key={theme} initial={{
