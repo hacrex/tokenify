@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { WizardStepProps } from '@/components/TokenCreationWizard';
 import { CheckCircle2, ExternalLink, Copy, Share } from 'lucide-react';
@@ -8,14 +9,17 @@ import { Link } from 'react-router-dom';
 
 interface ConfirmationStepProps extends WizardStepProps {
   txnHash: string | null;
+  mintAddress?: string | null;
 }
 
 const ConfirmationStep: React.FC<ConfirmationStepProps> = ({ 
   tokenParams,
   txnHash,
+  mintAddress,
 }) => {
   const { toast } = useToast();
   const [isCopied, setIsCopied] = React.useState(false);
+  const [isMintCopied, setIsMintCopied] = React.useState(false);
   
   const copyTxnHash = () => {
     if (txnHash) {
@@ -31,9 +35,29 @@ const ConfirmationStep: React.FC<ConfirmationStepProps> = ({
     }
   };
   
+  const copyMintAddress = () => {
+    if (mintAddress) {
+      navigator.clipboard.writeText(mintAddress);
+      setIsMintCopied(true);
+      
+      toast({
+        title: "Copied to clipboard",
+        description: "Token mint address copied to clipboard",
+      });
+      
+      setTimeout(() => setIsMintCopied(false), 2000);
+    }
+  };
+  
   const viewOnExplorer = () => {
     // Open Solana explorer (devnet) in a new tab
     window.open(`https://explorer.solana.com/tx/${txnHash}?cluster=devnet`, '_blank');
+  };
+  
+  const viewTokenOnExplorer = () => {
+    if (mintAddress) {
+      window.open(`https://explorer.solana.com/address/${mintAddress}?cluster=devnet`, '_blank');
+    }
   };
   
   return (
@@ -52,6 +76,37 @@ const ConfirmationStep: React.FC<ConfirmationStepProps> = ({
           Your token <span className="font-medium">{tokenParams.name} ({tokenParams.symbol})</span> has been created with a total supply of {Number(tokenParams.supply).toLocaleString()}.
         </p>
       </motion.div>
+      
+      {mintAddress && (
+        <div className="bg-muted/30 p-4 rounded-lg mb-6">
+          <div className="text-sm text-muted-foreground mb-1">Token Mint Address</div>
+          <div className="flex items-center justify-between">
+            <div className="font-medium font-mono text-sm truncate">
+              {mintAddress}
+            </div>
+            <div className="flex items-center gap-1">
+              <button
+                onClick={copyMintAddress}
+                className="p-1.5 rounded-md hover:bg-muted transition-colors"
+                aria-label="Copy mint address"
+              >
+                {isMintCopied ? (
+                  <CheckCircle2 className="w-4 h-4 text-green-500" />
+                ) : (
+                  <Copy className="w-4 h-4" />
+                )}
+              </button>
+              <button
+                onClick={viewTokenOnExplorer}
+                className="p-1.5 rounded-md hover:bg-muted transition-colors"
+                aria-label="View on explorer"
+              >
+                <ExternalLink className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       
       <div className="bg-muted/30 p-4 rounded-lg mb-6">
         <div className="text-sm text-muted-foreground mb-1">Transaction Hash</div>
@@ -113,7 +168,9 @@ const ConfirmationStep: React.FC<ConfirmationStepProps> = ({
               navigator.share({
                 title: `My ${tokenParams.name} Token`,
                 text: `Check out my new token ${tokenParams.name} (${tokenParams.symbol}) on Solana!`,
-                url: `https://explorer.solana.com/tx/${txnHash}`,
+                url: mintAddress 
+                  ? `https://explorer.solana.com/address/${mintAddress}?cluster=devnet`
+                  : `https://explorer.solana.com/tx/${txnHash}?cluster=devnet`,
               }).catch((error) => console.log('Error sharing', error));
             } else {
               copyTxnHash();

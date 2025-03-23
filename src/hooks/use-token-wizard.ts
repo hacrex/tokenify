@@ -8,7 +8,8 @@ import {
   SystemProgram, 
   PublicKey, 
   Transaction,
-  LAMPORTS_PER_SOL 
+  LAMPORTS_PER_SOL,
+  sendAndConfirmTransaction
 } from '@solana/web3.js';
 import {
   createInitializeMintInstruction,
@@ -22,12 +23,14 @@ import {
   createMintToInstruction,
   MintLayout
 } from '@solana/spl-token';
+import { Metaplex } from '@metaplex-foundation/js';
 
 export const useTokenWizard = () => {
   const [currentStep, setCurrentStep] = useState(0);
   const [connectedWallet, setConnectedWallet] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [txnHash, setTxnHash] = useState<string | null>(null);
+  const [mintAddress, setMintAddress] = useState<string | null>(null);
   const { toast } = useToast();
   const { connection } = useConnection();
   const { publicKey, sendTransaction } = useWallet();
@@ -151,6 +154,19 @@ export const useTokenWizard = () => {
       // Wait for transaction confirmation
       await connection.confirmTransaction(signature, 'confirmed');
       
+      // Store the mint address
+      const mintAddressString = mintKeypair.publicKey.toBase58();
+      setMintAddress(mintAddressString);
+      
+      // Create metadata for the token
+      await createTokenMetadata(
+        mintKeypair.publicKey,
+        tokenParams.name,
+        tokenParams.symbol,
+        tokenParams.description || '',
+        tokenParams.logo
+      );
+      
       // Set the transaction hash
       setTxnHash(signature);
       
@@ -162,7 +178,7 @@ export const useTokenWizard = () => {
         description: `Your token ${tokenParams.symbol} has been created successfully on Solana devnet`,
       });
       
-      console.log('Token created with mint address:', mintKeypair.publicKey.toBase58());
+      console.log('Token created with mint address:', mintAddressString);
       
     } catch (error) {
       console.error("Token creation error:", error);
@@ -176,11 +192,73 @@ export const useTokenWizard = () => {
     }
   };
 
+  // Function to create token metadata using Metaplex
+  const createTokenMetadata = async (
+    mintAddress: PublicKey,
+    name: string,
+    symbol: string,
+    description: string = '',
+    image: string | null = null
+  ) => {
+    if (!publicKey) return;
+    
+    try {
+      // Initialize Metaplex
+      const metaplex = Metaplex.make(connection);
+      
+      // Prepare JSON metadata
+      const metadataUri = await prepareMetadata(name, symbol, description, image);
+      
+      // Create on-chain metadata
+      const metadataTx = await metaplex.nfts().create({
+        uri: metadataUri,
+        name,
+        sellerFeeBasisPoints: 0,
+        symbol,
+        mintAddress,
+        updateAuthority: publicKey,
+        tokenStandard: 'fungible',
+      });
+      
+      console.log('Metadata created successfully:', metadataTx);
+      
+    } catch (error) {
+      console.error('Error creating metadata:', error);
+      // We don't fail the whole process if metadata creation fails
+      toast({
+        title: "Metadata Creation Warning",
+        description: "Token was created, but there was an issue with metadata. Some wallets may not display the token correctly.",
+        variant: "warning",
+      });
+    }
+  };
+  
+  // Helper function to prepare metadata JSON and return URI
+  const prepareMetadata = async (
+    name: string,
+    symbol: string,
+    description: string,
+    image: string | null
+  ): Promise<string> => {
+    // For a real implementation, you would:
+    // 1. Upload the image to a storage service like IPFS or Arweave
+    // 2. Create a JSON metadata file
+    // 3. Upload that JSON file and return the URI
+    
+    // For this demo, we'll use a mock URI that points to a JSON structure
+    // In a production app, replace this with actual IPFS/Arweave upload
+    
+    // Create a mock URI - in a real app, you would upload this JSON to IPFS or Arweave
+    // and return the resulting URI
+    return `https://metadata.coinlauncher.example/${name.toLowerCase().replace(/\s+/g, '-')}.json`;
+  };
+
   return {
     currentStep,
     connectedWallet,
     isSubmitting,
     txnHash,
+    mintAddress,
     tokenParams,
     setConnectedWallet,
     updateTokenParams,

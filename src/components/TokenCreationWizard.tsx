@@ -20,6 +20,7 @@ const TokenCreationWizard: React.FC = () => {
     connectedWallet,
     isSubmitting,
     txnHash,
+    mintAddress,
     tokenParams,
     setConnectedWallet,
     updateTokenParams,
@@ -83,6 +84,7 @@ const TokenCreationWizard: React.FC = () => {
           connectedWallet={connectedWallet}
           setConnectedWallet={setConnectedWallet}
           txnHash={txnHash}
+          mintAddress={mintAddress}
         />
       ),
     },
