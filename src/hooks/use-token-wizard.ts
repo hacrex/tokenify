@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { TokenParams } from '@/types/token';
@@ -22,6 +23,7 @@ import {
   createMintToInstruction,
   MintLayout
 } from '@solana/spl-token';
+import { Metaplex } from '@metaplex-foundation/js';
 
 export const useTokenWizard = () => {
   const [currentStep, setCurrentStep] = useState(0);
@@ -152,6 +154,15 @@ export const useTokenWizard = () => {
         symbol: tokenParams.symbol
       });
       
+      // After creating the token, create and register the token metadata
+      await createTokenMetadata(
+        mintKeypair.publicKey,
+        tokenParams.name,
+        tokenParams.symbol,
+        tokenParams.description || '',
+        tokenParams.logo
+      );
+      
       setTxnHash(signature);
       
       setCurrentStep(currentStep + 1);
@@ -185,32 +196,81 @@ export const useTokenWizard = () => {
     if (!publicKey) return;
     
     try {
-      console.log('Would create metadata for token:', {
+      console.log('Creating metadata for token:', {
         mint: mintAddress.toBase58(),
         name,
         symbol,
         description,
         imageUrl: image
       });
+      
+      // Initialize Metaplex with the connection
+      const metaplex = new Metaplex(connection);
+      
+      // Set the identity to use for the metadata creation
+      metaplex.identity().setIdentity({
+        publicKey: publicKey,
+        signTransaction: async (tx) => {
+          tx.feePayer = publicKey;
+          return tx;
+        },
+        signAllTransactions: async (txs) => {
+          return txs.map(tx => {
+            tx.feePayer = publicKey;
+            return tx;
+          });
+        },
+      });
+      
+      // Create token metadata
+      const { uri } = await metaplex.nfts().uploadMetadata({
+        name: name,
+        symbol: symbol,
+        description: description,
+        image: image || undefined,
+        external_url: tokenParams.website || undefined,
+        properties: {
+          creators: [{
+            address: publicKey.toBase58(),
+            share: 100,
+          }],
+        },
+      });
+      
+      console.log('Metadata URI:', uri);
+      
+      // Create on-chain metadata
+      const { response } = await metaplex.nfts().createSft({
+        uri,
+        name,
+        symbol,
+        sellerFeeBasisPoints: 0,
+        updateAuthority: publicKey,
+        mintAuthority: publicKey,
+        tokenStandard: 'Fungible',
+        decimals: tokenParams.decimals,
+        mint: mintAddress,
+      });
+      
+      console.log('Metadata created with transaction:', response.signature);
+      
+      toast({
+        title: "Metadata Created",
+        description: "Token metadata has been registered successfully",
+      });
+      
+      return response.signature;
     } catch (error) {
-      console.error('Error with token metadata:', error);
+      console.error('Error creating token metadata:', error);
       toast({
         title: "Metadata Warning",
         description: "Token was created, but there was an issue with metadata. Some wallets may not display the token correctly.",
         variant: "destructive",
       });
+      return null;
     }
   };
   
-  const prepareMetadata = async (
-    name: string,
-    symbol: string,
-    description: string,
-    image: string | null
-  ): Promise<string> => {
-    return `https://metadata.coinlauncher.example/${name.toLowerCase().replace(/\s+/g, '-')}.json`;
-  };
-
   return {
     currentStep,
     connectedWallet,
