@@ -16,6 +16,7 @@ import { WalletModalProvider } from '@solana/wallet-adapter-react-ui';
 import { 
   PhantomWalletAdapter,
   SolflareWalletAdapter,
+  // Removing BackpackWalletAdapter as it's not available in the current version
 } from '@solana/wallet-adapter-wallets';
 import { clusterApiUrl } from '@solana/web3.js';
 import { useMemo } from 'react';
@@ -38,6 +39,7 @@ const App = () => {
     () => [
       new PhantomWalletAdapter(),
       new SolflareWalletAdapter(),
+      // Removed BackpackWalletAdapter as it's not available
     ],
     []
   );
