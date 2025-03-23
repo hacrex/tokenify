@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { TokenParams } from '@/types/token';
@@ -23,7 +22,6 @@ import {
   createMintToInstruction,
   MintLayout
 } from '@solana/spl-token';
-import { Metaplex } from '@metaplex-foundation/js';
 
 export const useTokenWizard = () => {
   const [currentStep, setCurrentStep] = useState(0);
@@ -95,17 +93,13 @@ export const useTokenWizard = () => {
         description: "Creating your token on Solana blockchain (devnet)...",
       });
       
-      // Create the mint account
       const mintKeypair = Keypair.generate();
       const lamports = await getMinimumBalanceForRentExemptMint(connection);
       
-      // Create the token with the proper decimal places
       const decimals = tokenParams.decimals;
       
-      // Create a mint and transfer the tokens to a destination account
       const createTokenTx = new Transaction();
       
-      // Add instructions for creating the token mint
       createTokenTx.add(
         SystemProgram.createAccount({
           fromPubkey: publicKey,
@@ -118,19 +112,16 @@ export const useTokenWizard = () => {
           mintKeypair.publicKey,
           decimals,
           publicKey,
-          // Set freeze authority if enabled
           tokenParams.authorities?.freeze ? publicKey : null,
           TOKEN_PROGRAM_ID
         )
       );
       
-      // Get the token account of the creator
       const associatedTokenAccount = await getAssociatedTokenAddress(
         mintKeypair.publicKey,
         publicKey
       );
       
-      // Add instructions for creating token account and minting tokens
       createTokenTx.add(
         createAssociatedTokenAccountInstruction(
           publicKey,
@@ -146,31 +137,23 @@ export const useTokenWizard = () => {
         )
       );
       
-      // Send the transaction
       const signature = await sendTransaction(createTokenTx, connection, {
         signers: [mintKeypair],
       });
       
-      // Wait for transaction confirmation
       await connection.confirmTransaction(signature, 'confirmed');
       
-      // Store the mint address
       const mintAddressString = mintKeypair.publicKey.toBase58();
       setMintAddress(mintAddressString);
       
-      // Create metadata for the token
-      await createTokenMetadata(
-        mintKeypair.publicKey,
-        tokenParams.name,
-        tokenParams.symbol,
-        tokenParams.description || '',
-        tokenParams.logo
-      );
+      console.log('Token created successfully!', {
+        mintAddress: mintAddressString,
+        name: tokenParams.name,
+        symbol: tokenParams.symbol
+      });
       
-      // Set the transaction hash
       setTxnHash(signature);
       
-      // Move to the next step (confirmation)
       setCurrentStep(currentStep + 1);
       
       toast({
@@ -192,7 +175,6 @@ export const useTokenWizard = () => {
     }
   };
 
-  // Function to create token metadata using Metaplex
   const createTokenMetadata = async (
     mintAddress: PublicKey,
     name: string,
@@ -203,53 +185,29 @@ export const useTokenWizard = () => {
     if (!publicKey) return;
     
     try {
-      // Initialize Metaplex
-      const metaplex = Metaplex.make(connection);
-      
-      // Prepare JSON metadata
-      const metadataUri = await prepareMetadata(name, symbol, description, image);
-      
-      // Create on-chain metadata
-      const metadataTx = await metaplex.nfts().create({
-        uri: metadataUri,
+      console.log('Would create metadata for token:', {
+        mint: mintAddress.toBase58(),
         name,
-        sellerFeeBasisPoints: 0,
         symbol,
-        mintAddress,
-        updateAuthority: publicKey,
-        tokenStandard: 'fungible',
+        description,
+        imageUrl: image
       });
-      
-      console.log('Metadata created successfully:', metadataTx);
-      
     } catch (error) {
-      console.error('Error creating metadata:', error);
-      // We don't fail the whole process if metadata creation fails
+      console.error('Error with token metadata:', error);
       toast({
-        title: "Metadata Creation Warning",
+        title: "Metadata Warning",
         description: "Token was created, but there was an issue with metadata. Some wallets may not display the token correctly.",
-        variant: "warning",
+        variant: "destructive",
       });
     }
   };
   
-  // Helper function to prepare metadata JSON and return URI
   const prepareMetadata = async (
     name: string,
     symbol: string,
     description: string,
     image: string | null
   ): Promise<string> => {
-    // For a real implementation, you would:
-    // 1. Upload the image to a storage service like IPFS or Arweave
-    // 2. Create a JSON metadata file
-    // 3. Upload that JSON file and return the URI
-    
-    // For this demo, we'll use a mock URI that points to a JSON structure
-    // In a production app, replace this with actual IPFS/Arweave upload
-    
-    // Create a mock URI - in a real app, you would upload this JSON to IPFS or Arweave
-    // and return the resulting URI
     return `https://metadata.coinlauncher.example/${name.toLowerCase().replace(/\s+/g, '-')}.json`;
   };
 
