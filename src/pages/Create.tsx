@@ -4,7 +4,7 @@ import TokenCreationWizard from '@/components/TokenCreationWizard';
 import { motion } from 'framer-motion';
 const Create: React.FC = () => {
   return <Layout>
-      <div className="container md:py-12 my-0 mx-0 px-[2px] py-[39px]">
+      <div className="container md:py-12 my-0 mx-0 px-0 py-[60px]">
         <motion.div initial={{
         opacity: 0,
         y: 20
