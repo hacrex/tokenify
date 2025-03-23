@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { WizardStepProps } from '@/components/TokenCreationWizard';
 import { CheckCircle2, ExternalLink, Copy, Share } from 'lucide-react';
@@ -33,8 +32,8 @@ const ConfirmationStep: React.FC<ConfirmationStepProps> = ({
   };
   
   const viewOnExplorer = () => {
-    // Open Solana explorer in a new tab
-    window.open(`https://explorer.solana.com/tx/${txnHash}`, '_blank');
+    // Open Solana explorer (devnet) in a new tab
+    window.open(`https://explorer.solana.com/tx/${txnHash}?cluster=devnet`, '_blank');
   };
   
   return (

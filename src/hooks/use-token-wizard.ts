@@ -1,7 +1,27 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { TokenParams } from '@/types/token';
+import { useWallet, useConnection } from '@solana/wallet-adapter-react';
+import { 
+  Keypair, 
+  SystemProgram, 
+  PublicKey, 
+  Transaction,
+  LAMPORTS_PER_SOL 
+} from '@solana/web3.js';
+import {
+  createInitializeMintInstruction,
+  TOKEN_PROGRAM_ID,
+  MINT_SIZE,
+  getMinimumBalanceForRentExemptMint,
+  getMint,
+  createMint,
+  getAssociatedTokenAddress,
+  createAssociatedTokenAccountInstruction,
+  createMintToInstruction,
+  MintLayout
+} from '@solana/spl-token';
 
 export const useTokenWizard = () => {
   const [currentStep, setCurrentStep] = useState(0);
@@ -9,6 +29,8 @@ export const useTokenWizard = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [txnHash, setTxnHash] = useState<string | null>(null);
   const { toast } = useToast();
+  const { connection } = useConnection();
+  const { publicKey, sendTransaction } = useWallet();
   
   const [tokenParams, setTokenParams] = useState<TokenParams>({
     name: '',
@@ -53,7 +75,7 @@ export const useTokenWizard = () => {
   };
   
   const handleSubmit = async () => {
-    if (!connectedWallet) {
+    if (!publicKey) {
       toast({
         title: "Error",
         description: "Please connect a wallet first",
@@ -65,31 +87,90 @@ export const useTokenWizard = () => {
     setIsSubmitting(true);
     
     try {
-      // Simulate token creation
       toast({
         title: "Processing Transaction",
-        description: "Creating your token on Solana blockchain...",
+        description: "Creating your token on Solana blockchain (devnet)...",
       });
       
-      // Simulate blockchain transaction time
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      // Create the mint account
+      const mintKeypair = Keypair.generate();
+      const lamports = await getMinimumBalanceForRentExemptMint(connection);
       
-      // Mock successful transaction
-      const mockTxnHash = 'Tx12345' + Math.random().toString(36).substring(2, 10);
-      setTxnHash(mockTxnHash);
+      // Create the token with the proper decimal places
+      const decimals = tokenParams.decimals;
+      
+      // Create a mint and transfer the tokens to a destination account
+      const createTokenTx = new Transaction();
+      
+      // Add instructions for creating the token mint
+      createTokenTx.add(
+        SystemProgram.createAccount({
+          fromPubkey: publicKey,
+          newAccountPubkey: mintKeypair.publicKey,
+          space: MINT_SIZE,
+          lamports,
+          programId: TOKEN_PROGRAM_ID,
+        }),
+        createInitializeMintInstruction(
+          mintKeypair.publicKey,
+          decimals,
+          publicKey,
+          // Set freeze authority if enabled
+          tokenParams.authorities?.freeze ? publicKey : null,
+          TOKEN_PROGRAM_ID
+        )
+      );
+      
+      // Get the token account of the creator
+      const associatedTokenAccount = await getAssociatedTokenAddress(
+        mintKeypair.publicKey,
+        publicKey
+      );
+      
+      // Add instructions for creating token account and minting tokens
+      createTokenTx.add(
+        createAssociatedTokenAccountInstruction(
+          publicKey,
+          associatedTokenAccount,
+          publicKey,
+          mintKeypair.publicKey
+        ),
+        createMintToInstruction(
+          mintKeypair.publicKey,
+          associatedTokenAccount,
+          publicKey,
+          BigInt(Number(tokenParams.supply) * (10 ** decimals))
+        )
+      );
+      
+      // Send the transaction
+      const signature = await sendTransaction(createTokenTx, connection, {
+        signers: [mintKeypair],
+      });
+      
+      // Wait for transaction confirmation
+      await connection.confirmTransaction(signature, 'confirmed');
+      
+      // Set the transaction hash
+      setTxnHash(signature);
+      
+      // Move to the next step (confirmation)
       setCurrentStep(currentStep + 1);
       
       toast({
         title: "Success!",
-        description: "Your token has been created successfully",
+        description: `Your token ${tokenParams.symbol} has been created successfully on Solana devnet`,
       });
+      
+      console.log('Token created with mint address:', mintKeypair.publicKey.toBase58());
+      
     } catch (error) {
+      console.error("Token creation error:", error);
       toast({
         title: "Transaction Failed",
-        description: "There was an error creating your token. Please try again.",
+        description: "There was an error creating your token. Please make sure you have enough SOL in your wallet on devnet.",
         variant: "destructive",
       });
-      console.error("Token creation error:", error);
     } finally {
       setIsSubmitting(false);
     }
