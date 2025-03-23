@@ -17,22 +17,6 @@ if (typeof window !== 'undefined') {
     version: '',
     nextTick: (fn: Function) => setTimeout(fn, 0)
   };
-  
-  // Add browser-crypto polyfills
-  (window as any).crypto = window.crypto;
-}
-
-// Polyfill TextEncoder if not available
-if (typeof TextEncoder === 'undefined') {
-  (window as any).TextEncoder = function TextEncoder() {};
-  (window as any).TextEncoder.prototype.encode = function encode(str: string) {
-    const buf = new ArrayBuffer(str.length);
-    const bufView = new Uint8Array(buf);
-    for (let i = 0; i < str.length; i++) {
-      bufView[i] = str.charCodeAt(i);
-    }
-    return bufView;
-  };
 }
 
 // Console information about polyfills
