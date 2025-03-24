@@ -5,12 +5,18 @@
  */
 
 import { Buffer } from 'buffer';
+import { customInherits } from './patchInherits';
 
 // Initialize Buffer immediately
 if (typeof window !== 'undefined' && !window.Buffer) {
   console.log('Setting Buffer from cache.ts - immediately on import');
   window.Buffer = Buffer;
   window.global = window;
+}
+
+// Ensure our custom inherits function is available
+if (typeof window !== 'undefined') {
+  window.customInherits = window.customInherits || customInherits;
 }
 
 // Create a singleton cache object
@@ -24,6 +30,9 @@ class NodePolyfillCache {
       console.log('NodePolyfillCache constructor: setting Buffer');
       window.Buffer = window.Buffer || Buffer;
       window.global = window.global || window;
+      
+      // Ensure our custom inherits function is available
+      window.customInherits = window.customInherits || customInherits;
     }
   }
   
@@ -90,6 +99,9 @@ class NodePolyfillCache {
       }
       
       window.global = window.global || window;
+      
+      // Ensure our custom inherits function is available
+      window.customInherits = window.customInherits || customInherits;
     }
   }
 }

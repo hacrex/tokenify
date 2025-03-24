@@ -37,9 +37,9 @@ if (typeof window !== 'undefined') {
   // Path
   window.path = path;
   
-  // Fix util.inherits to handle undefined constructor properly
+  // Create our own custom inherits function instead of modifying util.inherits
   // This is critical for @metaplex-foundation/js
-  window.util.inherits = function(ctor: any, superCtor: any) {
+  const customInherits = function(ctor: any, superCtor: any) {
     if (ctor === undefined || ctor === null) {
       throw new TypeError('The constructor to "inherits" must not be null or undefined');
     }
@@ -60,6 +60,15 @@ if (typeof window !== 'undefined') {
     ctor.super_ = superCtor;
     Object.setPrototypeOf(ctor.prototype, superCtor.prototype);
   };
+  
+  // Add our custom inherits function to window
+  window.customInherits = customInherits;
+  
+  // Create a custom util object that includes our inherits function
+  window.customUtil = {
+    ...util,
+    inherits: customInherits
+  };
 }
 
 // Type definitions for global augmentations
@@ -69,6 +78,8 @@ declare global {
     global: Window;
     process: typeof process;
     util: typeof util;
+    customUtil: typeof util & { inherits: (ctor: any, superCtor: any) => void };
+    customInherits: (ctor: any, superCtor: any) => void;
     stream: typeof streamBrowserify;
     events: typeof events;
     path: typeof path;

@@ -1,4 +1,7 @@
 
+// Import our custom patch for util.inherits
+import './utils/patchInherits';
+
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";

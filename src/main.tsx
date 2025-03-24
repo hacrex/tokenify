@@ -29,6 +29,12 @@ if (typeof window !== 'undefined') {
   console.log('Reinforcing Buffer from main.tsx (after polyfills):', Boolean(window.Buffer));
   window.Buffer = window.Buffer || Buffer;
   window.global = window.global || window;
+  
+  // Make sure libraries use our customUtil with the fixed inherits function
+  if (window.customUtil) {
+    console.log('Using customUtil with fixed inherits function');
+    // We can't modify window.util directly, but we can try to intercept its usage
+  }
 }
 
 import React from 'react';

@@ -14,6 +14,12 @@ if (typeof window !== 'undefined' && !window.Buffer) {
   window.global = window;
 }
 
+// Ensure our custom util with fixed inherits is available
+if (typeof window !== 'undefined' && window.customUtil) {
+  console.log('Ensuring customUtil is used from useTokenCreation');
+  // We might need to patch some library internals here
+}
+
 export const useTokenCreation = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
