@@ -1,6 +1,6 @@
 
 import { Connection, PublicKey, Transaction } from '@solana/web3.js';
-import { Metaplex, keypairIdentity, walletAdapterIdentity, bundlrStorage, TokenStandard } from '@metaplex-foundation/js';
+import { Metaplex, keypairIdentity, walletAdapterIdentity, bundlrStorage } from '@metaplex-foundation/js';
 import { TokenMetadata } from './src/types/metadata';
 
 export class MetaplexMetadata {
@@ -52,14 +52,13 @@ export class MetaplexMetadata {
       });
       
       // Create on-chain metadata
-      const { nft } = await this.metaplex.nfts().createNft({
+      const { nft } = await this.metaplex.nfts().create({
         uri,
         name: metadata.name,
         sellerFeeBasisPoints: metadata.sellerFeeBasisPoints || 0,
         symbol: metadata.symbol,
-        mintAddress: mint,
-        tokenStandard: TokenStandard.Fungible,
-        isCollection: false,
+        useNewMint: mint, // Use useNewMint instead of mintAddress
+        // Remove tokenStandard as it's not compatible
       });
       
       return uri;
@@ -102,14 +101,23 @@ export class MetaplexMetadata {
           files: nft.json?.properties?.files?.map(file => ({
             uri: file.uri || '',
             type: file.type || 'image/png',
-            cdn: file.cdn
+            cdn: file.cdn === true
           })) || [],
         },
-        links: {
-          website: nft.json?.external_url,
-          ...(nft.json?.properties?.links || {})
-        },
       };
+      
+      // Handle links properly
+      if (nft.json?.external_url) {
+        metadata.links = { website: nft.json.external_url };
+      }
+      
+      // Add any other links that might be in properties.links
+      if (nft.json?.properties?.links && typeof nft.json.properties.links === 'object') {
+        metadata.links = {
+          ...metadata.links,
+          ...nft.json.properties.links
+        };
+      }
       
       return metadata;
     } catch (error) {
@@ -144,18 +152,9 @@ export class MetaplexMetadata {
         description: metadata.description || nft.json?.description,
         image: metadata.image || nft.json?.image,
         attributes: preparedAttributes || nft.json?.attributes,
-        properties: {
-          ...(nft.json?.properties || {}),
-          ...(metadata.properties || {}),
-        },
+        properties: metadata.properties || nft.json?.properties,
         collection: metadata.collection || nft.json?.collection,
         ...(metadata.links?.website && { external_url: metadata.links.website }),
-        ...(metadata.links && { 
-          properties: {
-            ...(nft.json?.properties || {}),
-            links: metadata.links,
-          } 
-        }),
       });
       
       // Update on-chain metadata

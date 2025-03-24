@@ -1,6 +1,6 @@
 
 import { Connection, PublicKey } from '@solana/web3.js';
-import { Metaplex, walletAdapterIdentity, bundlrStorage, TokenStandard } from '@metaplex-foundation/js';
+import { Metaplex, walletAdapterIdentity, bundlrStorage } from '@metaplex-foundation/js';
 import { TokenMetadata } from '@/types/metadata';
 import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 
@@ -69,14 +69,15 @@ export const createTokenMetadata = async (
     const metaplex = getMetaplex(connection, wallet);
     const mint = new PublicKey(mintAddress);
     
-    // Use TokenStandard.FungibleAsset instead of string literal
+    // Create the NFT with the proper properties according to Metaplex API
     const { nft } = await metaplex.nfts().create({
       uri,
       name,
       sellerFeeBasisPoints,
       symbol,
-      tokenStandard: TokenStandard.Fungible, // Use the enum value instead of string
-      mintAddress: mint,
+      // Remove the tokenStandard property since it's not compatible
+      // And remove mintAddress as it's not in CreateNftInput
+      useNewMint: mint, // Use useNewMint instead of mintAddress
     });
     
     console.log('Token metadata created on-chain:', nft.address.toString());
@@ -126,15 +127,20 @@ export const fetchTokenMetadata = async (
         files: nft.json?.properties?.files?.map(file => ({
           uri: file.uri || '',
           type: file.type || 'image/png',
-          cdn: file.cdn
+          cdn: file.cdn === true // Ensure cdn is boolean
         })) || [],
       },
       // Extract links
-      links: {
-        website: nft.json?.external_url,
-        ...(nft.json?.properties?.links || {})
-      },
+      links: nft.json?.external_url ? { website: nft.json.external_url } : undefined,
     };
+    
+    // Add any other links that might be in properties.links
+    if (nft.json?.properties?.links && typeof nft.json.properties.links === 'object') {
+      metadata.links = {
+        ...metadata.links,
+        ...nft.json.properties.links
+      };
+    }
     
     return metadata;
   } catch (error) {
