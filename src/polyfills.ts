@@ -2,28 +2,35 @@
 // Import the Buffer polyfill
 import { Buffer } from 'buffer';
 import * as process from 'process';
+import streamBrowserify from 'stream-browserify';
 
 // Make Buffer available globally
-window.Buffer = Buffer;
+window.Buffer = window.Buffer || Buffer;
 
 // Add the global object for compatibility
 if (typeof window !== 'undefined') {
   // Define global for compatibility
   (window as any).global = window;
   
-  // Additional polyfills for Node.js built-ins
-  // that might be needed by Solana-related libraries
+  // Make process available globally with proper environment
   (window as any).process = {
     ...process,
-    env: { ...process.env },
+    env: { ...process.env, NODE_ENV: 'production' },
     version: '',
-    nextTick: (fn: Function) => setTimeout(fn, 0)
+    browser: true,
+    nextTick: (fn: Function, ...args: any[]) => setTimeout(() => fn(...args), 0),
+    title: 'browser',
+    versions: { node: '16.0.0' },
+    platform: 'browser',
   };
   
-  // Detailed polyfill for stream module
-  (window as any).stream = {
-    Readable: class {
-      static from() { return new (window as any).stream.Readable(); }
+  // Comprehensive stream polyfill using stream-browserify
+  (window as any).stream = streamBrowserify;
+  
+  // Create Node.js stream prototype if it doesn't exist
+  if (!(window as any).stream.Readable || !(window as any).stream.Readable.prototype) {
+    (window as any).stream.Readable = class Readable {
+      static from() { return new Readable(); }
       pipe() { return this; }
       on() { return this; }
       push() { return true; }
@@ -34,38 +41,24 @@ if (typeof window !== 'undefined') {
       isPaused() { return false; }
       setEncoding() { return this; }
       read() { return null; }
-    },
-    PassThrough: class {
-      constructor() {
-        return new (window as any).stream.Readable();
-      }
-    },
-    Writable: class {
-      static from() { return new (window as any).stream.Writable(); }
+    };
+    
+    (window as any).stream.Readable.prototype = (window as any).stream.Readable.prototype || {};
+  }
+  
+  if (!(window as any).stream.Writable || !(window as any).stream.Writable.prototype) {
+    (window as any).stream.Writable = class Writable {
+      static from() { return new Writable(); }
       end() {}
       write() { return true; }
       on() { return this; }
       once() { return this; }
       emit() { return true; }
       destroy() {}
-    },
-    Duplex: class {
-      constructor() {
-        return new (window as any).stream.Readable();
-      }
-    },
-    Transform: class {
-      constructor() {
-        return new (window as any).stream.Readable();
-      }
-    },
-    pipeline: () => Promise.resolve(),
-    finished: () => Promise.resolve(),
-  };
-  
-  // Add Stream prototype properties
-  (window as any).stream.Readable.prototype = (window as any).stream.Readable.prototype || {};
-  (window as any).stream.Writable.prototype = (window as any).stream.Writable.prototype || {};
+    };
+    
+    (window as any).stream.Writable.prototype = (window as any).stream.Writable.prototype || {};
+  }
   
   // Better polyfill for http module 
   (window as any).http = {
@@ -131,7 +124,25 @@ if (typeof window !== 'undefined') {
         callback = options;
       }
       callback(new Error('fs.writeFile is not supported in the browser'));
-    }
+    },
+    promises: {
+      readFile: () => Promise.reject(new Error('fs.promises.readFile is not supported in the browser')),
+      writeFile: () => Promise.reject(new Error('fs.promises.writeFile is not supported in the browser')),
+    },
+    constants: {
+      F_OK: 0,
+      R_OK: 4,
+      W_OK: 2,
+      X_OK: 1
+    },
+    Stats: function() {},
+    existsSync: () => false,
+    mkdirSync: () => {},
+    readdirSync: () => [],
+    statSync: () => ({
+      isDirectory: () => false,
+      isFile: () => false
+    }),
   };
   
   // Add path mock
@@ -143,9 +154,64 @@ if (typeof window !== 'undefined') {
       const base = path.split('/').pop() || '';
       if (!ext) return base;
       return base.endsWith(ext) ? base.slice(0, -ext.length) : base;
+    },
+    extname: (path: string) => {
+      const base = path.split('/').pop() || '';
+      const i = base.lastIndexOf('.');
+      return i < 0 ? '' : base.substring(i);
+    },
+    parse: (pathString: string) => {
+      const parsed = pathString.split('/');
+      const base = parsed.pop() || '';
+      const i = base.lastIndexOf('.');
+      return {
+        root: '',
+        dir: parsed.join('/'),
+        base,
+        ext: i < 0 ? '' : base.substring(i),
+        name: i < 0 ? base : base.substring(0, i)
+      };
+    },
+    sep: '/',
+    delimiter: ':',
+    isAbsolute: (path: string) => path.startsWith('/'),
+    normalize: (path: string) => path.replace(/\/+/g, '/'),
+  };
+  
+  // Add crypto polyfill for Node.js built-in crypto
+  if (!window.crypto) {
+    (window as any).crypto = {
+      getRandomValues: function(buffer: Uint8Array) {
+        for (let i = 0; i < buffer.length; i++) {
+          buffer[i] = Math.floor(Math.random() * 256);
+        }
+        return buffer;
+      }
+    };
+  }
+  
+  // Add events polyfill
+  (window as any).events = {
+    EventEmitter: class EventEmitter {
+      listeners = {};
+      addListener(event: string, listener: Function) { return this.on(event, listener); }
+      on(event: string, listener: Function) { 
+        if (!this.listeners[event]) this.listeners[event] = [];
+        this.listeners[event].push(listener);
+        return this;
+      }
+      removeListener(event: string, listener: Function) { return this; }
+      removeAllListeners(event?: string) { return this; }
+      emit(event: string, ...args: any[]) { 
+        if (this.listeners[event]) {
+          this.listeners[event].forEach((fn: Function) => fn(...args));
+        }
+        return true;
+      }
+      once(event: string, listener: Function) { return this; }
     }
   };
 }
 
 // Console information about polyfills
-console.log('Polyfills loaded: Buffer and other Node.js globals');
+console.log('Enhanced polyfills loaded for Metaplex compatibility');

@@ -61,11 +61,9 @@ export class MetaplexMetadata {
       });
       
       // Extract metadata address (handle different output structures)
-      const metadataAddress = result.nft?.address.toString() || 
-                             result.sft?.address.toString() || 
-                             result.address?.toString() ||
-                             (result as any).metadata?.address.toString() ||
-                             '';
+      const metadataAddress = ((result as any).metadata?.address?.toString()) || 
+                            ((result as any).nft?.address?.toString()) || 
+                            ((result as any).address?.toString()) || '';
                              
       return uri;
     } catch (error) {
