@@ -1,4 +1,3 @@
-
 // Import the Buffer polyfill
 import { Buffer } from 'buffer';
 import * as process from 'process';
@@ -282,6 +281,25 @@ if (typeof window !== 'undefined') {
   };
 }
 
+// Before setting MetaplexMetadata on window, we need to declare it on the Window interface
+declare global {
+  interface Window {
+    MetaplexMetadata?: any;
+    global: any;
+    process: any;
+    stream: any;
+    ReadableStream: any;
+    Buffer: any;
+    http: any;
+    url: any;
+    fs: any;
+    path: any;
+    events: any;
+    util: any;
+    crypto: any;
+  }
+}
+
 // Convert ArrayBuffer to Buffer for compatibility if needed
 if (!ArrayBuffer.prototype.hasOwnProperty('toBuffer')) {
   Object.defineProperty(ArrayBuffer.prototype, 'toBuffer', {
@@ -292,11 +310,12 @@ if (!ArrayBuffer.prototype.hasOwnProperty('toBuffer')) {
   });
 }
 
-// Fix the index location of the metaplexMetadata file
-// Let's move the file from the root into src/utils where it belongs
-const metaplexMetadataFile = require('../metaplexMetadata.ts');
+// Import the MetaplexMetadata class from its proper location
+import { MetaplexMetadata } from '@/utils/metaplexMetadata';
+
+// Set the MetaplexMetadata class on the window object for global access
 if (typeof window !== 'undefined' && !window.MetaplexMetadata) {
-  (window as any).MetaplexMetadata = metaplexMetadataFile.MetaplexMetadata;
+  window.MetaplexMetadata = MetaplexMetadata;
 }
 
 console.log('Enhanced polyfills loaded for Metaplex compatibility');
