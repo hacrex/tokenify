@@ -69,16 +69,14 @@ export const createTokenMetadata = async (
     const metaplex = getMetaplex(connection, wallet);
     const mint = new PublicKey(mintAddress);
     
-    // The issue is here - we need to create a Signer object instead of passing PublicKey directly
-    // Create the NFT with the proper properties according to Metaplex API
+    // According to Metaplex's API, we need to use the mintAddress parameter for existing mints
     const { nft } = await metaplex.nfts().create({
       uri,
       name,
       sellerFeeBasisPoints,
       symbol,
-      // We can't use useNewMint with a PublicKey directly, 
-      // we need to use the mintAddress option correctly
-      mint: mint, // Pass as mint property instead of useNewMint
+      // Use the existing mint - using the correct property from CreateNftInput
+      mintAddress: mint,
     });
     
     console.log('Token metadata created on-chain:', nft.address.toString());
