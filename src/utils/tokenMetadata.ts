@@ -1,5 +1,5 @@
 
-import { Connection, PublicKey } from '@solana/web3.js';
+import { Connection, PublicKey, Keypair } from '@solana/web3.js';
 import { Metaplex, walletAdapterIdentity, bundlrStorage } from '@metaplex-foundation/js';
 import { TokenMetadata } from '@/types/metadata';
 import { useConnection, useWallet } from '@solana/wallet-adapter-react';
@@ -69,15 +69,16 @@ export const createTokenMetadata = async (
     const metaplex = getMetaplex(connection, wallet);
     const mint = new PublicKey(mintAddress);
     
+    // The issue is here - we need to create a Signer object instead of passing PublicKey directly
     // Create the NFT with the proper properties according to Metaplex API
     const { nft } = await metaplex.nfts().create({
       uri,
       name,
       sellerFeeBasisPoints,
       symbol,
-      // Remove the tokenStandard property since it's not compatible
-      // And remove mintAddress as it's not in CreateNftInput
-      useNewMint: mint, // Use useNewMint instead of mintAddress
+      // We can't use useNewMint with a PublicKey directly, 
+      // we need to use the mintAddress option correctly
+      mint: mint, // Pass as mint property instead of useNewMint
     });
     
     console.log('Token metadata created on-chain:', nft.address.toString());
