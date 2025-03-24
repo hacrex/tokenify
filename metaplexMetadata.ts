@@ -52,15 +52,15 @@ export class MetaplexMetadata {
       });
       
       // Create on-chain metadata
-      const { nft } = await this.metaplex.nfts().create({
+      const result = await this.metaplex.nfts().create({
         uri,
         name: metadata.name,
         sellerFeeBasisPoints: metadata.sellerFeeBasisPoints || 0,
         symbol: metadata.symbol,
-        useNewMint: mint, // Use useNewMint instead of mintAddress
-        // Remove tokenStandard as it's not compatible
+        useExistingMint: mint, // Use useExistingMint instead of mintAddress
       });
       
+      const metadataAddress = result.metadata?.address.toString() || '';
       return uri;
     } catch (error) {
       console.error('Error creating metadata:', error);

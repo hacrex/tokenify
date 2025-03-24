@@ -2,7 +2,6 @@
 import { Connection, PublicKey, Keypair } from '@solana/web3.js';
 import { Metaplex, walletAdapterIdentity, bundlrStorage } from '@metaplex-foundation/js';
 import { TokenMetadata } from '@/types/metadata';
-import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 
 // Create a function to get a Metaplex instance
 export const getMetaplex = (connection: Connection, wallet: any) => {
@@ -27,7 +26,7 @@ export const uploadMetadata = async (
     // Convert any numeric attribute values to strings to match Metaplex expectations
     const preparedAttributes = metadata.attributes?.map(attr => ({
       trait_type: attr.trait_type,
-      value: String(attr.value) // Convert any numeric values to strings
+      value: String(attr.value) // Convert to string
     }));
     
     const { uri } = await metaplex.nfts().uploadMetadata({
@@ -72,7 +71,8 @@ export const createTokenMetadata = async (
     // We need to find by mint first and then update, rather than using useNewMint directly
     const nftResult = await metaplex.nfts().findByMint({ mintAddress: mint }).catch(() => null);
     
-    let nftAddress: string;
+    let nftAddress: string = '';
+    
     if (nftResult) {
       // If NFT exists, update it
       const updateResult = await metaplex.nfts().update({
@@ -83,11 +83,8 @@ export const createTokenMetadata = async (
         sellerFeeBasisPoints
       });
       
-      // Access the address correctly - in newer versions the property might be different
-      nftAddress = updateResult.nft?.address.toString() || 
-                  updateResult.sft?.address.toString() || 
-                  updateResult.address?.toString() || 
-                  '';
+      // Access the address from the result
+      nftAddress = updateResult.metadata?.address.toString() || '';
     } else {
       // For a new NFT, use the available create method
       const createResult = await metaplex.nfts().create({
@@ -100,10 +97,7 @@ export const createTokenMetadata = async (
       });
       
       // Extract the result address correctly
-      nftAddress = createResult.nft?.address.toString() || 
-                  createResult.sft?.address.toString() || 
-                  createResult.address?.toString() || 
-                  '';
+      nftAddress = createResult.metadata?.address.toString() || '';
     }
     
     console.log('Token metadata created on-chain:', nftAddress);
