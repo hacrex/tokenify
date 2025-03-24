@@ -4,14 +4,21 @@ import { Connection, PublicKey } from '@solana/web3.js';
 import { useToast } from './use-toast';
 import { createSolanaToken, setupTokenMetadata } from '@/utils/tokenCreation';
 
-// Import the Buffer polyfill to ensure it's available
+// Critical: Import the Buffer polyfill directly from both buffer and our polyfills
 import { Buffer } from 'buffer';
+import '../polyfills'; // Ensure polyfills are loaded
 
 // Initialize Buffer globally immediately when this file is imported
-if (typeof window !== 'undefined' && !window.Buffer) {
-  console.log('Setting Buffer on window from useTokenCreation - module level');
+if (typeof window !== 'undefined') {
+  console.log('Setting Buffer on window from useTokenCreation - First line');
   window.Buffer = Buffer;
   window.global = window;
+  
+  // Log to verify success
+  console.log('Buffer status after initialization in useTokenCreation:', {
+    bufferExists: Boolean(window.Buffer),
+    globalExists: Boolean(window.global)
+  });
 }
 
 export const useTokenCreation = () => {
@@ -62,6 +69,11 @@ export const useTokenCreation = () => {
         window.Buffer = Buffer;
         window.global = window;
       }
+
+      console.log('Buffer status before token creation:', {
+        bufferExists: typeof window !== 'undefined' ? Boolean(window.Buffer) : false,
+        globalExists: typeof window !== 'undefined' ? Boolean(window.global) : false
+      });
 
       // Create the token on Solana
       const { mintAddress: newMintAddress, txHash: newTxHash } = await createSolanaToken(

@@ -1,18 +1,26 @@
-// Import Buffer directly from 'buffer' package and ensure it's available globally
-import { Buffer } from 'buffer';
+/**
+ * BUFFER POLYFILL INITIALIZATION - HIGHEST PRIORITY
+ * This must be the very first code executed to ensure Buffer is globally available
+ * before any other modules are loaded
+ */
+import { Buffer as BufferPolyfill } from 'buffer';
 
-// Make Buffer available globally immediately
+// Immediately make Buffer globally available
 if (typeof window !== 'undefined') {
-  window.Buffer = Buffer;
-  window.global = window;
+  console.log('INITIALIZING BUFFER - First line of polyfills.ts');
+  window.Buffer = window.Buffer || BufferPolyfill;
+  window.global = window.global || window;
 }
 
 // Then import other polyfills
 import * as process from 'process';
 import streamBrowserify from 'stream-browserify';
 
-// Complete the global setup after Buffer is established
+// Complete the global setup
 if (typeof window !== 'undefined') {
+  // Reinforce Buffer availability
+  window.Buffer = window.Buffer || BufferPolyfill;
+  
   // Make process available globally with proper environment
   window.process = window.process || {
     ...process,
@@ -52,63 +60,70 @@ if (typeof window !== 'undefined') {
     }
   }
   
-  // Better polyfill for util, this is critical for Metaplex and helps prevent the prototype error
-  window.util = window.util || {
-    inherits: function(ctor: any, superCtor: any) {
+  // Critical fix for util.inherits to prevent prototype errors
+  window.util = window.util || {};
+  
+  // Create a robust implementation of util.inherits to handle undefined superCtor
+  if (!window.util.inherits || typeof window.util.inherits !== 'function') {
+    window.util.inherits = function(ctor: any, superCtor: any) {
       if (ctor === undefined || ctor === null) {
         throw new TypeError('The constructor to "inherits" must not be null or undefined');
       }
       
-      // Safety check - if superCtor is undefined or null, create a simple empty object
-      // This prevents "Cannot read properties of undefined (reading 'prototype')" errors
+      // CRITICAL FIX: Create a dummy function if superCtor is undefined
       if (!superCtor) {
-        console.warn('superCtor is undefined in util.inherits, creating empty object');
-        superCtor = Object.create(null);
-        superCtor.prototype = Object.create(null);
-      } else if (!superCtor.prototype) {
+        console.warn('superCtor is undefined in util.inherits, creating dummy constructor');
+        superCtor = function() {};
+      }
+      
+      // CRITICAL FIX: Create empty prototype if missing
+      if (!superCtor.prototype) {
         console.warn('superCtor.prototype is undefined, creating empty prototype');
         superCtor.prototype = Object.create(null);
       }
       
       ctor.super_ = superCtor;
       Object.setPrototypeOf(ctor.prototype, superCtor.prototype);
-    },
-    inspect: function(obj: any) { return obj ? obj.toString() : ''; },
-    debuglog: () => function() {},
-    deprecate: (fn: Function) => fn,
-    format: (format: string, ...args: any[]) => {
-      if (typeof format !== 'string') {
-        return args.map(arg => String(arg)).join(' ');
-      }
-      let i = 0;
-      return format.replace(/%[sdj%]/g, (match: string) => {
-        if (match === '%%') return '%';
-        if (i >= args.length) return match;
-        switch (match) {
-          case '%s': return String(args[i++]);
-          case '%d': return Number(args[i++]).toString();
-          case '%j': 
-            try {
-              return JSON.stringify(args[i++]);
-            } catch (e) {
-              return '[Circular]';
-            }
-          default: return match;
-        }
-      });
-    },
-    types: {
-      isArray: Array.isArray,
-      isBoolean: (arg: any) => typeof arg === 'boolean',
-      isNull: (arg: any) => arg === null,
-      isNullOrUndefined: (arg: any) => arg === null || arg === undefined,
-      isNumber: (arg: any) => typeof arg === 'number',
-      isString: (arg: any) => typeof arg === 'string',
-      isSymbol: (arg: any) => typeof arg === 'symbol',
-      isUndefined: (arg: any) => arg === undefined,
-      isObject: (arg: any) => arg !== null && typeof arg === 'object',
-      isFunction: (arg: any) => typeof arg === 'function',
+    };
+  }
+  
+  // Rest of util polyfills
+  window.util.inspect = window.util.inspect || function(obj: any) { return obj ? obj.toString() : ''; };
+  window.util.debuglog = window.util.debuglog || (() => function() {});
+  window.util.deprecate = window.util.deprecate || ((fn: Function) => fn);
+  window.util.format = window.util.format || function(format: string, ...args: any[]) {
+    if (typeof format !== 'string') {
+      return args.map(arg => String(arg)).join(' ');
     }
+    let i = 0;
+    return format.replace(/%[sdj%]/g, (match: string) => {
+      if (match === '%%') return '%';
+      if (i >= args.length) return match;
+      switch (match) {
+        case '%s': return String(args[i++]);
+        case '%d': return Number(args[i++]).toString();
+        case '%j': 
+          try {
+            return JSON.stringify(args[i++]);
+          } catch (e) {
+            return '[Circular]';
+          }
+        default: return match;
+      }
+    });
+  };
+  
+  window.util.types = window.util.types || {
+    isArray: Array.isArray,
+    isBoolean: (arg: any) => typeof arg === 'boolean',
+    isNull: (arg: any) => arg === null,
+    isNullOrUndefined: (arg: any) => arg === null || arg === undefined,
+    isNumber: (arg: any) => typeof arg === 'number',
+    isString: (arg: any) => typeof arg === 'string',
+    isSymbol: (arg: any) => typeof arg === 'symbol',
+    isUndefined: (arg: any) => arg === undefined,
+    isObject: (arg: any) => arg !== null && typeof arg === 'object',
+    isFunction: (arg: any) => typeof arg === 'function',
   };
 
   // Better polyfill for http module 
@@ -279,7 +294,7 @@ if (typeof window !== 'undefined') {
   };
 }
 
-// Declare global interface augmentations before setting properties on window
+// Declare global interface augmentations
 declare global {
   interface Window {
     MetaplexMetadata?: any;
@@ -316,8 +331,11 @@ if (typeof window !== 'undefined' && !window.MetaplexMetadata) {
   window.MetaplexMetadata = MetaplexMetadata;
 }
 
-// Add more explicit console logs to track Buffer availability
-console.log('Polyfills loaded - Buffer available:', typeof window !== 'undefined' ? Boolean(window.Buffer) : false);
-console.log('Polyfills loaded - global available:', typeof window !== 'undefined' ? Boolean(window.global) : false);
-console.log('Enhanced polyfills loaded for Metaplex compatibility');
+// Verify Buffer is properly initialized at end of file
+console.log('Polyfills loaded - Buffer verification:', 
+  typeof window !== 'undefined' ? 
+  (window.Buffer ? 'SUCCESS' : 'FAILED') : 
+  'NOT IN BROWSER');
 
+// Export Buffer to ensure it's available to importing modules
+export { BufferPolyfill as Buffer };

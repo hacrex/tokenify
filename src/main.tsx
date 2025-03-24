@@ -1,13 +1,23 @@
 
-// Import polyfills first - this is critical
-import './polyfills';
-
-// Add explicit Buffer import and setup
+/**
+ * CRITICAL: Import buffer polyfill and set it up immediately
+ */
 import { Buffer } from 'buffer';
+
 if (typeof window !== 'undefined') {
-  console.log('Setting Buffer from main.tsx - start of app');
+  console.log('Setting Buffer globally from main.tsx - BEFORE ANY IMPORTS');
   window.Buffer = Buffer;
   window.global = window;
+}
+
+// Then import polyfills - this is critical
+import './polyfills';
+
+// Reinforce Buffer setup
+if (typeof window !== 'undefined') {
+  console.log('Reinforcing Buffer from main.tsx - after polyfills');
+  window.Buffer = window.Buffer || Buffer;
+  window.global = window.global || window;
 }
 
 import React from 'react';
@@ -33,3 +43,4 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     <App />
   </React.StrictMode>,
 );
+

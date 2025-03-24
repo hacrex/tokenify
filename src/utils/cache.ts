@@ -5,6 +5,7 @@
  */
 
 import { Buffer } from 'buffer';
+import '../polyfills'; // Ensure polyfills are loaded
 
 // Initialize Buffer immediately
 if (typeof window !== 'undefined') {
@@ -21,23 +22,35 @@ class NodePolyfillCache {
   private constructor() {
     // Initialize with Buffer global to ensure it's available
     if (typeof window !== 'undefined') {
+      console.log('NodePolyfillCache constructor: setting Buffer');
       window.Buffer = window.Buffer || Buffer;
       window.global = window.global || window;
       
-      // Ensure proper prototype chain for util.inherits
-      if (window.util && typeof window.util.inherits === 'function') {
-        const originalInherits = window.util.inherits;
+      // Setup util.inherits properly to prevent prototype errors
+      if (!window.util || typeof window.util !== 'object') {
+        window.util = {};
+      }
+      
+      if (!window.util.inherits || typeof window.util.inherits !== 'function') {
         window.util.inherits = function(ctor: any, superCtor: any) {
-          // Create empty objects if needed to prevent prototype errors
+          if (ctor === undefined || ctor === null) {
+            throw new TypeError('The constructor to "inherits" must not be null or undefined');
+          }
+          
+          // CRITICAL FIX: Create a dummy function if superCtor is undefined
           if (!superCtor) {
-            console.warn('Creating replacement for null/undefined superCtor');
+            console.warn('superCtor is undefined in cache.ts, creating dummy constructor');
             superCtor = function(){};
-            superCtor.prototype = Object.create(null);
-          } else if (!superCtor.prototype) {
-            console.warn('Creating empty prototype for superCtor');
+          }
+          
+          // CRITICAL FIX: Create empty prototype if missing
+          if (!superCtor.prototype) {
+            console.warn('superCtor.prototype is undefined in cache.ts, creating empty prototype');
             superCtor.prototype = Object.create(null);
           }
-          return originalInherits(ctor, superCtor);
+          
+          ctor.super_ = superCtor;
+          Object.setPrototypeOf(ctor.prototype, superCtor.prototype);
         };
       }
     }
@@ -98,14 +111,28 @@ class NodePolyfillCache {
    */
   public ensurePolyfills(): void {
     if (typeof window !== 'undefined') {
+      console.log('NodePolyfillCache.ensurePolyfills: Checking Buffer existence');
+      
       // Ensure Buffer is available
-      window.Buffer = window.Buffer || Buffer;
+      if (!window.Buffer) {
+        console.warn('Buffer not defined in ensurePolyfills! Setting it.');
+        window.Buffer = Buffer;
+      }
+      
       window.global = window.global || window;
       
-      // Check and fix util.inherits if needed
-      if (window.util && typeof window.util.inherits === 'function') {
-        const originalInherits = window.util.inherits;
+      // Check and create util.inherits robustly if needed
+      if (!window.util || typeof window.util !== 'object') {
+        window.util = {};
+      }
+      
+      if (!window.util.inherits || typeof window.util.inherits !== 'function') {
         window.util.inherits = function(ctor: any, superCtor: any) {
+          if (ctor === undefined || ctor === null) {
+            throw new TypeError('The constructor to "inherits" must not be null or undefined');
+          }
+          
+          // Create a dummy function if superCtor is undefined
           if (!superCtor) {
             console.warn('Creating replacement for null/undefined superCtor in ensurePolyfills');
             superCtor = function(){};
@@ -114,7 +141,9 @@ class NodePolyfillCache {
             console.warn('Creating empty prototype for superCtor in ensurePolyfills');
             superCtor.prototype = Object.create(null);
           }
-          return originalInherits(ctor, superCtor);
+          
+          ctor.super_ = superCtor;
+          Object.setPrototypeOf(ctor.prototype, superCtor.prototype);
         };
       }
     }
