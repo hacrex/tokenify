@@ -1,11 +1,16 @@
-// Import the Buffer polyfill
-import { Buffer } from 'buffer';
+// Import the Buffer polyfill and cache
+import { Buffer, nodePolyfillCache } from '@/utils/cache';
 import * as process from 'process';
 import streamBrowserify from 'stream-browserify';
 
 // Make Buffer available globally - need to do this before any other code
-window.Buffer = Buffer;
-window.global = window;
+if (typeof window !== 'undefined' && !window.Buffer) {
+  window.Buffer = Buffer;
+  window.global = window;
+  
+  // Initialize the cache to ensure Buffer is properly polyfilled
+  nodePolyfillCache.getBuffer('init');
+}
 
 // The rest of the polyfills
 if (typeof window !== 'undefined') {
@@ -301,7 +306,7 @@ declare global {
 if (!ArrayBuffer.prototype.hasOwnProperty('toBuffer')) {
   Object.defineProperty(ArrayBuffer.prototype, 'toBuffer', {
     value: function() {
-      return Buffer.from(this);
+      return nodePolyfillCache.arrayBufferToBuffer(this);
     },
     enumerable: false
   });
