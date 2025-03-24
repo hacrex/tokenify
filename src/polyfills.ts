@@ -5,7 +5,7 @@
  */
 
 // --- Core Node.js Built-ins ---
-import { Buffer as BufferPolyfill } from 'buffer';
+import { Buffer } from 'buffer';
 import process from 'process';
 import * as util from 'util';
 import * as streamBrowserify from 'stream-browserify';
@@ -17,7 +17,7 @@ if (typeof window !== 'undefined') {
   console.log('Initializing polyfills - first step');
   
   // Critical polyfills first (Buffer, process, util)
-  window.Buffer = BufferPolyfill;
+  window.Buffer = Buffer;
   window.global = window;
   window.process = process;
   window.util = util;
@@ -39,7 +39,7 @@ if (typeof window !== 'undefined') {
   
   // Fix util.inherits to handle undefined constructor properly
   // This is critical for @metaplex-foundation/js
-  window.util.inherits = function(ctor, superCtor) {
+  window.util.inherits = function(ctor: any, superCtor: any) {
     if (ctor === undefined || ctor === null) {
       throw new TypeError('The constructor to "inherits" must not be null or undefined');
     }
@@ -79,4 +79,4 @@ declare global {
 console.log('Polyfills loaded. Buffer available:', typeof window !== 'undefined' ? Boolean(window.Buffer) : 'not in browser');
 
 // Export for convenience
-export { BufferPolyfill as Buffer };
+export { Buffer };
