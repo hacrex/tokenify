@@ -83,8 +83,8 @@ export const createTokenMetadata = async (
         sellerFeeBasisPoints
       });
       
-      // The updateResult structure may not have nft property, access the address directly
-      nftAddress = updateResult.address.toString();
+      // Extract the result address - it's directly on the result object now
+      nftAddress = updateResult.nft.address.toString();
     } else {
       // For a new NFT, use the available create method
       const createResult = await metaplex.nfts().create({
@@ -92,12 +92,12 @@ export const createTokenMetadata = async (
         name,
         sellerFeeBasisPoints,
         symbol,
-        tokenStandard: 0, // Fungible
-        tokenOwner: wallet.publicKey,
+        // Use the existing mint address
+        useExistingMint: mint,
       });
       
-      // The createResult may have a different structure, access the address directly
-      nftAddress = createResult.address.toString();
+      // Extract the result address
+      nftAddress = createResult.nft.address.toString();
     }
     
     console.log('Token metadata created on-chain:', nftAddress);

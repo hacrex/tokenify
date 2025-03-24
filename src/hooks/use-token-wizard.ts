@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { TokenParams } from '@/types/token';
@@ -6,22 +7,20 @@ import {
   Keypair, 
   SystemProgram, 
   PublicKey, 
-  Transaction,
-  LAMPORTS_PER_SOL,
-  sendAndConfirmTransaction
+  Transaction
 } from '@solana/web3.js';
 import {
   createInitializeMintInstruction,
   TOKEN_PROGRAM_ID,
   MINT_SIZE,
   getMinimumBalanceForRentExemptMint,
-  getMint,
-  createMint,
   getAssociatedTokenAddress,
   createAssociatedTokenAccountInstruction,
-  createMintToInstruction,
-  MintLayout
+  createMintToInstruction
 } from '@solana/spl-token';
+import { uploadMetadata, createTokenMetadata } from '@/utils/tokenMetadata';
+import { prepareAndUploadMetadata, uploadLogoToIPFS } from '@/utils/storage';
+import { TokenMetadata } from '@/types/metadata';
 
 export const useTokenWizard = () => {
   const [currentStep, setCurrentStep] = useState(0);
@@ -145,6 +144,7 @@ export const useTokenWizard = () => {
       
       const mintAddressString = mintKeypair.publicKey.toBase58();
       setMintAddress(mintAddressString);
+      setTxnHash(signature);
       
       console.log('Token created successfully!', {
         mintAddress: mintAddressString,
@@ -152,16 +152,67 @@ export const useTokenWizard = () => {
         symbol: tokenParams.symbol
       });
       
-      setTxnHash(signature);
+      // After token is created, add metadata
+      try {
+        toast({
+          title: "Creating Token Metadata",
+          description: "Uploading token information to make it visible in wallets...",
+        });
+        
+        // Create proper token metadata
+        let imageUrl = '';
+        if (tokenParams.logo) {
+          // Upload the logo to IPFS if available
+          imageUrl = await uploadLogoToIPFS(tokenParams.logo, tokenParams.symbol);
+        }
+        
+        // Prepare links object
+        const links: Record<string, string> = {};
+        if (tokenParams.website) links.website = tokenParams.website;
+        if (tokenParams.socials?.twitter) links.twitter = tokenParams.socials.twitter;
+        if (tokenParams.socials?.telegram) links.telegram = tokenParams.socials.telegram;
+        if (tokenParams.socials?.discord) links.discord = tokenParams.socials.discord;
+        if (tokenParams.socials?.medium) links.medium = tokenParams.socials.medium;
+        
+        // Upload metadata to IPFS
+        const metadataUri = await prepareAndUploadMetadata(
+          tokenParams.name,
+          tokenParams.symbol,
+          tokenParams.description || '',
+          tokenParams.logo,
+          links
+        );
+        
+        console.log('Metadata URI:', metadataUri);
+        
+        // Create on-chain metadata
+        await createTokenMetadata(
+          connection,
+          { publicKey },
+          mintAddressString,
+          metadataUri,
+          tokenParams.name,
+          tokenParams.symbol,
+          0 // No royalties for fungible tokens
+        );
+        
+        console.log('Token metadata created successfully');
+        
+        toast({
+          title: "Success!",
+          description: `Your token ${tokenParams.symbol} has been created with complete metadata`,
+        });
+      } catch (metadataError) {
+        console.error("Metadata creation error:", metadataError);
+        toast({
+          title: "Metadata Warning",
+          description: "Token was created, but there was an issue with metadata. It may not display correctly in some wallets.",
+          variant: "warning",
+        });
+      }
       
+      // Continue to next step regardless of metadata outcome (token was created)
       setCurrentStep(currentStep + 1);
-      
-      toast({
-        title: "Success!",
-        description: `Your token ${tokenParams.symbol} has been created successfully on Solana devnet`,
-      });
-      
-      console.log('Token created with mint address:', mintAddressString);
       
     } catch (error) {
       console.error("Token creation error:", error);
@@ -173,42 +224,6 @@ export const useTokenWizard = () => {
     } finally {
       setIsSubmitting(false);
     }
-  };
-
-  const createTokenMetadata = async (
-    mintAddress: PublicKey,
-    name: string,
-    symbol: string,
-    description: string = '',
-    image: string | null = null
-  ) => {
-    if (!publicKey) return;
-    
-    try {
-      console.log('Would create metadata for token:', {
-        mint: mintAddress.toBase58(),
-        name,
-        symbol,
-        description,
-        imageUrl: image
-      });
-    } catch (error) {
-      console.error('Error with token metadata:', error);
-      toast({
-        title: "Metadata Warning",
-        description: "Token was created, but there was an issue with metadata. Some wallets may not display the token correctly.",
-        variant: "destructive",
-      });
-    }
-  };
-  
-  const prepareMetadata = async (
-    name: string,
-    symbol: string,
-    description: string,
-    image: string | null
-  ): Promise<string> => {
-    return `https://metadata.coinlauncher.example/${name.toLowerCase().replace(/\s+/g, '-')}.json`;
   };
 
   return {
