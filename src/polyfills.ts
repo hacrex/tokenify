@@ -27,8 +27,10 @@ if (typeof window !== 'undefined') {
   // Comprehensive stream polyfill using stream-browserify
   (window as any).stream = streamBrowserify;
   
-  // Create Node.js stream prototype if it doesn't exist
-  if (!(window as any).stream.Readable || !(window as any).stream.Readable.prototype) {
+  // Create Node.js stream classes if they don't exist
+  // FIXED: Don't try to modify the prototype directly
+  if (!(window as any).stream.Readable) {
+    console.log('Creating Readable stream implementation');
     (window as any).stream.Readable = class Readable {
       static from() { return new Readable(); }
       pipe() { return this; }
@@ -42,11 +44,10 @@ if (typeof window !== 'undefined') {
       setEncoding() { return this; }
       read() { return null; }
     };
-    
-    (window as any).stream.Readable.prototype = (window as any).stream.Readable.prototype || {};
   }
   
-  if (!(window as any).stream.Writable || !(window as any).stream.Writable.prototype) {
+  if (!(window as any).stream.Writable) {
+    console.log('Creating Writable stream implementation');
     (window as any).stream.Writable = class Writable {
       static from() { return new Writable(); }
       end() {}
@@ -56,9 +57,9 @@ if (typeof window !== 'undefined') {
       emit() { return true; }
       destroy() {}
     };
-    
-    (window as any).stream.Writable.prototype = (window as any).stream.Writable.prototype || {};
   }
+  
+  // Don't attempt to assign prototypes, they're automatically created with the class syntax
   
   // Better polyfill for http module 
   (window as any).http = {
