@@ -25,3 +25,6 @@ export interface TokenMetadataFormData {
   telegram?: string;
   discord?: string;
 }
+
+// Add new status type for better type safety
+export type TransactionStatus = 'pending' | 'success' | 'error' | null;
