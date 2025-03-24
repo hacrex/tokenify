@@ -7,6 +7,13 @@ import { createSolanaToken, setupTokenMetadata } from '@/utils/tokenCreation';
 // Import the Buffer polyfill to ensure it's available
 import { Buffer } from 'buffer';
 
+// Initialize Buffer globally immediately when this file is imported
+if (typeof window !== 'undefined' && !window.Buffer) {
+  console.log('Setting Buffer on window from useTokenCreation - module level');
+  window.Buffer = Buffer;
+  window.global = window;
+}
+
 export const useTokenCreation = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -14,9 +21,9 @@ export const useTokenCreation = () => {
   const [mintAddress, setMintAddress] = useState<string | null>(null);
   const { toast } = useToast();
 
-  // Ensure Buffer is available globally as early as possible
+  // Ensure Buffer is available globally during hook initialization
   if (typeof window !== 'undefined' && !window.Buffer) {
-    console.log('Setting Buffer on window from useTokenCreation');
+    console.log('Setting Buffer on window from useTokenCreation - hook initialization');
     window.Buffer = Buffer;
     window.global = window;
   }
@@ -49,7 +56,7 @@ export const useTokenCreation = () => {
       setLoading(true);
       setError(null);
       
-      // Double-check Buffer is available
+      // Double-check Buffer is available right before token creation
       if (typeof window !== 'undefined' && !window.Buffer) {
         console.log('Re-setting Buffer on window during token creation');
         window.Buffer = Buffer;
@@ -66,6 +73,13 @@ export const useTokenCreation = () => {
       
       setTxHash(newTxHash);
       setMintAddress(newMintAddress);
+      
+      // Triple check Buffer before metadata setup
+      if (typeof window !== 'undefined' && !window.Buffer) {
+        console.log('Re-setting Buffer before metadata setup');
+        window.Buffer = Buffer;
+        window.global = window;
+      }
       
       // Setup token metadata if available
       if (tokenParams.description || tokenParams.logo || tokenParams.website || tokenParams.socials) {

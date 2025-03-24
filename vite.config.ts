@@ -18,19 +18,38 @@ export default defineConfig(({ mode }) => ({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
+      // Add specific alias for buffer and stream
+      "buffer": "buffer",
+      "stream": "stream-browserify"
     },
   },
-  // Add the definition for global Buffer
+  // Define globals more explicitly
   define: {
-    'global': {},
-    'process.env': {}
+    'global': 'globalThis',
+    'process.env': process.env
   },
-  // Polyfill necessary Node.js globals and modules
+  // More comprehensive optimization for Node.js modules
   optimizeDeps: {
     esbuildOptions: {
       define: {
         global: 'globalThis',
       },
     },
+    // Include these dependencies for optimization
+    include: [
+      'buffer',
+      'process',
+      'stream-browserify',
+    ]
   },
+  // Add specific handling for node built-ins
+  build: {
+    commonjsOptions: {
+      transformMixedEsModules: true,
+    },
+    rollupOptions: {
+      // External libraries that should not be bundled
+      external: [],
+    },
+  }
 }));

@@ -6,6 +6,13 @@
 
 import { Buffer } from 'buffer';
 
+// Initialize Buffer immediately
+if (typeof window !== 'undefined') {
+  console.log('Setting Buffer from cache.ts - immediately on import');
+  window.Buffer = Buffer;
+  window.global = window;
+}
+
 // Create a singleton cache object
 class NodePolyfillCache {
   private static instance: NodePolyfillCache;
@@ -21,11 +28,14 @@ class NodePolyfillCache {
       if (window.util && typeof window.util.inherits === 'function') {
         const originalInherits = window.util.inherits;
         window.util.inherits = function(ctor: any, superCtor: any) {
-          if (!superCtor || !superCtor.prototype) {
+          // Create empty objects if needed to prevent prototype errors
+          if (!superCtor) {
+            console.warn('Creating replacement for null/undefined superCtor');
+            superCtor = function(){};
+            superCtor.prototype = Object.create(null);
+          } else if (!superCtor.prototype) {
             console.warn('Creating empty prototype for superCtor');
-            if (superCtor && !superCtor.prototype) {
-              superCtor.prototype = Object.create(null);
-            }
+            superCtor.prototype = Object.create(null);
           }
           return originalInherits(ctor, superCtor);
         };
@@ -36,6 +46,8 @@ class NodePolyfillCache {
   public static getInstance(): NodePolyfillCache {
     if (!NodePolyfillCache.instance) {
       NodePolyfillCache.instance = new NodePolyfillCache();
+      // Log creation of instance
+      console.log('NodePolyfillCache instance created');
     }
     return NodePolyfillCache.instance;
   }
@@ -48,6 +60,11 @@ class NodePolyfillCache {
     if (typeof data === 'string') {
       const cacheKey = `str:${data}`;
       if (!this.bufferCache.has(cacheKey)) {
+        // Ensure Buffer is defined before using
+        if (typeof window !== 'undefined' && !window.Buffer) {
+          console.warn('Buffer not defined in getBuffer! Setting it.');
+          window.Buffer = Buffer;
+        }
         this.bufferCache.set(cacheKey, Buffer.from(data));
       }
       return this.bufferCache.get(cacheKey)!;
@@ -61,6 +78,11 @@ class NodePolyfillCache {
    * Utility to convert ArrayBuffers to Buffers
    */
   public arrayBufferToBuffer(arrayBuffer: ArrayBuffer): Buffer {
+    // Ensure Buffer is defined before using
+    if (typeof window !== 'undefined' && !window.Buffer) {
+      console.warn('Buffer not defined in arrayBufferToBuffer! Setting it.');
+      window.Buffer = Buffer;
+    }
     return Buffer.from(arrayBuffer);
   }
   
@@ -84,11 +106,13 @@ class NodePolyfillCache {
       if (window.util && typeof window.util.inherits === 'function') {
         const originalInherits = window.util.inherits;
         window.util.inherits = function(ctor: any, superCtor: any) {
-          if (!superCtor || !superCtor.prototype) {
-            console.warn('Creating empty prototype for superCtor');
-            if (superCtor && !superCtor.prototype) {
-              superCtor.prototype = Object.create(null);
-            }
+          if (!superCtor) {
+            console.warn('Creating replacement for null/undefined superCtor in ensurePolyfills');
+            superCtor = function(){};
+            superCtor.prototype = Object.create(null);
+          } else if (!superCtor.prototype) {
+            console.warn('Creating empty prototype for superCtor in ensurePolyfills');
+            superCtor.prototype = Object.create(null);
           }
           return originalInherits(ctor, superCtor);
         };
@@ -97,9 +121,15 @@ class NodePolyfillCache {
   }
 }
 
-// Initialize the cache and ensure polyfills
+// Initialize the cache immediately and ensure polyfills
 const cache = NodePolyfillCache.getInstance();
 cache.ensurePolyfills();
+
+// Log Buffer status at the end of this file
+console.log('Buffer status after cache.ts:', {
+  bufferExists: typeof window !== 'undefined' ? Boolean(window.Buffer) : false,
+  globalExists: typeof window !== 'undefined' ? Boolean(window.global) : false
+});
 
 // Export the singleton instance
 export const nodePolyfillCache = NodePolyfillCache.getInstance();
