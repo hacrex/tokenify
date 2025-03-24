@@ -48,6 +48,14 @@ export async function uploadMetadataToPinata(metadata: TokenMetadata): Promise<s
       throw new Error('Pinata API keys not configured');
     }
 
+    // Ensure all attribute values are strings
+    if (metadata.attributes) {
+      metadata.attributes = metadata.attributes.map(attr => ({
+        trait_type: attr.trait_type,
+        value: String(attr.value)
+      }));
+    }
+
     const response = await axios.post(`${PINATA_API_URL}/pinJSONToIPFS`, metadata, {
       headers: {
         'Content-Type': 'application/json',

@@ -1,6 +1,6 @@
 
 import { Connection, PublicKey } from '@solana/web3.js';
-import { Metaplex, walletAdapterIdentity, bundlrStorage } from '@metaplex-foundation/js';
+import { Metaplex, walletAdapterIdentity, bundlrStorage, TokenStandard } from '@metaplex-foundation/js';
 import { TokenMetadata } from '@/types/metadata';
 import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 
@@ -24,18 +24,24 @@ export const uploadMetadata = async (
   try {
     const metaplex = getMetaplex(connection, wallet);
     
+    // Convert any numeric attribute values to strings to match Metaplex expectations
+    const preparedAttributes = metadata.attributes?.map(attr => ({
+      trait_type: attr.trait_type,
+      value: String(attr.value) // Convert any numeric values to strings
+    }));
+    
     const { uri } = await metaplex.nfts().uploadMetadata({
       name: metadata.name,
       symbol: metadata.symbol,
       description: metadata.description,
       image: metadata.image,
-      attributes: metadata.attributes,
-      ...(metadata.properties && { properties: metadata.properties }),
-      ...(metadata.collection && { collection: metadata.collection }),
+      attributes: preparedAttributes,
+      properties: metadata.properties,
+      collection: metadata.collection,
       ...(metadata.links?.website && { external_url: metadata.links.website }),
       ...(metadata.links && { 
         properties: {
-          ...metadata.properties,
+          ...(metadata.properties || {}),
           links: metadata.links,
         } 
       }),
@@ -63,12 +69,13 @@ export const createTokenMetadata = async (
     const metaplex = getMetaplex(connection, wallet);
     const mint = new PublicKey(mintAddress);
     
+    // Use TokenStandard.FungibleAsset instead of string literal
     const { nft } = await metaplex.nfts().create({
       uri,
       name,
       sellerFeeBasisPoints,
       symbol,
-      tokenStandard: 'fungible',
+      tokenStandard: TokenStandard.Fungible, // Use the enum value instead of string
       mintAddress: mint,
     });
     
@@ -95,6 +102,7 @@ export const fetchTokenMetadata = async (
       return null;
     }
     
+    // Properly transform the nft data to match our TokenMetadata type
     const metadata: TokenMetadata = {
       name: nft.name,
       symbol: nft.symbol || '',
@@ -107,11 +115,24 @@ export const fetchTokenMetadata = async (
         share: creator.share,
         verified: creator.verified,
       })),
-      attributes: nft.json?.attributes,
-      properties: nft.json?.properties,
+      // Ensure attributes have the right format
+      attributes: nft.json?.attributes?.map(attr => ({
+        trait_type: attr.trait_type || '',
+        value: String(attr.value || '') // Ensure value is a string
+      })),
+      // Ensure properties object has the right structure
+      properties: {
+        ...(nft.json?.properties || {}),
+        files: nft.json?.properties?.files?.map(file => ({
+          uri: file.uri || '',
+          type: file.type || 'image/png',
+          cdn: file.cdn
+        })) || [],
+      },
+      // Extract links
       links: {
         website: nft.json?.external_url,
-        ...(nft.json?.properties?.links || {}),
+        ...(nft.json?.properties?.links || {})
       },
     };
     

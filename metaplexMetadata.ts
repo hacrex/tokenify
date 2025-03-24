@@ -1,6 +1,6 @@
 
 import { Connection, PublicKey, Transaction } from '@solana/web3.js';
-import { Metaplex, keypairIdentity, walletAdapterIdentity, bundlrStorage } from '@metaplex-foundation/js';
+import { Metaplex, keypairIdentity, walletAdapterIdentity, bundlrStorage, TokenStandard } from '@metaplex-foundation/js';
 import { TokenMetadata } from './src/types/metadata';
 
 export class MetaplexMetadata {
@@ -27,19 +27,25 @@ export class MetaplexMetadata {
     try {
       const mint = new PublicKey(mintAddress);
       
+      // Convert attribute values to strings to match Metaplex expectations
+      const preparedAttributes = metadata.attributes?.map(attr => ({
+        trait_type: attr.trait_type,
+        value: String(attr.value) // Convert to string
+      }));
+      
       // Upload metadata to Arweave
       const { uri } = await this.metaplex.nfts().uploadMetadata({
         name: metadata.name,
         symbol: metadata.symbol,
         description: metadata.description,
         image: metadata.image,
-        attributes: metadata.attributes,
+        attributes: preparedAttributes,
         properties: metadata.properties,
         collection: metadata.collection,
-        ...(metadata.links && { external_url: metadata.links.website }),
+        ...(metadata.links?.website && { external_url: metadata.links.website }),
         ...(metadata.links && { 
           properties: {
-            ...metadata.properties,
+            ...(metadata.properties || {}),
             links: metadata.links,
           } 
         }),
@@ -52,6 +58,7 @@ export class MetaplexMetadata {
         sellerFeeBasisPoints: metadata.sellerFeeBasisPoints || 0,
         symbol: metadata.symbol,
         mintAddress: mint,
+        tokenStandard: TokenStandard.Fungible,
         isCollection: false,
       });
       
@@ -71,6 +78,7 @@ export class MetaplexMetadata {
         return null;
       }
       
+      // Transform the fetched metadata to match our TokenMetadata type
       const metadata: TokenMetadata = {
         name: nft.name,
         symbol: nft.symbol || '',
@@ -83,11 +91,23 @@ export class MetaplexMetadata {
           share: creator.share,
           verified: creator.verified,
         })) || [],
-        attributes: nft.json?.attributes,
-        properties: nft.json?.properties,
+        // Convert attributes to our expected format
+        attributes: nft.json?.attributes?.map(attr => ({
+          trait_type: attr.trait_type || '',
+          value: String(attr.value || '')
+        })),
+        // Convert properties to our expected format
+        properties: {
+          ...(nft.json?.properties || {}),
+          files: nft.json?.properties?.files?.map(file => ({
+            uri: file.uri || '',
+            type: file.type || 'image/png',
+            cdn: file.cdn
+          })) || [],
+        },
         links: {
           website: nft.json?.external_url,
-          ...(nft.json?.properties?.links || {}),
+          ...(nft.json?.properties?.links || {})
         },
       };
       
@@ -110,6 +130,12 @@ export class MetaplexMetadata {
         throw new Error('NFT not found');
       }
       
+      // Convert any attribute values to strings
+      const preparedAttributes = metadata.attributes?.map(attr => ({
+        trait_type: attr.trait_type,
+        value: String(attr.value)
+      }));
+      
       // Upload new metadata
       const { uri } = await this.metaplex.nfts().uploadMetadata({
         ...nft.json,
@@ -117,16 +143,16 @@ export class MetaplexMetadata {
         symbol: metadata.symbol || nft.symbol,
         description: metadata.description || nft.json?.description,
         image: metadata.image || nft.json?.image,
-        attributes: metadata.attributes || nft.json?.attributes,
+        attributes: preparedAttributes || nft.json?.attributes,
         properties: {
-          ...nft.json?.properties,
+          ...(nft.json?.properties || {}),
           ...(metadata.properties || {}),
         },
         collection: metadata.collection || nft.json?.collection,
-        ...(metadata.links && { external_url: metadata.links.website }),
+        ...(metadata.links?.website && { external_url: metadata.links.website }),
         ...(metadata.links && { 
           properties: {
-            ...nft.json?.properties,
+            ...(nft.json?.properties || {}),
             links: metadata.links,
           } 
         }),

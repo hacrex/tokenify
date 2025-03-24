@@ -17,7 +17,7 @@ export interface TokenMetadata {
   };
   attributes?: {
     trait_type: string;
-    value: string | number;
+    value: string;  // Changed from string | number to just string to match Metaplex expectations
   }[];
   properties?: {
     files?: {
