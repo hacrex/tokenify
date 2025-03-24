@@ -14,6 +14,13 @@ export const useTokenCreation = () => {
   const [mintAddress, setMintAddress] = useState<string | null>(null);
   const { toast } = useToast();
 
+  // Ensure Buffer is available globally as early as possible
+  if (typeof window !== 'undefined' && !window.Buffer) {
+    console.log('Setting Buffer on window from useTokenCreation');
+    window.Buffer = Buffer;
+    window.global = window;
+  }
+
   const createToken = async (
     connection: Connection,
     publicKey: PublicKey,
@@ -42,10 +49,11 @@ export const useTokenCreation = () => {
       setLoading(true);
       setError(null);
       
-      // Ensure Buffer is available
+      // Double-check Buffer is available
       if (typeof window !== 'undefined' && !window.Buffer) {
-        console.log('Setting Buffer on window');
+        console.log('Re-setting Buffer on window during token creation');
         window.Buffer = Buffer;
+        window.global = window;
       }
 
       // Create the token on Solana

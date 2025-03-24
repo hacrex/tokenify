@@ -6,14 +6,15 @@ import streamBrowserify from 'stream-browserify';
 
 // Make Buffer available globally - need to do this before any other code runs
 if (typeof window !== 'undefined') {
-  window.Buffer = Buffer;
-  window.global = window;
+  // These MUST be set first
+  window.Buffer = window.Buffer || Buffer;
+  window.global = window.global || window;
 }
 
 // The rest of the polyfills
 if (typeof window !== 'undefined') {
   // Make process available globally with proper environment
-  window.process = {
+  window.process = window.process || {
     ...process,
     env: { ...process.env, NODE_ENV: 'production' },
     version: '',
@@ -25,32 +26,34 @@ if (typeof window !== 'undefined') {
   };
   
   // Create a proper stream implementation
-  window.stream = streamBrowserify;
+  window.stream = window.stream || streamBrowserify;
   
   // Properly set up the Readable stream from stream-browserify
   const ReadableStream = streamBrowserify.Readable;
-  if (ReadableStream) {
+  if (ReadableStream && !window.ReadableStream) {
     window.ReadableStream = ReadableStream;
     
-    // Add static methods
-    window.ReadableStream.from = function from(iterable: any) {
-      const readable = new streamBrowserify.Readable();
-      if (iterable && typeof iterable[Symbol.iterator] === 'function') {
-        try {
-          for (const chunk of iterable) {
-            readable.push(chunk);
+    // Add static methods if they don't exist
+    if (window.ReadableStream && !window.ReadableStream.from) {
+      window.ReadableStream.from = function from(iterable: any) {
+        const readable = new streamBrowserify.Readable();
+        if (iterable && typeof iterable[Symbol.iterator] === 'function') {
+          try {
+            for (const chunk of iterable) {
+              readable.push(chunk);
+            }
+          } catch (e) {
+            console.error("Error reading from iterable", e);
           }
-        } catch (e) {
-          console.error("Error reading from iterable", e);
         }
-      }
-      readable.push(null);
-      return readable;
-    };
+        readable.push(null);
+        return readable;
+      };
+    }
   }
   
   // Better polyfill for http module 
-  window.http = {
+  window.http = window.http || {
     STATUS_CODES: {
       200: 'OK',
       201: 'Created',
@@ -74,7 +77,7 @@ if (typeof window !== 'undefined') {
   };
   
   // Better polyfill for url module
-  window.url = {
+  window.url = window.url || {
     URL: window.URL,
     URLSearchParams: window.URLSearchParams,
     parse: (url: string) => {
@@ -104,7 +107,7 @@ if (typeof window !== 'undefined') {
   };
   
   // Add fs mock for any code that might reference it
-  window.fs = {
+  window.fs = window.fs || {
     createReadStream: () => {
       if (window.stream && window.stream.Readable) {
         return new window.stream.Readable();
@@ -150,7 +153,7 @@ if (typeof window !== 'undefined') {
   };
   
   // Add path mock
-  window.path = {
+  window.path = window.path || {
     join: (...args: string[]) => args.join('/').replace(/\/+/g, '/'),
     resolve: (...args: string[]) => args.join('/').replace(/\/+/g, '/'),
     dirname: (path: string) => path.split('/').slice(0, -1).join('/') || '.',
@@ -183,21 +186,21 @@ if (typeof window !== 'undefined') {
   };
   
   // Complete util polyfill, crucial for stream/Metaplex
-  window.util = {
+  window.util = window.util || {
     inherits: function(ctor: any, superCtor: any) {
-      if (ctor === undefined || ctor === null) throw new TypeError('The constructor to "inherits" must not be null or undefined');
-      if (superCtor === undefined || superCtor === null) throw new TypeError('The super constructor to "inherits" must not be null or undefined');
-      if (superCtor.prototype === undefined) throw new TypeError('The super constructor to "inherits" must have a prototype');
+      if (ctor === undefined || ctor === null) {
+        throw new TypeError('The constructor to "inherits" must not be null or undefined');
+      }
+      if (superCtor === undefined || superCtor === null) {
+        throw new TypeError('The super constructor to "inherits" must not be null or undefined');
+      }
+      if (superCtor.prototype === undefined) {
+        console.warn('The super constructor prototype is undefined, creating an empty object');
+        superCtor.prototype = Object.create(null);
+      }
       
       ctor.super_ = superCtor;
-      ctor.prototype = Object.create(superCtor.prototype, {
-        constructor: {
-          value: ctor,
-          enumerable: false,
-          writable: true,
-          configurable: true
-        }
-      });
+      Object.setPrototypeOf(ctor.prototype, superCtor.prototype);
     },
     inspect: function(obj: any) { return obj ? obj.toString() : ''; },
     debuglog: () => function() {},
@@ -250,7 +253,7 @@ if (typeof window !== 'undefined') {
   }
   
   // Add events polyfill
-  window.events = {
+  window.events = window.events || {
     EventEmitter: class EventEmitter {
       listeners: Record<string, Function[]> = {};
       addListener(event: string, listener: Function) { return this.on(event, listener); }
