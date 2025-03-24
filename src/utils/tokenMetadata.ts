@@ -83,8 +83,12 @@ export const createTokenMetadata = async (
         sellerFeeBasisPoints
       });
       
-      // Access the address from the result
-      nftAddress = updateResult.metadata?.address.toString() || '';
+      // Access the address - adapt to various possible output structures
+      nftAddress = updateResult.nft?.address.toString() || 
+                  updateResult.sft?.address.toString() || 
+                  updateResult.address?.toString() ||
+                  (updateResult as any).metadata?.address.toString() ||
+                  '';
     } else {
       // For a new NFT, use the available create method
       const createResult = await metaplex.nfts().create({
@@ -96,8 +100,12 @@ export const createTokenMetadata = async (
         useExistingMint: mint,
       });
       
-      // Extract the result address correctly
-      nftAddress = createResult.metadata?.address.toString() || '';
+      // Extract the result address - adapt to various possible output structures
+      nftAddress = createResult.nft?.address.toString() || 
+                  createResult.sft?.address.toString() || 
+                  createResult.address?.toString() ||
+                  (createResult as any).metadata?.address.toString() ||
+                  '';
     }
     
     console.log('Token metadata created on-chain:', nftAddress);

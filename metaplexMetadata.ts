@@ -60,7 +60,13 @@ export class MetaplexMetadata {
         useExistingMint: mint, // Use useExistingMint instead of mintAddress
       });
       
-      const metadataAddress = result.metadata?.address.toString() || '';
+      // Extract metadata address (handle different output structures)
+      const metadataAddress = result.nft?.address.toString() || 
+                             result.sft?.address.toString() || 
+                             result.address?.toString() ||
+                             (result as any).metadata?.address.toString() ||
+                             '';
+                             
       return uri;
     } catch (error) {
       console.error('Error creating metadata:', error);
@@ -158,7 +164,7 @@ export class MetaplexMetadata {
       });
       
       // Update on-chain metadata
-      await this.metaplex.nfts().update({
+      const updateResult = await this.metaplex.nfts().update({
         nftOrSft: nft,
         name: metadata.name || nft.name,
         symbol: metadata.symbol || nft.symbol,
