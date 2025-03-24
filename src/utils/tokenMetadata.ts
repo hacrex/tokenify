@@ -1,3 +1,4 @@
+
 import { Connection, PublicKey, Keypair } from '@solana/web3.js';
 import { Metaplex, walletAdapterIdentity, bundlrStorage } from '@metaplex-foundation/js';
 import { TokenMetadata } from '@/types/metadata';
@@ -68,14 +69,30 @@ export const createTokenMetadata = async (
     const metaplex = getMetaplex(connection, wallet);
     const mint = new PublicKey(mintAddress);
     
-    // Using the correct property according to the latest Metaplex SDK
-    const { nft } = await metaplex.nfts().create({
-      uri,
-      name,
-      sellerFeeBasisPoints,
-      symbol,
-      // Use the existing mint with the correct property
-      useNewMint: mint,
+    // We need to find by mint first and then update, rather than using useNewMint directly
+    const { nft } = await metaplex.nfts().findByMint({ mintAddress: mint }).then(nft => {
+      // If NFT exists, update it
+      if (nft) {
+        return metaplex.nfts().update({
+          nftOrSft: nft,
+          name,
+          symbol,
+          uri,
+          sellerFeeBasisPoints
+        });
+      } else {
+        // For a new NFT, we'd normally use createV2, but since we don't have a Signer for the mint,
+        // we'll use a different approach that works with just a PublicKey
+        return metaplex.nfts().createV3({
+          uri,
+          name,
+          sellerFeeBasisPoints,
+          symbol,
+          mintAuthority: wallet,
+          tokenStandard: 0, // Fungible
+          decimals: 9, // Default for fungible tokens
+        });
+      }
     });
     
     console.log('Token metadata created on-chain:', nft.address.toString());
