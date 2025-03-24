@@ -72,20 +72,21 @@ export const createTokenMetadata = async (
     // We need to find by mint first and then update, rather than using useNewMint directly
     const nftResult = await metaplex.nfts().findByMint({ mintAddress: mint }).catch(() => null);
     
-    let nft;
+    let nftAddress: string;
     if (nftResult) {
       // If NFT exists, update it
-      const result = await metaplex.nfts().update({
+      const updateResult = await metaplex.nfts().update({
         nftOrSft: nftResult,
         name,
         symbol,
         uri,
         sellerFeeBasisPoints
       });
-      nft = result.nft;
+      // Use the metadata directly from the update result
+      nftAddress = updateResult.nft.address.toString();
     } else {
       // For a new NFT, use the available create method
-      const result = await metaplex.nfts().create({
+      const createResult = await metaplex.nfts().create({
         uri,
         name,
         sellerFeeBasisPoints,
@@ -93,11 +94,12 @@ export const createTokenMetadata = async (
         tokenStandard: 0, // Fungible
         tokenOwner: wallet.publicKey,
       });
-      nft = result.nft;
+      // Use the metadata directly from the create result
+      nftAddress = createResult.nft.address.toString();
     }
     
-    console.log('Token metadata created on-chain:', nft.address.toString());
-    return nft.address.toString();
+    console.log('Token metadata created on-chain:', nftAddress);
+    return nftAddress;
   } catch (error) {
     console.error('Error creating token metadata:', error);
     throw error;
