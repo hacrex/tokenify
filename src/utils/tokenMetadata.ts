@@ -3,7 +3,7 @@ import { Connection, PublicKey, Keypair } from '@solana/web3.js';
 import { Metaplex, walletAdapterIdentity, bundlrStorage } from '@metaplex-foundation/js';
 import { TokenMetadata } from '@/types/metadata';
 
-// Create a function to get a Metaplex instance
+// Create a function to get a Metaplex instance with proper configuration
 export const getMetaplex = (connection: Connection, wallet: any) => {
   return Metaplex.make(connection)
     .use(walletAdapterIdentity(wallet))
@@ -26,27 +26,59 @@ export const uploadMetadata = async (
     // Convert any numeric attribute values to strings to match Metaplex expectations
     const preparedAttributes = metadata.attributes?.map(attr => ({
       trait_type: attr.trait_type,
-      value: String(attr.value) // Convert to string
+      value: String(attr.value) // Ensure value is a string
     }));
     
-    const { uri } = await metaplex.nfts().uploadMetadata({
+    // Prepare the metadata upload object
+    const metadataToUpload: any = {
       name: metadata.name,
       symbol: metadata.symbol,
-      description: metadata.description,
-      image: metadata.image,
-      attributes: preparedAttributes,
-      properties: metadata.properties,
-      collection: metadata.collection,
-      ...(metadata.links?.website && { external_url: metadata.links.website }),
-      ...(metadata.links && { 
-        properties: {
-          ...(metadata.properties || {}),
-          links: metadata.links,
-        } 
-      }),
-    });
+      description: metadata.description || '',
+      attributes: preparedAttributes || [],
+    };
     
-    console.log('Metadata uploaded successfully:', uri);
+    // Only add image if it exists
+    if (metadata.image) {
+      metadataToUpload.image = metadata.image;
+    }
+    
+    // Add collection if it exists
+    if (metadata.collection) {
+      metadataToUpload.collection = metadata.collection;
+    }
+    
+    // Add properties if they exist
+    if (metadata.properties && Object.keys(metadata.properties).length > 0) {
+      metadataToUpload.properties = metadata.properties;
+    }
+    
+    // Handle external URL and social links correctly
+    if (metadata.links?.website) {
+      metadataToUpload.external_url = metadata.links.website;
+    }
+    
+    // Add other social links as properties if they exist
+    if (metadata.links && Object.keys(metadata.links).length > 0) {
+      if (!metadataToUpload.properties) {
+        metadataToUpload.properties = {};
+      }
+      
+      if (!metadataToUpload.properties.links) {
+        metadataToUpload.properties.links = {};
+      }
+      
+      Object.keys(metadata.links).forEach(key => {
+        if (key !== 'website' && metadata.links?.[key]) {
+          metadataToUpload.properties.links[key] = metadata.links[key];
+        }
+      });
+    }
+    
+    // Upload the metadata to Arweave
+    console.log('Uploading metadata to Arweave:', metadataToUpload);
+    const { uri } = await metaplex.nfts().uploadMetadata(metadataToUpload);
+    console.log('Metadata uploaded successfully with URI:', uri);
+    
     return uri;
   } catch (error) {
     console.error('Error uploading metadata:', error);
@@ -54,7 +86,7 @@ export const uploadMetadata = async (
   }
 };
 
-// Create on-chain metadata for a token
+// Create on-chain metadata for a token with improved error handling
 export const createTokenMetadata = async (
   connection: Connection,
   wallet: any,
@@ -65,16 +97,25 @@ export const createTokenMetadata = async (
   sellerFeeBasisPoints: number = 0
 ): Promise<string> => {
   try {
+    console.log('Creating token metadata with:', { mintAddress, name, symbol, uri });
     const metaplex = getMetaplex(connection, wallet);
     const mint = new PublicKey(mintAddress);
     
-    // We need to find by mint first and then update, rather than using useNewMint directly
-    const nftResult = await metaplex.nfts().findByMint({ mintAddress: mint }).catch(() => null);
+    // Check if the metadata already exists
+    let nftResult;
+    try {
+      nftResult = await metaplex.nfts().findByMint({ mintAddress: mint });
+      console.log('Found existing metadata for mint:', mintAddress);
+    } catch (e) {
+      console.log('No existing metadata found, will create new metadata');
+      nftResult = null;
+    }
     
     let nftAddress: string = '';
     
     if (nftResult) {
       // If NFT exists, update it
+      console.log('Updating existing metadata for mint:', mintAddress);
       const updateResult = await metaplex.nfts().update({
         nftOrSft: nftResult,
         name,
@@ -83,29 +124,33 @@ export const createTokenMetadata = async (
         sellerFeeBasisPoints
       });
       
-      // Access the address with type safety using a more generic approach
-      // Use type assertion and optional chaining to safely extract the address
+      // Access the address with type safety
       nftAddress = ((updateResult as any).metadata?.address?.toString()) || 
                   ((updateResult as any).nft?.address?.toString()) || 
                   ((updateResult as any).address?.toString()) || '';
+                  
+      console.log('Updated metadata at address:', nftAddress);
     } else {
-      // For a new NFT, use the available create method
+      // For a new NFT, create with proper data
+      console.log('Creating new metadata for mint:', mintAddress);
       const createResult = await metaplex.nfts().create({
         uri,
         name,
         sellerFeeBasisPoints,
         symbol,
-        // Use the existing mint address
-        useExistingMint: mint,
+        useExistingMint: mint, // This is the correct way to use an existing mint
+        tokenStandard: 1, // Fungible Token
+        isCollection: false,
       });
       
-      // Extract the result address with type safety
+      // Extract the result address
       nftAddress = ((createResult as any).metadata?.address?.toString()) || 
                   ((createResult as any).nft?.address?.toString()) || 
                   ((createResult as any).address?.toString()) || '';
+                  
+      console.log('Created new metadata at address:', nftAddress);
     }
     
-    console.log('Token metadata created on-chain:', nftAddress);
     return nftAddress;
   } catch (error) {
     console.error('Error creating token metadata:', error);
@@ -128,7 +173,7 @@ export const fetchTokenMetadata = async (
       return null;
     }
     
-    // Properly transform the nft data to match our TokenMetadata type
+    // Transform the fetched metadata to match our TokenMetadata type
     const metadata: TokenMetadata = {
       name: nft.name,
       symbol: nft.symbol || '',
@@ -169,7 +214,7 @@ export const fetchTokenMetadata = async (
     
     return metadata;
   } catch (error) {
-    console.error('Error fetching token metadata:', error);
+    console.error('Error fetching metadata:', error);
     return null;
   }
 };

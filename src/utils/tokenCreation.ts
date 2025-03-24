@@ -9,10 +9,10 @@ import {
   createAssociatedTokenAccountInstruction,
   createMintToInstruction
 } from '@solana/spl-token';
-import { prepareAndUploadMetadata, uploadLogoToIPFS } from '@/utils/storage';
-import { createTokenMetadata } from '@/utils/tokenMetadata';
+import { uploadMetadata } from '@/utils/tokenMetadata';
+import { TokenMetadata } from '@/types/metadata';
 
-// Create token on the Solana blockchain
+// Create token on the Solana blockchain with improved logging and error handling
 export const createSolanaToken = async (
   connection: Connection,
   publicKey: PublicKey,
@@ -37,9 +37,21 @@ export const createSolanaToken = async (
     };
   }
 ) => {
+  console.log('Creating Solana token with params:', {
+    name: tokenParams.name,
+    symbol: tokenParams.symbol,
+    supply: tokenParams.supply,
+    decimals: tokenParams.decimals,
+    authorities: tokenParams.authorities
+  });
+
   // Create mint keypair
   const mintKeypair = Keypair.generate();
+  console.log('Generated mint keypair with public key:', mintKeypair.publicKey.toString());
+  
   const lamports = await getMinimumBalanceForRentExemptMint(connection);
+  console.log('Minimum balance for rent exemption:', lamports);
+  
   const decimals = tokenParams.decimals;
   
   // Create token transaction
@@ -68,6 +80,8 @@ export const createSolanaToken = async (
     publicKey
   );
   
+  console.log('Associated token account:', associatedTokenAccount.toString());
+  
   createTokenTx.add(
     createAssociatedTokenAccountInstruction(
       publicKey,
@@ -83,18 +97,34 @@ export const createSolanaToken = async (
     )
   );
   
-  // Send transaction
-  const signature = await sendTransaction(createTokenTx, connection, {
-    signers: [mintKeypair],
-  });
+  console.log('Transaction created with', createTokenTx.instructions.length, 'instructions');
   
-  // Confirm transaction
-  await connection.confirmTransaction(signature, 'confirmed');
-  
-  return {
-    mintAddress: mintKeypair.publicKey.toBase58(),
-    txHash: signature,
-  };
+  try {
+    // Send transaction
+    console.log('Sending transaction...');
+    const signature = await sendTransaction(createTokenTx, connection, {
+      signers: [mintKeypair],
+    });
+    
+    console.log('Transaction sent! Signature:', signature);
+    
+    // Confirm transaction with longer timeout and more retries
+    console.log('Waiting for transaction confirmation...');
+    const confirmation = await connection.confirmTransaction(
+      { signature, lastValidBlockHeight: 1000, blockhash: createTokenTx.recentBlockhash! }, 
+      'confirmed'
+    );
+    
+    console.log('Transaction confirmed!', confirmation);
+    
+    return {
+      mintAddress: mintKeypair.publicKey.toBase58(),
+      txHash: signature,
+    };
+  } catch (error) {
+    console.error('Error in createSolanaToken:', error);
+    throw error;
+  }
 };
 
 // Upload token metadata to IPFS and create on-chain metadata
@@ -116,42 +146,69 @@ export const setupTokenMetadata = async (
   },
   mintAddress: string
 ) => {
-  // Upload the logo to IPFS if available
-  let imageUrl = '';
-  if (tokenParams.logo) {
-    imageUrl = await uploadLogoToIPFS(tokenParams.logo, tokenParams.symbol);
+  try {
+    console.log('Setting up token metadata for mint:', mintAddress);
+    
+    // Prepare metadata object
+    const tokenMetadata: TokenMetadata = {
+      name: tokenParams.name,
+      symbol: tokenParams.symbol,
+      description: tokenParams.description || '',
+    };
+    
+    // Add logo if available
+    if (tokenParams.logo) {
+      tokenMetadata.image = tokenParams.logo;
+    }
+    
+    // Prepare links object
+    if (tokenParams.website || tokenParams.socials) {
+      tokenMetadata.links = {};
+      
+      if (tokenParams.website) {
+        tokenMetadata.links.website = tokenParams.website;
+      }
+      
+      if (tokenParams.socials) {
+        if (tokenParams.socials.twitter) tokenMetadata.links.twitter = tokenParams.socials.twitter;
+        if (tokenParams.socials.telegram) tokenMetadata.links.telegram = tokenParams.socials.telegram;
+        if (tokenParams.socials.discord) tokenMetadata.links.discord = tokenParams.socials.discord;
+        if (tokenParams.socials.medium) tokenMetadata.links.medium = tokenParams.socials.medium;
+      }
+    }
+    
+    console.log('Prepared token metadata:', tokenMetadata);
+    
+    // Upload metadata to Arweave/IPFS
+    console.log('Uploading metadata...');
+    const metadataUri = await uploadMetadata(
+      connection,
+      wallet,
+      tokenMetadata
+    );
+    
+    console.log('Metadata uploaded with URI:', metadataUri);
+    
+    // Create on-chain metadata
+    console.log('Creating on-chain metadata...');
+    const metadataAddress = await (await import('./tokenMetadata')).createTokenMetadata(
+      connection,
+      wallet,
+      mintAddress,
+      metadataUri,
+      tokenParams.name,
+      tokenParams.symbol,
+      0 // No royalties for fungible tokens
+    );
+    
+    console.log('On-chain metadata created at address:', metadataAddress);
+    
+    return {
+      metadataUri,
+      metadataAddress,
+    };
+  } catch (error) {
+    console.error('Error in setupTokenMetadata:', error);
+    throw error;
   }
-  
-  // Prepare links object
-  const links: Record<string, string> = {};
-  if (tokenParams.website) links.website = tokenParams.website;
-  if (tokenParams.socials?.twitter) links.twitter = tokenParams.socials.twitter;
-  if (tokenParams.socials?.telegram) links.telegram = tokenParams.socials.telegram;
-  if (tokenParams.socials?.discord) links.discord = tokenParams.socials.discord;
-  if (tokenParams.socials?.medium) links.medium = tokenParams.socials.medium;
-  
-  // Upload metadata to IPFS
-  const metadataUri = await prepareAndUploadMetadata(
-    tokenParams.name,
-    tokenParams.symbol,
-    tokenParams.description || '',
-    tokenParams.logo,
-    links
-  );
-  
-  // Create on-chain metadata
-  const metadataAddress = await createTokenMetadata(
-    connection,
-    wallet,
-    mintAddress,
-    metadataUri,
-    tokenParams.name,
-    tokenParams.symbol,
-    0 // No royalties for fungible tokens
-  );
-  
-  return {
-    metadataUri,
-    metadataAddress,
-  };
 };

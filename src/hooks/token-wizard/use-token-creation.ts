@@ -2,7 +2,6 @@
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useWallet, useConnection } from '@solana/wallet-adapter-react';
-import { SystemProgram } from '@solana/web3.js';
 import { TokenParams } from '@/types/token';
 import { createSolanaToken, setupTokenMetadata } from '@/utils/tokenCreation';
 
@@ -36,7 +35,14 @@ export const useTokenCreation = () => {
         description: "Creating your token on Solana blockchain (devnet)...",
       });
       
-      // Create the token
+      console.log('Starting token creation process with params:', {
+        name: tokenParams.name,
+        symbol: tokenParams.symbol,
+        supply: tokenParams.supply,
+        decimals: tokenParams.decimals
+      });
+      
+      // Create the token with proper error handling
       const { mintAddress: newMintAddress, txHash } = await createSolanaToken(
         connection,
         publicKey,
@@ -44,14 +50,18 @@ export const useTokenCreation = () => {
         tokenParams
       );
       
+      console.log('Token created successfully!', {
+        mintAddress: newMintAddress,
+        txHash: txHash
+      });
+      
       setMintAddress(newMintAddress);
       setTxnHash(txHash);
       setTransactionStatus('success');
       
-      console.log('Token created successfully!', {
-        mintAddress: newMintAddress,
-        name: tokenParams.name,
-        symbol: tokenParams.symbol
+      toast({
+        title: "Token Created",
+        description: `Your token ${tokenParams.symbol} has been created on Solana.`,
       });
       
       // After token is created, add metadata
@@ -63,17 +73,21 @@ export const useTokenCreation = () => {
           description: "Uploading token information to make it visible in wallets...",
         });
         
+        console.log('Starting metadata setup for mint:', newMintAddress);
+        
+        // Wait a bit before creating metadata to ensure the token is properly confirmed
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        
         // Upload metadata and create on-chain metadata
-        await setupTokenMetadata(
+        const metadataResult = await setupTokenMetadata(
           connection,
           { publicKey },
           tokenParams,
           newMintAddress
         );
         
+        console.log('Metadata creation successful:', metadataResult);
         setMetadataStatus('success');
-        
-        console.log('Token metadata created successfully');
         
         toast({
           title: "Success!",

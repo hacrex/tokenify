@@ -1,16 +1,18 @@
 
-export type TokenParams = {
+import { ReactNode } from 'react';
+
+export interface TokenParams {
   name: string;
   symbol: string;
   supply: string;
   decimals: number;
-  website?: string;
   description?: string;
   logo?: string | null;
+  website?: string;
   authorities?: {
-    freeze: boolean;
-    mint: boolean;
-    update: boolean;
+    freeze?: boolean;
+    mint?: boolean;
+    update?: boolean;
   };
   socials?: {
     twitter?: string;
@@ -18,16 +20,15 @@ export type TokenParams = {
     discord?: string;
     medium?: string;
   };
-  creatorInfo?: {
-    name?: string;
-  };
-};
+  creator?: string;
+  creatorShare?: number;
+}
 
-export type WizardStepProps = {
+export interface WizardStepProps {
   onNext: () => void;
   onBack: () => void;
   updateTokenParams: (params: Partial<TokenParams>) => void;
   tokenParams: TokenParams;
-  connectedWallet: string | null;
-  setConnectedWallet: (wallet: string | null) => void;
-};
+  connectedWallet?: string;
+  setConnectedWallet?: (wallet: string) => void;
+}
