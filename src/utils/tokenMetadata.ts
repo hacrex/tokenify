@@ -1,3 +1,4 @@
+
 import { Connection, PublicKey, Keypair } from '@solana/web3.js';
 import { Metaplex, walletAdapterIdentity, bundlrStorage } from '@metaplex-foundation/js';
 import { TokenMetadata } from '@/types/metadata';
@@ -82,8 +83,11 @@ export const createTokenMetadata = async (
         sellerFeeBasisPoints
       });
       
-      // Access the address correctly
-      nftAddress = updateResult.address.toString();
+      // Access the address correctly - in newer versions the property might be different
+      nftAddress = updateResult.nft?.address.toString() || 
+                  updateResult.sft?.address.toString() || 
+                  updateResult.address?.toString() || 
+                  '';
     } else {
       // For a new NFT, use the available create method
       const createResult = await metaplex.nfts().create({
@@ -96,7 +100,10 @@ export const createTokenMetadata = async (
       });
       
       // Extract the result address correctly
-      nftAddress = createResult.address.toString();
+      nftAddress = createResult.nft?.address.toString() || 
+                  createResult.sft?.address.toString() || 
+                  createResult.address?.toString() || 
+                  '';
     }
     
     console.log('Token metadata created on-chain:', nftAddress);
