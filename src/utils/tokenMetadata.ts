@@ -1,4 +1,3 @@
-
 import { Connection, PublicKey, Keypair } from '@solana/web3.js';
 import { Metaplex, walletAdapterIdentity, bundlrStorage } from '@metaplex-foundation/js';
 import { TokenMetadata } from '@/types/metadata';
@@ -69,14 +68,14 @@ export const createTokenMetadata = async (
     const metaplex = getMetaplex(connection, wallet);
     const mint = new PublicKey(mintAddress);
     
-    // According to Metaplex's API, we need to use the mintAddress parameter for existing mints
+    // Using the correct property according to the latest Metaplex SDK
     const { nft } = await metaplex.nfts().create({
       uri,
       name,
       sellerFeeBasisPoints,
       symbol,
-      // Use the existing mint - using the correct property from CreateNftInput
-      mintAddress: mint,
+      // Use the existing mint with the correct property
+      useNewMint: mint,
     });
     
     console.log('Token metadata created on-chain:', nft.address.toString());
