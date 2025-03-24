@@ -1,6 +1,6 @@
 
 /**
- * CRITICAL: Import buffer polyfill and set it up immediately
+ * CRITICAL: Import buffer and process polyfills and set them up immediately
  */
 import { Buffer } from 'buffer';
 import process from 'process';
@@ -8,12 +8,13 @@ import * as util from 'util';
 
 // Initialize globals immediately, before any other imports
 if (typeof window !== 'undefined') {
+  // Process polyfill must be initialized first
+  window.process = process;
+  console.log('Process initialized in main.tsx:', Boolean(window.process));
+  
   // Buffer polyfill
   window.Buffer = Buffer;
   window.global = window;
-  
-  // Process polyfill
-  window.process = process;
   
   // Util polyfill
   window.util = util;
@@ -24,9 +25,17 @@ if (typeof window !== 'undefined') {
 // Import polyfills next
 import './polyfills';
 
-// Double-check Buffer setup
+// Double-check polyfill setup
 if (typeof window !== 'undefined') {
-  console.log('Reinforcing Buffer from main.tsx (after polyfills):', Boolean(window.Buffer));
+  console.log('Reinforcing polyfills from main.tsx (after polyfills)');
+  
+  // Ensure process is available
+  if (!window.process) {
+    console.warn('Process not defined after polyfills, reinstalling');
+    window.process = process;
+  }
+  
+  // Ensure Buffer is available
   window.Buffer = window.Buffer || Buffer;
   window.global = window.global || window;
   

@@ -5,13 +5,15 @@
  */
 
 import { Buffer } from 'buffer';
+import process from 'process';
 import { customInherits } from './patchInherits';
 
-// Initialize Buffer immediately
-if (typeof window !== 'undefined' && !window.Buffer) {
-  console.log('Setting Buffer from cache.ts - immediately on import');
-  window.Buffer = Buffer;
-  window.global = window;
+// Initialize Buffer and process immediately
+if (typeof window !== 'undefined') {
+  console.log('Setting polyfills from cache.ts - immediately on import');
+  window.process = window.process || process;
+  window.Buffer = window.Buffer || Buffer;
+  window.global = window.global || window;
 }
 
 // Ensure our custom inherits function is available
@@ -25,9 +27,10 @@ class NodePolyfillCache {
   private bufferCache: Map<string, Buffer> = new Map();
   
   private constructor() {
-    // Initialize with Buffer global to ensure it's available
+    // Initialize with polyfill globals to ensure they're available
     if (typeof window !== 'undefined') {
-      console.log('NodePolyfillCache constructor: setting Buffer');
+      console.log('NodePolyfillCache constructor: setting polyfills');
+      window.process = window.process || process;
       window.Buffer = window.Buffer || Buffer;
       window.global = window.global || window;
       
@@ -90,7 +93,13 @@ class NodePolyfillCache {
    */
   public ensurePolyfills(): void {
     if (typeof window !== 'undefined') {
-      console.log('NodePolyfillCache.ensurePolyfills: Checking Buffer existence');
+      console.log('NodePolyfillCache.ensurePolyfills: Checking polyfills');
+      
+      // Ensure Process is available
+      if (!window.process) {
+        console.warn('Process not defined in ensurePolyfills! Setting it.');
+        window.process = process;
+      }
       
       // Ensure Buffer is available
       if (!window.Buffer) {
@@ -110,11 +119,14 @@ class NodePolyfillCache {
 const cache = NodePolyfillCache.getInstance();
 cache.ensurePolyfills();
 
-// Log Buffer status at the end of this file
-console.log('Buffer status after cache.ts:', Boolean(window.Buffer));
+// Log polyfill status at the end of this file
+console.log('Polyfill status after cache.ts:', {
+  process: Boolean(window.process),
+  buffer: Boolean(window.Buffer)
+});
 
 // Export the singleton instance
 export const nodePolyfillCache = NodePolyfillCache.getInstance();
 
-// Export a direct reference to Buffer for convenience
-export { Buffer };
+// Export direct references for convenience
+export { Buffer, process };

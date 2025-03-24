@@ -12,21 +12,26 @@ import * as streamBrowserify from 'stream-browserify';
 import * as events from 'events';
 import * as path from 'path-browserify';
 
-// Immediately initialize Buffer globally
+// Immediately initialize global polyfills
 if (typeof window !== 'undefined') {
   console.log('Initializing polyfills - first step');
   
-  // Critical polyfills first (Buffer, process, util)
-  window.Buffer = Buffer;
-  window.global = window;
-  window.process = process;
-  window.util = util;
+  // Critical polyfills first - process must be defined before anything else
+  if (!window.process) {
+    console.log('Setting process from polyfills.ts');
+    window.process = process;
+  }
+  
+  // Buffer and other polyfills
+  window.Buffer = window.Buffer || Buffer;
+  window.global = window.global || window;
+  window.util = window.util || util;
   
   // Check if the polyfills are working
   console.log('Initial polyfill status:', {
+    process: Boolean(window.process),
     buffer: Boolean(window.Buffer),
     global: Boolean(window.global),
-    process: Boolean(window.process),
     util: Boolean(window.util)
   });
   
@@ -83,11 +88,15 @@ declare global {
     stream: typeof streamBrowserify;
     events: typeof events;
     path: typeof path;
+    require?: any; // Add this to fix TypeScript error
   }
 }
 
-// Final check to verify buffer is available
-console.log('Polyfills loaded. Buffer available:', typeof window !== 'undefined' ? Boolean(window.Buffer) : 'not in browser');
+// Final check to verify polyfills are available
+console.log('Polyfills loaded:', {
+  process: typeof window !== 'undefined' ? Boolean(window.process) : 'not in browser',
+  buffer: typeof window !== 'undefined' ? Boolean(window.Buffer) : 'not in browser'
+});
 
 // Export for convenience
-export { Buffer };
+export { Buffer, process };

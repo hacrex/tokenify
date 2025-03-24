@@ -37,10 +37,11 @@ export function patchUtilInherits(): void {
   console.log('Patching util.inherits');
   
   // Create a proxy to intercept attempts to use util.inherits
-  const originalRequire = window.require;
-  if (originalRequire) {
+  // Fix the TypeScript error by properly typing window.require
+  if (typeof window.require === 'function') {
     // This is a complex operation that might not always work,
     // but it's one approach to intercept require calls for 'util'
+    const originalRequire = window.require;
     window.require = function(path: string) {
       const result = originalRequire(path);
       if (path === 'util' && result) {
@@ -51,7 +52,7 @@ export function patchUtilInherits(): void {
         }
       }
       return result;
-    };
+    } as any; // Using 'any' to avoid the TypeScript error
   }
   
   // For ES modules, we need a different approach
