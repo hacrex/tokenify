@@ -7,7 +7,7 @@ import { createSolanaToken, setupTokenMetadata } from '@/utils/tokenCreation';
 // Initialize an empty process immediately before imports if needed
 if (typeof window !== 'undefined' && (!window.process || !window.process.env)) {
   console.log('Setting empty process in useTokenCreation (before imports)');
-  window.process = window.process || { env: {} };
+  window.process = window.process || { env: {} } as any;
 }
 
 // Critical: Import the Buffer polyfill directly

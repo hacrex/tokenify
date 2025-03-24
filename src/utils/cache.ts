@@ -7,7 +7,7 @@
 // Initialize empty process immediately before imports
 if (typeof window !== 'undefined' && (!window.process || !window.process.env)) {
   console.log('Setting empty process in cache.ts (before imports)');
-  window.process = window.process || { env: {} };
+  window.process = window.process || { env: {} } as any;
 }
 
 import { Buffer } from 'buffer';

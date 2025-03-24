@@ -6,7 +6,8 @@
 if (typeof window !== 'undefined') {
   // Include this file directly to set up the global process before anything else
   try {
-    window.process = window.process || { env: {} };
+    // Define process as any to avoid TypeScript errors
+    window.process = window.process || { env: {} } as any;
     console.log('Process initialized in main.tsx (before imports):', Boolean(window.process));
   } catch (err) {
     console.error('Failed to initialize process:', err);

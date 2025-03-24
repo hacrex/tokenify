@@ -9,6 +9,11 @@ import nodePolyfills from 'rollup-plugin-polyfill-node';
 export default defineConfig((config: ConfigEnv) => {
   const { mode } = config;
   
+  // Initialize process.env for the build process
+  if (typeof process === 'undefined' || !process.env) {
+    (global as any).process = { env: {} };
+  }
+  
   return {
     server: {
       host: "::",
@@ -47,6 +52,8 @@ export default defineConfig((config: ConfigEnv) => {
       '__dirname': JSON.stringify('browser-dirname'),
       // Make sure process.env is available
       'process.env': JSON.stringify({}),
+      // Ensure process is defined
+      'process': 'process'
     },
     // More comprehensive optimization for Node.js modules
     optimizeDeps: {
@@ -54,6 +61,7 @@ export default defineConfig((config: ConfigEnv) => {
         define: {
           global: 'globalThis',
           'process.env': JSON.stringify({}),
+          'process': 'process'
         },
         inject: [
           path.resolve(__dirname, './src/polyfills.ts'),

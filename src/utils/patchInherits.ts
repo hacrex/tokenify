@@ -7,7 +7,7 @@
 // Ensure process is defined
 if (typeof window !== 'undefined' && (!window.process || !window.process.env)) {
   console.log('Setting empty process in patchInherits.ts');
-  window.process = window.process || { env: {} };
+  window.process = window.process || { env: {} } as any;
 }
 
 // Our custom inherits function that works properly

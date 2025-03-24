@@ -6,7 +6,7 @@
 
 // Initialize empty process object immediately in case it's not already set
 if (typeof window !== 'undefined' && (!window.process || !window.process.env)) {
-  window.process = window.process || { env: {} };
+  window.process = window.process || { env: {} } as any;
   console.log('Basic process initialized first in polyfills.ts');
 }
 
