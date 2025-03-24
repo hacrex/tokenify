@@ -1,24 +1,19 @@
+
 // Import the Buffer polyfill and cache
-import { Buffer, nodePolyfillCache } from '@/utils/cache';
+import { Buffer } from 'buffer';
 import * as process from 'process';
 import streamBrowserify from 'stream-browserify';
 
-// Make Buffer available globally - need to do this before any other code
-if (typeof window !== 'undefined' && !window.Buffer) {
+// Make Buffer available globally - need to do this before any other code runs
+if (typeof window !== 'undefined') {
   window.Buffer = Buffer;
   window.global = window;
-  
-  // Initialize the cache to ensure Buffer is properly polyfilled
-  nodePolyfillCache.getBuffer('init');
 }
 
 // The rest of the polyfills
 if (typeof window !== 'undefined') {
-  // Define global for compatibility
-  (window as any).global = window;
-  
   // Make process available globally with proper environment
-  (window as any).process = {
+  window.process = {
     ...process,
     env: { ...process.env, NODE_ENV: 'production' },
     version: '',
@@ -30,38 +25,32 @@ if (typeof window !== 'undefined') {
   };
   
   // Create a proper stream implementation
-  (window as any).stream = streamBrowserify;
+  window.stream = streamBrowserify;
   
-  // Explicitly set up a ReadableStream if it doesn't exist
-  if (typeof (window as any).ReadableStream === 'undefined') {
-    // Use a proper class with static methods
-    (window as any).ReadableStream = class ReadableStream {
-      static from(iterable: any) {
-        const readable = new streamBrowserify.Readable();
-        if (iterable && typeof iterable[Symbol.iterator] === 'function') {
-          try {
-            for (const chunk of iterable) {
-              readable.push(chunk);
-            }
-          } catch (e) {
-            console.error("Error reading from iterable", e);
-          }
-        }
-        readable.push(null);
-        return readable;
-      }
-      
-      constructor(options?: any) {
-        return new streamBrowserify.Readable(options);
-      }
-    };
+  // Properly set up the Readable stream from stream-browserify
+  const ReadableStream = streamBrowserify.Readable;
+  if (ReadableStream) {
+    window.ReadableStream = ReadableStream;
     
-    // Add standard methods used by original readable stream
-    (window as any).ReadableStream.prototype = streamBrowserify.Readable.prototype;
+    // Add static methods
+    window.ReadableStream.from = function from(iterable: any) {
+      const readable = new streamBrowserify.Readable();
+      if (iterable && typeof iterable[Symbol.iterator] === 'function') {
+        try {
+          for (const chunk of iterable) {
+            readable.push(chunk);
+          }
+        } catch (e) {
+          console.error("Error reading from iterable", e);
+        }
+      }
+      readable.push(null);
+      return readable;
+    };
   }
   
   // Better polyfill for http module 
-  (window as any).http = {
+  window.http = {
     STATUS_CODES: {
       200: 'OK',
       201: 'Created',
@@ -77,15 +66,15 @@ if (typeof window !== 'undefined') {
       listen: () => ({})
     }),
     request: () => {
-      if ((window as any).stream && (window as any).stream.Writable) {
-        return new (window as any).stream.Writable();
+      if (window.stream && window.stream.Writable) {
+        return new window.stream.Writable();
       }
       return { on: () => {} };
     }
   };
   
   // Better polyfill for url module
-  (window as any).url = {
+  window.url = {
     URL: window.URL,
     URLSearchParams: window.URLSearchParams,
     parse: (url: string) => {
@@ -115,16 +104,16 @@ if (typeof window !== 'undefined') {
   };
   
   // Add fs mock for any code that might reference it
-  (window as any).fs = {
+  window.fs = {
     createReadStream: () => {
-      if ((window as any).stream && (window as any).stream.Readable) {
-        return new (window as any).stream.Readable();
+      if (window.stream && window.stream.Readable) {
+        return new window.stream.Readable();
       }
       return { on: () => {}, pipe: () => {} };
     },
     createWriteStream: () => {
-      if ((window as any).stream && (window as any).stream.Writable) {
-        return new (window as any).stream.Writable();
+      if (window.stream && window.stream.Writable) {
+        return new window.stream.Writable();
       }
       return { on: () => {}, write: () => {} };
     },
@@ -161,7 +150,7 @@ if (typeof window !== 'undefined') {
   };
   
   // Add path mock
-  (window as any).path = {
+  window.path = {
     join: (...args: string[]) => args.join('/').replace(/\/+/g, '/'),
     resolve: (...args: string[]) => args.join('/').replace(/\/+/g, '/'),
     dirname: (path: string) => path.split('/').slice(0, -1).join('/') || '.',
@@ -194,7 +183,7 @@ if (typeof window !== 'undefined') {
   };
   
   // Complete util polyfill, crucial for stream/Metaplex
-  (window as any).util = {
+  window.util = {
     inherits: function(ctor: any, superCtor: any) {
       if (ctor === undefined || ctor === null) throw new TypeError('The constructor to "inherits" must not be null or undefined');
       if (superCtor === undefined || superCtor === null) throw new TypeError('The super constructor to "inherits" must not be null or undefined');
@@ -250,7 +239,7 @@ if (typeof window !== 'undefined') {
   
   // Add crypto polyfill for Node.js built-in crypto
   if (!window.crypto) {
-    (window as any).crypto = {
+    window.crypto = {
       getRandomValues: function(buffer: Uint8Array) {
         for (let i = 0; i < buffer.length; i++) {
           buffer[i] = Math.floor(Math.random() * 256);
@@ -261,9 +250,9 @@ if (typeof window !== 'undefined') {
   }
   
   // Add events polyfill
-  (window as any).events = {
+  window.events = {
     EventEmitter: class EventEmitter {
-      listeners = {};
+      listeners: Record<string, Function[]> = {};
       addListener(event: string, listener: Function) { return this.on(event, listener); }
       on(event: string, listener: Function) { 
         if (!this.listeners[event]) this.listeners[event] = [];
@@ -283,11 +272,11 @@ if (typeof window !== 'undefined') {
   };
 }
 
-// Before setting MetaplexMetadata on window, we need to declare it on the Window interface
+// Declare global interface augmentations before setting properties on window
 declare global {
   interface Window {
     MetaplexMetadata?: any;
-    global: any;
+    global: Window;
     process: any;
     stream: any;
     ReadableStream: any;
@@ -303,10 +292,10 @@ declare global {
 }
 
 // Convert ArrayBuffer to Buffer for compatibility if needed
-if (!ArrayBuffer.prototype.hasOwnProperty('toBuffer')) {
+if (typeof ArrayBuffer !== 'undefined' && !ArrayBuffer.prototype.hasOwnProperty('toBuffer')) {
   Object.defineProperty(ArrayBuffer.prototype, 'toBuffer', {
     value: function() {
-      return nodePolyfillCache.arrayBufferToBuffer(this);
+      return Buffer.from(this);
     },
     enumerable: false
   });

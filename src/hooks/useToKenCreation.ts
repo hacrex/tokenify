@@ -5,7 +5,7 @@ import { useToast } from './use-toast';
 import { createSolanaToken, setupTokenMetadata } from '@/utils/tokenCreation';
 
 // Import the Buffer polyfill to ensure it's available
-import { Buffer } from '@/utils/cache';
+import { Buffer } from 'buffer';
 
 export const useTokenCreation = () => {
   const [loading, setLoading] = useState(false);
@@ -43,7 +43,8 @@ export const useTokenCreation = () => {
       setError(null);
       
       // Ensure Buffer is available
-      if (!window.Buffer) {
+      if (typeof window !== 'undefined' && !window.Buffer) {
+        console.log('Setting Buffer on window');
         window.Buffer = Buffer;
       }
 
