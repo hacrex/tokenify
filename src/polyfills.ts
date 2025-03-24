@@ -24,42 +24,19 @@ if (typeof window !== 'undefined') {
     platform: 'browser',
   };
   
-  // Comprehensive stream polyfill using stream-browserify
+  // Use stream-browserify for comprehensive stream implementation
   (window as any).stream = streamBrowserify;
   
-  // Create Node.js stream classes if they don't exist
-  // FIXED: Don't try to modify the prototype directly
-  if (!(window as any).stream.Readable) {
-    console.log('Creating Readable stream implementation');
-    (window as any).stream.Readable = class Readable {
-      static from() { return new Readable(); }
-      pipe() { return this; }
-      on() { return this; }
-      push() { return true; }
-      destroy() {}
-      removeAllListeners() { return this; }
-      resume() { return this; }
-      pause() { return this; }
-      isPaused() { return false; }
-      setEncoding() { return this; }
-      read() { return null; }
-    };
+  // Create Node.js stream classes if they're not properly defined by stream-browserify
+  if (!(window as any).stream) {
+    console.log('Creating fallback stream implementation');
+    (window as any).stream = {};
   }
   
-  if (!(window as any).stream.Writable) {
-    console.log('Creating Writable stream implementation');
-    (window as any).stream.Writable = class Writable {
-      static from() { return new Writable(); }
-      end() {}
-      write() { return true; }
-      on() { return this; }
-      once() { return this; }
-      emit() { return true; }
-      destroy() {}
-    };
+  // Ensure ReadableStream is available in the global context
+  if (typeof ReadableStream === 'undefined' && (window as any).stream) {
+    (window as any).ReadableStream = (window as any).stream.Readable;
   }
-  
-  // Don't attempt to assign prototypes, they're automatically created with the class syntax
   
   // Better polyfill for http module 
   (window as any).http = {
@@ -77,7 +54,12 @@ if (typeof window !== 'undefined') {
     createServer: () => ({
       listen: () => ({})
     }),
-    request: () => new (window as any).stream.Writable()
+    request: () => {
+      if ((window as any).stream && (window as any).stream.Writable) {
+        return new (window as any).stream.Writable();
+      }
+      return { on: () => {} };
+    }
   };
   
   // Better polyfill for url module
@@ -112,8 +94,18 @@ if (typeof window !== 'undefined') {
   
   // Add fs mock for any code that might reference it
   (window as any).fs = {
-    createReadStream: () => new (window as any).stream.Readable(),
-    createWriteStream: () => new (window as any).stream.Writable(),
+    createReadStream: () => {
+      if ((window as any).stream && (window as any).stream.Readable) {
+        return new (window as any).stream.Readable();
+      }
+      return { on: () => {}, pipe: () => {} };
+    },
+    createWriteStream: () => {
+      if ((window as any).stream && (window as any).stream.Writable) {
+        return new (window as any).stream.Writable();
+      }
+      return { on: () => {}, write: () => {} };
+    },
     readFile: (path: string, options: any, callback: Function) => {
       if (typeof options === 'function') {
         callback = options;
@@ -212,6 +204,51 @@ if (typeof window !== 'undefined') {
       once(event: string, listener: Function) { return this; }
     }
   };
+  
+  // Fix util polyfill, which might be needed by stream implementation
+  (window as any).util = {
+    inherits: function(ctor: any, superCtor: any) {
+      if (ctor === undefined || ctor === null) throw new TypeError('The constructor to "inherits" must not be null or undefined');
+      if (superCtor === undefined || superCtor === null) throw new TypeError('The super constructor to "inherits" must not be null or undefined');
+      if (superCtor.prototype === undefined) throw new TypeError('The super constructor to "inherits" must have a prototype');
+      ctor.super_ = superCtor;
+      Object.setPrototypeOf(ctor.prototype, superCtor.prototype);
+    },
+    inspect: function(obj: any) { return obj ? obj.toString() : ''; },
+    debuglog: () => function() {},
+    deprecate: (fn: Function) => fn,
+    format: (format: string, ...args: any[]) => {
+      if (typeof format !== 'string') {
+        return args.map(arg => String(arg)).join(' ');
+      }
+      let i = 0;
+      return format.replace(/%[sdj%]/g, (match: string) => {
+        if (match === '%%') return '%';
+        if (i >= args.length) return match;
+        switch (match) {
+          case '%s': return String(args[i++]);
+          case '%d': return Number(args[i++]).toString();
+          case '%j': 
+            try {
+              return JSON.stringify(args[i++]);
+            } catch (e) {
+              return '[Circular]';
+            }
+          default: return match;
+        }
+      });
+    }
+  };
+}
+
+// Convert ArrayBuffer to Buffer for compatibility if needed
+if (!ArrayBuffer.prototype.hasOwnProperty('toBuffer')) {
+  Object.defineProperty(ArrayBuffer.prototype, 'toBuffer', {
+    value: function() {
+      return Buffer.from(this);
+    },
+    enumerable: false
+  });
 }
 
 // Console information about polyfills
