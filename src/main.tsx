@@ -3,19 +3,30 @@
  * CRITICAL: Import buffer polyfill and set it up immediately
  */
 import { Buffer } from 'buffer';
+import process from 'process';
+import * as util from 'util';
 
+// Initialize globals immediately, before any other imports
 if (typeof window !== 'undefined') {
-  console.log('Setting Buffer globally from main.tsx - BEFORE ANY IMPORTS');
+  // Buffer polyfill
   window.Buffer = Buffer;
   window.global = window;
+  
+  // Process polyfill
+  window.process = process;
+  
+  // Util polyfill
+  window.util = util;
+  
+  console.log('Buffer initialized in main.tsx (before imports):', Boolean(window.Buffer));
 }
 
-// Then import polyfills - this is critical
+// Import polyfills next
 import './polyfills';
 
-// Reinforce Buffer setup
+// Double-check Buffer setup
 if (typeof window !== 'undefined') {
-  console.log('Reinforcing Buffer from main.tsx - after polyfills');
+  console.log('Reinforcing Buffer from main.tsx (after polyfills):', Boolean(window.Buffer));
   window.Buffer = window.Buffer || Buffer;
   window.global = window.global || window;
 }
@@ -25,22 +36,8 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import './index.css';
 
-// Triple-check Buffer is available globally
-if (typeof window !== 'undefined' && !window.Buffer) {
-  console.error('Buffer still not available after imports! Adding it again.');
-  window.Buffer = Buffer;
-  window.global = window;
-}
-
-// Log Buffer status before rendering
-console.log('Buffer status before render:', {
-  bufferExists: typeof window !== 'undefined' ? Boolean(window.Buffer) : false,
-  globalExists: typeof window !== 'undefined' ? Boolean(window.global) : false
-});
-
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <App />
   </React.StrictMode>,
 );
-

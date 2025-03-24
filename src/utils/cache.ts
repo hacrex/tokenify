@@ -5,10 +5,9 @@
  */
 
 import { Buffer } from 'buffer';
-import '../polyfills'; // Ensure polyfills are loaded
 
 // Initialize Buffer immediately
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && !window.Buffer) {
   console.log('Setting Buffer from cache.ts - immediately on import');
   window.Buffer = Buffer;
   window.global = window;
@@ -25,41 +24,12 @@ class NodePolyfillCache {
       console.log('NodePolyfillCache constructor: setting Buffer');
       window.Buffer = window.Buffer || Buffer;
       window.global = window.global || window;
-      
-      // Setup util.inherits properly to prevent prototype errors
-      if (!window.util || typeof window.util !== 'object') {
-        window.util = {};
-      }
-      
-      if (!window.util.inherits || typeof window.util.inherits !== 'function') {
-        window.util.inherits = function(ctor: any, superCtor: any) {
-          if (ctor === undefined || ctor === null) {
-            throw new TypeError('The constructor to "inherits" must not be null or undefined');
-          }
-          
-          // CRITICAL FIX: Create a dummy function if superCtor is undefined
-          if (!superCtor) {
-            console.warn('superCtor is undefined in cache.ts, creating dummy constructor');
-            superCtor = function(){};
-          }
-          
-          // CRITICAL FIX: Create empty prototype if missing
-          if (!superCtor.prototype) {
-            console.warn('superCtor.prototype is undefined in cache.ts, creating empty prototype');
-            superCtor.prototype = Object.create(null);
-          }
-          
-          ctor.super_ = superCtor;
-          Object.setPrototypeOf(ctor.prototype, superCtor.prototype);
-        };
-      }
     }
   }
   
   public static getInstance(): NodePolyfillCache {
     if (!NodePolyfillCache.instance) {
       NodePolyfillCache.instance = new NodePolyfillCache();
-      // Log creation of instance
       console.log('NodePolyfillCache instance created');
     }
     return NodePolyfillCache.instance;
@@ -120,32 +90,6 @@ class NodePolyfillCache {
       }
       
       window.global = window.global || window;
-      
-      // Check and create util.inherits robustly if needed
-      if (!window.util || typeof window.util !== 'object') {
-        window.util = {};
-      }
-      
-      if (!window.util.inherits || typeof window.util.inherits !== 'function') {
-        window.util.inherits = function(ctor: any, superCtor: any) {
-          if (ctor === undefined || ctor === null) {
-            throw new TypeError('The constructor to "inherits" must not be null or undefined');
-          }
-          
-          // Create a dummy function if superCtor is undefined
-          if (!superCtor) {
-            console.warn('Creating replacement for null/undefined superCtor in ensurePolyfills');
-            superCtor = function(){};
-            superCtor.prototype = Object.create(null);
-          } else if (!superCtor.prototype) {
-            console.warn('Creating empty prototype for superCtor in ensurePolyfills');
-            superCtor.prototype = Object.create(null);
-          }
-          
-          ctor.super_ = superCtor;
-          Object.setPrototypeOf(ctor.prototype, superCtor.prototype);
-        };
-      }
     }
   }
 }
@@ -155,10 +99,7 @@ const cache = NodePolyfillCache.getInstance();
 cache.ensurePolyfills();
 
 // Log Buffer status at the end of this file
-console.log('Buffer status after cache.ts:', {
-  bufferExists: typeof window !== 'undefined' ? Boolean(window.Buffer) : false,
-  globalExists: typeof window !== 'undefined' ? Boolean(window.global) : false
-});
+console.log('Buffer status after cache.ts:', Boolean(window.Buffer));
 
 // Export the singleton instance
 export const nodePolyfillCache = NodePolyfillCache.getInstance();

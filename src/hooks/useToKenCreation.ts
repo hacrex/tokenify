@@ -4,21 +4,14 @@ import { Connection, PublicKey } from '@solana/web3.js';
 import { useToast } from './use-toast';
 import { createSolanaToken, setupTokenMetadata } from '@/utils/tokenCreation';
 
-// Critical: Import the Buffer polyfill directly from both buffer and our polyfills
+// Critical: Import the Buffer polyfill directly
 import { Buffer } from 'buffer';
-import '../polyfills'; // Ensure polyfills are loaded
 
 // Initialize Buffer globally immediately when this file is imported
-if (typeof window !== 'undefined') {
-  console.log('Setting Buffer on window from useTokenCreation - First line');
+if (typeof window !== 'undefined' && !window.Buffer) {
+  console.log('Setting Buffer on window from useTokenCreation');
   window.Buffer = Buffer;
   window.global = window;
-  
-  // Log to verify success
-  console.log('Buffer status after initialization in useTokenCreation:', {
-    bufferExists: Boolean(window.Buffer),
-    globalExists: Boolean(window.global)
-  });
 }
 
 export const useTokenCreation = () => {
@@ -28,9 +21,9 @@ export const useTokenCreation = () => {
   const [mintAddress, setMintAddress] = useState<string | null>(null);
   const { toast } = useToast();
 
-  // Ensure Buffer is available globally during hook initialization
+  // Double-check Buffer is available
   if (typeof window !== 'undefined' && !window.Buffer) {
-    console.log('Setting Buffer on window from useTokenCreation - hook initialization');
+    console.warn('Buffer not available in useTokenCreation - setting it');
     window.Buffer = Buffer;
     window.global = window;
   }
@@ -63,17 +56,14 @@ export const useTokenCreation = () => {
       setLoading(true);
       setError(null);
       
-      // Double-check Buffer is available right before token creation
+      // Verify Buffer before token creation
       if (typeof window !== 'undefined' && !window.Buffer) {
-        console.log('Re-setting Buffer on window during token creation');
+        console.warn('Buffer not available during token creation - setting it');
         window.Buffer = Buffer;
         window.global = window;
       }
 
-      console.log('Buffer status before token creation:', {
-        bufferExists: typeof window !== 'undefined' ? Boolean(window.Buffer) : false,
-        globalExists: typeof window !== 'undefined' ? Boolean(window.global) : false
-      });
+      console.log('Buffer status before token creation:', Boolean(window.Buffer));
 
       // Create the token on Solana
       const { mintAddress: newMintAddress, txHash: newTxHash } = await createSolanaToken(
@@ -85,13 +75,6 @@ export const useTokenCreation = () => {
       
       setTxHash(newTxHash);
       setMintAddress(newMintAddress);
-      
-      // Triple check Buffer before metadata setup
-      if (typeof window !== 'undefined' && !window.Buffer) {
-        console.log('Re-setting Buffer before metadata setup');
-        window.Buffer = Buffer;
-        window.global = window;
-      }
       
       // Setup token metadata if available
       if (tokenParams.description || tokenParams.logo || tokenParams.website || tokenParams.socials) {
