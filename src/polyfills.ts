@@ -24,18 +24,38 @@ if (typeof window !== 'undefined') {
     platform: 'browser',
   };
   
-  // Use stream-browserify for comprehensive stream implementation
+  // Create a proper stream implementation
   (window as any).stream = streamBrowserify;
   
-  // Create Node.js stream classes if they're not properly defined by stream-browserify
-  if (!(window as any).stream) {
-    console.log('Creating fallback stream implementation');
-    (window as any).stream = {};
-  }
+  // Ensure all necessary stream classes are available
+  const originalStream = streamBrowserify;
   
-  // Ensure ReadableStream is available in the global context
-  if (typeof ReadableStream === 'undefined' && (window as any).stream) {
-    (window as any).ReadableStream = (window as any).stream.Readable;
+  // Explicitly set up a ReadableStream if it doesn't exist
+  if (typeof (window as any).ReadableStream === 'undefined') {
+    // Use a proper class with static methods
+    (window as any).ReadableStream = class ReadableStream {
+      static from(iterable: any) {
+        const readable = new originalStream.Readable();
+        if (iterable && typeof iterable[Symbol.iterator] === 'function') {
+          try {
+            for (const chunk of iterable) {
+              readable.push(chunk);
+            }
+          } catch (e) {
+            console.error("Error reading from iterable", e);
+          }
+        }
+        readable.push(null);
+        return readable;
+      }
+      
+      constructor(options?: any) {
+        return new originalStream.Readable(options);
+      }
+    };
+    
+    // Add standard methods used by original readable stream
+    (window as any).ReadableStream.prototype = originalStream.Readable.prototype;
   }
   
   // Better polyfill for http module 
@@ -171,6 +191,62 @@ if (typeof window !== 'undefined') {
     normalize: (path: string) => path.replace(/\/+/g, '/'),
   };
   
+  // Complete util polyfill, crucial for stream/Metaplex
+  (window as any).util = {
+    inherits: function(ctor: any, superCtor: any) {
+      if (ctor === undefined || ctor === null) throw new TypeError('The constructor to "inherits" must not be null or undefined');
+      if (superCtor === undefined || superCtor === null) throw new TypeError('The super constructor to "inherits" must not be null or undefined');
+      if (superCtor.prototype === undefined) throw new TypeError('The super constructor to "inherits" must have a prototype');
+      
+      ctor.super_ = superCtor;
+      ctor.prototype = Object.create(superCtor.prototype, {
+        constructor: {
+          value: ctor,
+          enumerable: false,
+          writable: true,
+          configurable: true
+        }
+      });
+    },
+    inspect: function(obj: any) { return obj ? obj.toString() : ''; },
+    debuglog: () => function() {},
+    deprecate: (fn: Function) => fn,
+    format: (format: string, ...args: any[]) => {
+      if (typeof format !== 'string') {
+        return args.map(arg => String(arg)).join(' ');
+      }
+      let i = 0;
+      return format.replace(/%[sdj%]/g, (match: string) => {
+        if (match === '%%') return '%';
+        if (i >= args.length) return match;
+        switch (match) {
+          case '%s': return String(args[i++]);
+          case '%d': return Number(args[i++]).toString();
+          case '%j': 
+            try {
+              return JSON.stringify(args[i++]);
+            } catch (e) {
+              return '[Circular]';
+            }
+          default: return match;
+        }
+      });
+    },
+    // Additional util functions that might be needed
+    types: {
+      isArray: Array.isArray,
+      isBoolean: (arg: any) => typeof arg === 'boolean',
+      isNull: (arg: any) => arg === null,
+      isNullOrUndefined: (arg: any) => arg === null || arg === undefined,
+      isNumber: (arg: any) => typeof arg === 'number',
+      isString: (arg: any) => typeof arg === 'string',
+      isSymbol: (arg: any) => typeof arg === 'symbol',
+      isUndefined: (arg: any) => arg === undefined,
+      isObject: (arg: any) => arg !== null && typeof arg === 'object',
+      isFunction: (arg: any) => typeof arg === 'function',
+    }
+  };
+  
   // Add crypto polyfill for Node.js built-in crypto
   if (!window.crypto) {
     (window as any).crypto = {
@@ -204,41 +280,6 @@ if (typeof window !== 'undefined') {
       once(event: string, listener: Function) { return this; }
     }
   };
-  
-  // Fix util polyfill, which might be needed by stream implementation
-  (window as any).util = {
-    inherits: function(ctor: any, superCtor: any) {
-      if (ctor === undefined || ctor === null) throw new TypeError('The constructor to "inherits" must not be null or undefined');
-      if (superCtor === undefined || superCtor === null) throw new TypeError('The super constructor to "inherits" must not be null or undefined');
-      if (superCtor.prototype === undefined) throw new TypeError('The super constructor to "inherits" must have a prototype');
-      ctor.super_ = superCtor;
-      Object.setPrototypeOf(ctor.prototype, superCtor.prototype);
-    },
-    inspect: function(obj: any) { return obj ? obj.toString() : ''; },
-    debuglog: () => function() {},
-    deprecate: (fn: Function) => fn,
-    format: (format: string, ...args: any[]) => {
-      if (typeof format !== 'string') {
-        return args.map(arg => String(arg)).join(' ');
-      }
-      let i = 0;
-      return format.replace(/%[sdj%]/g, (match: string) => {
-        if (match === '%%') return '%';
-        if (i >= args.length) return match;
-        switch (match) {
-          case '%s': return String(args[i++]);
-          case '%d': return Number(args[i++]).toString();
-          case '%j': 
-            try {
-              return JSON.stringify(args[i++]);
-            } catch (e) {
-              return '[Circular]';
-            }
-          default: return match;
-        }
-      });
-    }
-  };
 }
 
 // Convert ArrayBuffer to Buffer for compatibility if needed
@@ -251,5 +292,11 @@ if (!ArrayBuffer.prototype.hasOwnProperty('toBuffer')) {
   });
 }
 
-// Console information about polyfills
+// Fix the index location of the metaplexMetadata file
+// Let's move the file from the root into src/utils where it belongs
+const metaplexMetadataFile = require('../metaplexMetadata.ts');
+if (typeof window !== 'undefined' && !window.MetaplexMetadata) {
+  (window as any).MetaplexMetadata = metaplexMetadataFile.MetaplexMetadata;
+}
+
 console.log('Enhanced polyfills loaded for Metaplex compatibility');
