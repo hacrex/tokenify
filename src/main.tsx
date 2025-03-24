@@ -1,16 +1,32 @@
 
 /**
- * CRITICAL: Import buffer and process polyfills and set them up immediately
+ * Initialize Node.js globals immediately before anything else
+ */
+// Create a process polyfill first before any imports
+if (typeof window !== 'undefined') {
+  // Include this file directly to set up the global process before anything else
+  try {
+    window.process = window.process || { env: {} };
+    console.log('Process initialized in main.tsx (before imports):', Boolean(window.process));
+  } catch (err) {
+    console.error('Failed to initialize process:', err);
+  }
+}
+
+/**
+ * Now import and set up Buffer
  */
 import { Buffer } from 'buffer';
 import process from 'process';
 import * as util from 'util';
 
-// Initialize globals immediately, before any other imports
+// Initialize rest of globals after imports
 if (typeof window !== 'undefined') {
-  // Process polyfill must be initialized first
-  window.process = process;
-  console.log('Process initialized in main.tsx:', Boolean(window.process));
+  // Ensure process is fully initialized
+  if (!window.process || !window.process.env) {
+    window.process = process;
+    console.log('Process fully initialized in main.tsx:', Boolean(window.process));
+  }
   
   // Buffer polyfill
   window.Buffer = Buffer;
@@ -19,7 +35,7 @@ if (typeof window !== 'undefined') {
   // Util polyfill
   window.util = util;
   
-  console.log('Buffer initialized in main.tsx (before imports):', Boolean(window.Buffer));
+  console.log('Buffer initialized in main.tsx:', Boolean(window.Buffer));
 }
 
 // Import polyfills next

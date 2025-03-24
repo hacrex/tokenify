@@ -4,14 +4,22 @@ import { Connection, PublicKey } from '@solana/web3.js';
 import { useToast } from './use-toast';
 import { createSolanaToken, setupTokenMetadata } from '@/utils/tokenCreation';
 
+// Initialize an empty process immediately before imports if needed
+if (typeof window !== 'undefined' && (!window.process || !window.process.env)) {
+  console.log('Setting empty process in useTokenCreation (before imports)');
+  window.process = window.process || { env: {} };
+}
+
 // Critical: Import the Buffer polyfill directly
 import { Buffer } from 'buffer';
+import process from 'process';
 
 // Initialize Buffer globally immediately when this file is imported
-if (typeof window !== 'undefined' && !window.Buffer) {
-  console.log('Setting Buffer on window from useTokenCreation');
-  window.Buffer = Buffer;
-  window.global = window;
+if (typeof window !== 'undefined') {
+  console.log('Setting Buffer and process on window from useTokenCreation');
+  window.Buffer = window.Buffer || Buffer;
+  window.process = window.process || process;
+  window.global = window.global || window;
 }
 
 // Ensure our custom util with fixed inherits is available
@@ -27,11 +35,17 @@ export const useTokenCreation = () => {
   const [mintAddress, setMintAddress] = useState<string | null>(null);
   const { toast } = useToast();
 
-  // Double-check Buffer is available
-  if (typeof window !== 'undefined' && !window.Buffer) {
-    console.warn('Buffer not available in useTokenCreation - setting it');
-    window.Buffer = Buffer;
-    window.global = window;
+  // Double-check Buffer and process are available
+  if (typeof window !== 'undefined') {
+    if (!window.Buffer) {
+      console.warn('Buffer not available in useTokenCreation - setting it');
+      window.Buffer = Buffer;
+    }
+    if (!window.process) {
+      console.warn('Process not available in useTokenCreation - setting it');
+      window.process = process;
+    }
+    window.global = window.global || window;
   }
 
   const createToken = async (

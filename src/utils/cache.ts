@@ -4,6 +4,12 @@
  * to ensure they're available throughout the application
  */
 
+// Initialize empty process immediately before imports
+if (typeof window !== 'undefined' && (!window.process || !window.process.env)) {
+  console.log('Setting empty process in cache.ts (before imports)');
+  window.process = window.process || { env: {} };
+}
+
 import { Buffer } from 'buffer';
 import process from 'process';
 import { customInherits } from './patchInherits';

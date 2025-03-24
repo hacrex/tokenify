@@ -42,21 +42,24 @@ export default defineConfig((config: ConfigEnv) => {
     // Define globals more explicitly
     define: {
       'global': 'globalThis',
-      // Add additional globals
+      // Add additional globals that need to be available
       '__filename': JSON.stringify('browser-filename'),
       '__dirname': JSON.stringify('browser-dirname'),
+      // Make sure process.env is available
+      'process.env': JSON.stringify({}),
     },
     // More comprehensive optimization for Node.js modules
     optimizeDeps: {
       esbuildOptions: {
         define: {
           global: 'globalThis',
+          'process.env': JSON.stringify({}),
         },
         inject: [
           path.resolve(__dirname, './src/polyfills.ts'),
         ],
       },
-      // Include these dependencies for optimization
+      // Include these dependencies for optimization and make sure they're pre-bundled
       include: [
         'buffer',
         'process',
@@ -74,7 +77,11 @@ export default defineConfig((config: ConfigEnv) => {
         transformMixedEsModules: true,
       },
       rollupOptions: {
-        plugins: [],
+        plugins: [
+          nodePolyfills({
+            include: ['buffer', 'process', 'util', 'stream', 'events']
+          })
+        ],
       },
     }
   };

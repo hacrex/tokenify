@@ -4,6 +4,12 @@
  * This file must be imported as early as possible
  */
 
+// Initialize empty process object immediately in case it's not already set
+if (typeof window !== 'undefined' && (!window.process || !window.process.env)) {
+  window.process = window.process || { env: {} };
+  console.log('Basic process initialized first in polyfills.ts');
+}
+
 // --- Core Node.js Built-ins ---
 import { Buffer } from 'buffer';
 import process from 'process';
@@ -17,7 +23,7 @@ if (typeof window !== 'undefined') {
   console.log('Initializing polyfills - first step');
   
   // Critical polyfills first - process must be defined before anything else
-  if (!window.process) {
+  if (!window.process || !window.process.env) {
     console.log('Setting process from polyfills.ts');
     window.process = process;
   }

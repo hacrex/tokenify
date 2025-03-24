@@ -4,6 +4,12 @@
  * This addresses the "Cannot set property inherits of #<Object> which has only a getter" error
  */
 
+// Ensure process is defined
+if (typeof window !== 'undefined' && (!window.process || !window.process.env)) {
+  console.log('Setting empty process in patchInherits.ts');
+  window.process = window.process || { env: {} };
+}
+
 // Our custom inherits function that works properly
 export function customInherits(ctor: any, superCtor: any): void {
   if (ctor === undefined || ctor === null) {
@@ -37,7 +43,6 @@ export function patchUtilInherits(): void {
   console.log('Patching util.inherits');
   
   // Create a proxy to intercept attempts to use util.inherits
-  // Fix the TypeScript error by properly typing window.require
   if (typeof window.require === 'function') {
     // This is a complex operation that might not always work,
     // but it's one approach to intercept require calls for 'util'
