@@ -70,30 +70,31 @@ export const createTokenMetadata = async (
     const mint = new PublicKey(mintAddress);
     
     // We need to find by mint first and then update, rather than using useNewMint directly
-    const { nft } = await metaplex.nfts().findByMint({ mintAddress: mint }).then(nft => {
+    const nftResult = await metaplex.nfts().findByMint({ mintAddress: mint }).catch(() => null);
+    
+    let nft;
+    if (nftResult) {
       // If NFT exists, update it
-      if (nft) {
-        return metaplex.nfts().update({
-          nftOrSft: nft,
-          name,
-          symbol,
-          uri,
-          sellerFeeBasisPoints
-        });
-      } else {
-        // For a new NFT, we'd normally use createV2, but since we don't have a Signer for the mint,
-        // we'll use a different approach that works with just a PublicKey
-        return metaplex.nfts().createV3({
-          uri,
-          name,
-          sellerFeeBasisPoints,
-          symbol,
-          mintAuthority: wallet,
-          tokenStandard: 0, // Fungible
-          decimals: 9, // Default for fungible tokens
-        });
-      }
-    });
+      const result = await metaplex.nfts().update({
+        nftOrSft: nftResult,
+        name,
+        symbol,
+        uri,
+        sellerFeeBasisPoints
+      });
+      nft = result.nft;
+    } else {
+      // For a new NFT, use the available create method
+      const result = await metaplex.nfts().create({
+        uri,
+        name,
+        sellerFeeBasisPoints,
+        symbol,
+        tokenStandard: 0, // Fungible
+        tokenOwner: wallet.publicKey,
+      });
+      nft = result.nft;
+    }
     
     console.log('Token metadata created on-chain:', nft.address.toString());
     return nft.address.toString();
