@@ -1,13 +1,13 @@
-
 // Import the Buffer polyfill
 import { Buffer } from 'buffer';
 import * as process from 'process';
 import streamBrowserify from 'stream-browserify';
 
-// Make Buffer available globally
-window.Buffer = window.Buffer || Buffer;
+// Make Buffer available globally - need to do this before any other code
+window.Buffer = Buffer;
+window.global = window;
 
-// Add the global object for compatibility
+// The rest of the polyfills
 if (typeof window !== 'undefined') {
   // Define global for compatibility
   (window as any).global = window;
@@ -27,15 +27,12 @@ if (typeof window !== 'undefined') {
   // Create a proper stream implementation
   (window as any).stream = streamBrowserify;
   
-  // Ensure all necessary stream classes are available
-  const originalStream = streamBrowserify;
-  
   // Explicitly set up a ReadableStream if it doesn't exist
   if (typeof (window as any).ReadableStream === 'undefined') {
     // Use a proper class with static methods
     (window as any).ReadableStream = class ReadableStream {
       static from(iterable: any) {
-        const readable = new originalStream.Readable();
+        const readable = new streamBrowserify.Readable();
         if (iterable && typeof iterable[Symbol.iterator] === 'function') {
           try {
             for (const chunk of iterable) {
@@ -50,12 +47,12 @@ if (typeof window !== 'undefined') {
       }
       
       constructor(options?: any) {
-        return new originalStream.Readable(options);
+        return new streamBrowserify.Readable(options);
       }
     };
     
     // Add standard methods used by original readable stream
-    (window as any).ReadableStream.prototype = originalStream.Readable.prototype;
+    (window as any).ReadableStream.prototype = streamBrowserify.Readable.prototype;
   }
   
   // Better polyfill for http module 
@@ -232,7 +229,6 @@ if (typeof window !== 'undefined') {
         }
       });
     },
-    // Additional util functions that might be needed
     types: {
       isArray: Array.isArray,
       isBoolean: (arg: any) => typeof arg === 'boolean',
