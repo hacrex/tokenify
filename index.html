@@ -9,6 +9,11 @@
     <meta name="author" content="Hacrex" />
     <link rel="icon" href="/favicon.png" />
     <meta property="og:image" content="/metaimage.png" />
+    <script>
+      // Initialize process and Buffer before anything else loads
+      window.process = window.process || { env: {} };
+      window.global = window;
+    </script>
   </head>
 
   <body>

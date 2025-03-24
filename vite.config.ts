@@ -5,14 +5,14 @@ import path from "path";
 import { componentTagger } from "lovable-tagger";
 import nodePolyfills from 'rollup-plugin-polyfill-node';
 
+// Ensure process is defined globally for the build process
+if (typeof process === 'undefined' || !process.env) {
+  (global as any).process = { env: {} };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig((config: ConfigEnv) => {
   const { mode } = config;
-  
-  // Initialize process.env for the build process
-  if (typeof process === 'undefined' || !process.env) {
-    (global as any).process = { env: {} };
-  }
   
   return {
     server: {
@@ -20,11 +20,12 @@ export default defineConfig((config: ConfigEnv) => {
       port: 8080,
     },
     plugins: [
-      react(),
-      mode === 'development' && componentTagger(),
+      // Add the node polyfills plugin first to ensure it runs before other plugins
       nodePolyfills({
         include: ['buffer', 'process', 'util', 'stream', 'events']
       }),
+      react(),
+      mode === 'development' && componentTagger(),
     ].filter(Boolean),
     resolve: {
       alias: {
