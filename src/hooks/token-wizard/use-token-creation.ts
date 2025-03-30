@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useWallet, useConnection } from '@solana/wallet-adapter-react';
 import { TokenParams } from '@/types/token';
-import { createToken, canCreateToken, getRemainingTokenCreations } from '@/services/tokenService';
+import { createSolanaToken, setupTokenMetadata } from '@/utils/tokenCreation';
 
 export const useTokenCreation = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -26,16 +26,6 @@ export const useTokenCreation = () => {
       return;
     }
     
-    // Check if user can create more tokens with their current plan
-    if (!canCreateToken()) {
-      toast({
-        title: "Plan Limit Reached",
-        description: `You've reached your token creation limit. You have ${getRemainingTokenCreations()} tokens remaining this month.`,
-        variant: "destructive",
-      });
-      return;
-    }
-    
     setIsSubmitting(true);
     setTransactionStatus('pending');
     
@@ -52,32 +42,67 @@ export const useTokenCreation = () => {
         decimals: tokenParams.decimals
       });
       
-      // Use the token service to create the token
-      const result = await createToken(
+      // Create the token with proper error handling
+      const { mintAddress: newMintAddress, txHash } = await createSolanaToken(
         connection,
         publicKey,
         sendTransaction,
         tokenParams
       );
       
-      if (!result.success) {
-        throw new Error(result.error || "Unknown error occurred");
-      }
-      
       console.log('Token created successfully!', {
-        mintAddress: result.mintAddress,
-        txHash: result.txHash
+        mintAddress: newMintAddress,
+        txHash: txHash
       });
       
-      setMintAddress(result.mintAddress || null);
-      setTxnHash(result.txHash || null);
+      setMintAddress(newMintAddress);
+      setTxnHash(txHash);
       setTransactionStatus('success');
-      setMetadataStatus('success');
       
       toast({
         title: "Token Created",
-        description: `Your token ${tokenParams.symbol} has been created on Solana with complete metadata.`,
+        description: `Your token ${tokenParams.symbol} has been created on Solana.`,
       });
+      
+      // After token is created, add metadata
+      try {
+        setMetadataStatus('pending');
+        
+        toast({
+          title: "Creating Token Metadata",
+          description: "Uploading token information to make it visible in wallets...",
+        });
+        
+        console.log('Starting metadata setup for mint:', newMintAddress);
+        
+        // Wait a bit before creating metadata to ensure the token is properly confirmed
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        
+        // Upload metadata and create on-chain metadata
+        const metadataResult = await setupTokenMetadata(
+          connection,
+          { publicKey },
+          tokenParams,
+          newMintAddress
+        );
+        
+        console.log('Metadata creation successful:', metadataResult);
+        setMetadataStatus('success');
+        
+        toast({
+          title: "Success!",
+          description: `Your token ${tokenParams.symbol} has been created with complete metadata`,
+        });
+      } catch (metadataError) {
+        console.error("Metadata creation error:", metadataError);
+        setMetadataStatus('error');
+        
+        toast({
+          title: "Metadata Warning",
+          description: "Token was created, but there was an issue with metadata. It may not display correctly in some wallets.",
+          variant: "destructive",
+        });
+      }
       
     } catch (error) {
       console.error("Token creation error:", error);
@@ -100,6 +125,5 @@ export const useTokenCreation = () => {
     transactionStatus,
     metadataStatus,
     handleSubmit,
-    remainingTokens: getRemainingTokenCreations(),
   };
 };
