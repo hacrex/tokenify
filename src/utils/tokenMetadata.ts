@@ -10,7 +10,7 @@ export const getMetaplex = (connection: Connection, wallet: any) => {
     .use(bundlrStorage({
       address: 'https://devnet.bundlr.network', 
       providerUrl: 'https://api.devnet.solana.com',
-      timeout: 60000,
+      timeout: 120000, // Increased timeout for better reliability
     }));
 };
 
@@ -116,44 +116,56 @@ export const createTokenMetadata = async (
     if (nftResult) {
       // If NFT exists, update it
       console.log('Updating existing metadata for mint:', mintAddress);
-      const updateResult = await metaplex.nfts().update({
-        nftOrSft: nftResult,
-        name,
-        symbol,
-        uri,
-        sellerFeeBasisPoints
-      });
-      
-      // Access the address with type safety
-      nftAddress = ((updateResult as any).metadata?.address?.toString()) || 
-                  ((updateResult as any).nft?.address?.toString()) || 
-                  ((updateResult as any).address?.toString()) || '';
-                  
-      console.log('Updated metadata at address:', nftAddress);
-    } else {
+      try {
+        const updateResult = await metaplex.nfts().update({
+          nftOrSft: nftResult,
+          name,
+          symbol,
+          uri,
+          sellerFeeBasisPoints
+        });
+        
+        // Access the address with type safety
+        nftAddress = ((updateResult as any).metadata?.address?.toString()) || 
+                    ((updateResult as any).nft?.address?.toString()) || 
+                    ((updateResult as any).address?.toString()) || '';
+                    
+        console.log('Updated metadata at address:', nftAddress);
+      } catch (error) {
+        console.error('Error updating metadata, will try to create new:', error);
+        nftResult = null; // Force creation path
+      }
+    }
+    
+    if (!nftResult) {
       // For a new NFT, create with proper data
       console.log('Creating new metadata for mint:', mintAddress);
-      const createResult = await metaplex.nfts().create({
-        uri,
-        name,
-        sellerFeeBasisPoints,
-        symbol,
-        useExistingMint: mint, // This is the correct way to use an existing mint
-        tokenStandard: 1, // Fungible Token
-        isCollection: false,
-      });
-      
-      // Extract the result address
-      nftAddress = ((createResult as any).metadata?.address?.toString()) || 
-                  ((createResult as any).nft?.address?.toString()) || 
-                  ((createResult as any).address?.toString()) || '';
-                  
-      console.log('Created new metadata at address:', nftAddress);
+      try {
+        const createResult = await metaplex.nfts().create({
+          uri,
+          name,
+          sellerFeeBasisPoints,
+          symbol,
+          useExistingMint: mint, // This is the correct way to use an existing mint
+          tokenStandard: 1, // Fungible Token
+          isCollection: false,
+        });
+        
+        // Extract the result address
+        nftAddress = ((createResult as any).metadata?.address?.toString()) || 
+                    ((createResult as any).nft?.address?.toString()) || 
+                    ((createResult as any).address?.toString()) || '';
+                    
+        console.log('Created new metadata at address:', nftAddress);
+      } catch (createError) {
+        console.error('Error creating metadata:', createError);
+        throw createError;
+      }
     }
     
     return nftAddress;
   } catch (error) {
-    console.error('Error creating token metadata:', error);
+    console.error('Error in createTokenMetadata:', error);
     throw error;
   }
 };

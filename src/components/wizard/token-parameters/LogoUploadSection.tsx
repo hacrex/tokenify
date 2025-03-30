@@ -3,7 +3,7 @@ import React, { useRef } from 'react';
 import { Label } from '@/components/ui/label';
 import { InfoIcon, Upload, Pencil } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { TokenParams } from '@/components/TokenCreationWizard';
+import { TokenParams } from '@/types/token';
 
 interface LogoUploadSectionProps {
   logoPreview: string | null;
@@ -21,9 +21,15 @@ const LogoUploadSection: React.FC<LogoUploadSectionProps> = ({
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        alert("File is too large! Please upload an image smaller than 5MB.");
+        return;
+      }
+      
       const reader = new FileReader();
       reader.onloadend = () => {
         const result = reader.result as string;
+        console.log("Logo uploaded, size:", Math.round(result.length / 1024), "KB");
         setLogoPreview(result);
         updateTokenParams({ logo: result });
       };
@@ -45,7 +51,8 @@ const LogoUploadSection: React.FC<LogoUploadSectionProps> = ({
               <InfoIcon className="h-4 w-4 text-muted-foreground" />
             </TooltipTrigger>
             <TooltipContent>
-              <p>Upload a logo for your token (recommended: 1000x1000px)</p>
+              <p>Upload a logo for your token (recommended: 1000x1000px or smaller)</p>
+              <p className="text-xs">File should be less than 5MB</p>
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
@@ -61,16 +68,27 @@ const LogoUploadSection: React.FC<LogoUploadSectionProps> = ({
               alt="Token logo preview" 
               className="max-h-full max-w-full object-contain"
             />
-            <button 
-              className="absolute bottom-0 right-0 bg-primary text-white p-1 rounded-full"
-              onClick={(e) => {
-                e.stopPropagation();
-                setLogoPreview(null);
-                updateTokenParams({ logo: null });
-              }}
-            >
-              <Pencil className="h-4 w-4" />
-            </button>
+            <div className="absolute bottom-0 right-0 flex space-x-1">
+              <button 
+                className="bg-primary text-white p-1 rounded-full"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  triggerFileInput();
+                }}
+              >
+                <Pencil className="h-4 w-4" />
+              </button>
+              <button 
+                className="bg-destructive text-white p-1 rounded-full"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setLogoPreview(null);
+                  updateTokenParams({ logo: null });
+                }}
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
           </div>
         ) : (
           <>

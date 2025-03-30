@@ -64,22 +64,44 @@ export const useTokenCreation = () => {
         description: `Your token ${tokenParams.symbol} has been created on Solana.`,
       });
       
-      // After token is created, add metadata if requested
-      if (tokenParams.description || tokenParams.logo || tokenParams.website || tokenParams.socials) {
+      // After token is created, always add metadata for better wallet display
+      try {
+        setMetadataStatus('pending');
+        
+        toast({
+          title: "Creating Token Metadata",
+          description: "Uploading token information to make it visible in wallets...",
+        });
+        
+        console.log('Starting metadata setup for mint:', newMintAddress);
+        
+        // Wait a bit before creating metadata to ensure the token is properly confirmed
+        await new Promise(resolve => setTimeout(resolve, 5000));
+        
+        // Upload metadata and create on-chain metadata
+        const metadataResult = await setupTokenMetadata(
+          connection,
+          { publicKey },
+          tokenParams,
+          newMintAddress
+        );
+        
+        console.log('Metadata creation successful:', metadataResult);
+        setMetadataStatus('success');
+        
+        toast({
+          title: "Success!",
+          description: `Your token ${tokenParams.symbol} has been created with complete metadata`,
+        });
+      } catch (metadataError) {
+        console.error("Metadata creation error:", metadataError);
+        setMetadataStatus('error');
+        
+        // Try again after a longer delay
         try {
-          setMetadataStatus('pending');
+          console.log("Retrying metadata creation after delay...");
+          await new Promise(resolve => setTimeout(resolve, 10000));
           
-          toast({
-            title: "Creating Token Metadata",
-            description: "Uploading token information to make it visible in wallets...",
-          });
-          
-          console.log('Starting metadata setup for mint:', newMintAddress);
-          
-          // Wait a bit before creating metadata to ensure the token is properly confirmed
-          await new Promise(resolve => setTimeout(resolve, 3000));
-          
-          // Upload metadata and create on-chain metadata
           const metadataResult = await setupTokenMetadata(
             connection,
             { publicKey },
@@ -87,16 +109,15 @@ export const useTokenCreation = () => {
             newMintAddress
           );
           
-          console.log('Metadata creation successful:', metadataResult);
+          console.log('Metadata creation successful on retry:', metadataResult);
           setMetadataStatus('success');
           
           toast({
             title: "Success!",
-            description: `Your token ${tokenParams.symbol} has been created with complete metadata`,
+            description: `Your token ${tokenParams.symbol} has been created with metadata`,
           });
-        } catch (metadataError) {
-          console.error("Metadata creation error:", metadataError);
-          setMetadataStatus('error');
+        } catch (retryError) {
+          console.error("Metadata retry failed:", retryError);
           
           toast({
             title: "Metadata Warning",
@@ -104,9 +125,6 @@ export const useTokenCreation = () => {
             variant: "destructive",
           });
         }
-      } else {
-        // No metadata was requested
-        setMetadataStatus('success');
       }
       
     } catch (error) {

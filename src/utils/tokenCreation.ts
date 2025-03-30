@@ -9,7 +9,7 @@ import {
   createAssociatedTokenAccountInstruction,
   createMintToInstruction
 } from '@solana/spl-token';
-import { uploadMetadata } from '@/utils/tokenMetadata';
+import { uploadMetadata, createTokenMetadata } from '@/utils/tokenMetadata';
 import { TokenMetadata } from '@/types/metadata';
 
 // Create token on the Solana blockchain with improved logging and error handling
@@ -177,7 +177,7 @@ export const createSolanaToken = async (
   }
 };
 
-// Upload token metadata to IPFS and create on-chain metadata
+// Upload token metadata to Arweave and create on-chain metadata
 export const setupTokenMetadata = async (
   connection: Connection,
   wallet: any,
@@ -206,9 +206,24 @@ export const setupTokenMetadata = async (
       description: tokenParams.description || '',
     };
     
-    // Add logo if available
+    // Add logo if available - important for token display
     if (tokenParams.logo) {
       tokenMetadata.image = tokenParams.logo;
+      
+      // Add image as a property file too for better wallet compatibility
+      if (!tokenMetadata.properties) {
+        tokenMetadata.properties = {};
+      }
+      
+      if (!tokenMetadata.properties.files) {
+        tokenMetadata.properties.files = [];
+      }
+      
+      tokenMetadata.properties.files.push({
+        uri: tokenParams.logo,
+        type: 'image/png',
+        cdn: false
+      });
     }
     
     // Prepare links object
@@ -227,6 +242,14 @@ export const setupTokenMetadata = async (
       }
     }
     
+    // Add required attributes for token metadata
+    tokenMetadata.attributes = [
+      {
+        trait_type: 'token_type',
+        value: 'fungible'
+      }
+    ];
+    
     console.log('Prepared token metadata:', tokenMetadata);
     
     // Upload metadata to Arweave/IPFS
@@ -241,7 +264,7 @@ export const setupTokenMetadata = async (
     
     // Create on-chain metadata
     console.log('Creating on-chain metadata...');
-    const metadataAddress = await (await import('./tokenMetadata')).createTokenMetadata(
+    const metadataAddress = await createTokenMetadata(
       connection,
       wallet,
       mintAddress,
