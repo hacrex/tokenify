@@ -1,7 +1,7 @@
 
 import React, { useRef } from 'react';
 import { Label } from '@/components/ui/label';
-import { InfoIcon, Upload, Pencil } from 'lucide-react';
+import { InfoIcon, Upload, Pencil, X } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { TokenParams } from '@/types/token';
 
