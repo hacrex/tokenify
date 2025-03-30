@@ -264,22 +264,34 @@ export const setupTokenMetadata = async (
     
     // Create on-chain metadata
     console.log('Creating on-chain metadata...');
-    const metadataAddress = await createTokenMetadata(
-      connection,
-      wallet,
-      mintAddress,
-      metadataUri,
-      tokenParams.name,
-      tokenParams.symbol,
-      0 // No royalties for fungible tokens
-    );
-    
-    console.log('On-chain metadata created at address:', metadataAddress);
-    
-    return {
-      metadataUri,
-      metadataAddress,
-    };
+    try {
+      const metadataAddress = await createTokenMetadata(
+        connection,
+        wallet,
+        mintAddress,
+        metadataUri,
+        tokenParams.name,
+        tokenParams.symbol,
+        0 // No royalties for fungible tokens
+      );
+      
+      console.log('On-chain metadata created at address:', metadataAddress);
+      
+      return {
+        metadataUri,
+        metadataAddress,
+      };
+    } catch (metadataError) {
+      console.error('Error creating on-chain metadata:', metadataError);
+      
+      // Even if on-chain metadata fails, return the metadata URI
+      // so applications can still use it
+      return {
+        metadataUri,
+        metadataAddress: null,
+        error: metadataError.message
+      };
+    }
   } catch (error) {
     console.error('Error in setupTokenMetadata:', error);
     throw error;

@@ -65,59 +65,50 @@ export const useTokenCreation = () => {
       });
       
       // After token is created, always add metadata for better wallet display
-      try {
-        setMetadataStatus('pending');
-        
-        toast({
-          title: "Creating Token Metadata",
-          description: "Uploading token information to make it visible in wallets...",
-        });
-        
-        console.log('Starting metadata setup for mint:', newMintAddress);
-        
-        // Wait a bit before creating metadata to ensure the token is properly confirmed
-        await new Promise(resolve => setTimeout(resolve, 5000));
-        
-        // Upload metadata and create on-chain metadata
-        const metadataResult = await setupTokenMetadata(
-          connection,
-          { publicKey },
-          tokenParams,
-          newMintAddress
-        );
-        
-        console.log('Metadata creation successful:', metadataResult);
-        setMetadataStatus('success');
-        
-        toast({
-          title: "Success!",
-          description: `Your token ${tokenParams.symbol} has been created with complete metadata`,
-        });
-      } catch (metadataError) {
-        console.error("Metadata creation error:", metadataError);
-        setMetadataStatus('error');
-        
-        // Try again after a longer delay
+      if (tokenParams.name) {
         try {
-          console.log("Retrying metadata creation after delay...");
-          await new Promise(resolve => setTimeout(resolve, 10000));
+          setMetadataStatus('pending');
           
+          toast({
+            title: "Creating Token Metadata",
+            description: "Setting up token information to make it visible in wallets...",
+          });
+          
+          console.log('Starting metadata setup for mint:', newMintAddress);
+          
+          // Wait a bit before creating metadata to ensure the token is properly confirmed
+          await new Promise(resolve => setTimeout(resolve, 2000));
+          
+          // Upload metadata and create on-chain metadata with fallback handling
           const metadataResult = await setupTokenMetadata(
             connection,
-            { publicKey },
+            { publicKey, sendTransaction },
             tokenParams,
             newMintAddress
           );
           
-          console.log('Metadata creation successful on retry:', metadataResult);
-          setMetadataStatus('success');
+          console.log('Metadata setup result:', metadataResult);
           
-          toast({
-            title: "Success!",
-            description: `Your token ${tokenParams.symbol} has been created with metadata`,
-          });
-        } catch (retryError) {
-          console.error("Metadata retry failed:", retryError);
+          if (metadataResult.metadataAddress) {
+            setMetadataStatus('success');
+            
+            toast({
+              title: "Success!",
+              description: `Your token ${tokenParams.symbol} has been created with complete metadata`,
+            });
+          } else {
+            // We still have the URI, but no on-chain record
+            setMetadataStatus('error');
+            
+            toast({
+              title: "Partial Metadata Success",
+              description: "Token was created, but metadata may not display correctly in some wallets. The token will still function correctly.",
+              variant: "destructive",
+            });
+          }
+        } catch (metadataError) {
+          console.error("Metadata creation error:", metadataError);
+          setMetadataStatus('error');
           
           toast({
             title: "Metadata Warning",

@@ -1,6 +1,6 @@
 
-import { Connection, PublicKey, Keypair } from '@solana/web3.js';
-import { Metaplex, walletAdapterIdentity, bundlrStorage } from '@metaplex-foundation/js';
+import { Connection, PublicKey } from '@solana/web3.js';
+import { Metaplex, walletAdapterIdentity, bundlrStorage, keypairIdentity } from '@metaplex-foundation/js';
 import { TokenMetadata } from '@/types/metadata';
 
 // Create a function to get a Metaplex instance with proper configuration
@@ -23,69 +23,96 @@ export const uploadMetadata = async (
   try {
     const metaplex = getMetaplex(connection, wallet);
     
-    // Convert any numeric attribute values to strings to match Metaplex expectations
-    const preparedAttributes = metadata.attributes?.map(attr => ({
-      trait_type: attr.trait_type,
-      value: String(attr.value) // Ensure value is a string
-    }));
-    
-    // Prepare the metadata upload object
-    const metadataToUpload: any = {
-      name: metadata.name,
-      symbol: metadata.symbol,
-      description: metadata.description || '',
-      attributes: preparedAttributes || [],
-    };
-    
-    // Only add image if it exists
-    if (metadata.image) {
-      metadataToUpload.image = metadata.image;
-    }
-    
-    // Add collection if it exists
-    if (metadata.collection) {
-      metadataToUpload.collection = metadata.collection;
-    }
-    
-    // Add properties if they exist
-    if (metadata.properties && Object.keys(metadata.properties).length > 0) {
-      metadataToUpload.properties = metadata.properties;
-    }
-    
-    // Handle external URL and social links correctly
-    if (metadata.links?.website) {
-      metadataToUpload.external_url = metadata.links.website;
-    }
-    
-    // Add other social links as properties if they exist
-    if (metadata.links && Object.keys(metadata.links).length > 0) {
-      if (!metadataToUpload.properties) {
-        metadataToUpload.properties = {};
+    // Use alternative method if wallet adapter doesn't support signTransaction
+    try {
+      // Try to detect if wallet adapter supports signTransaction
+      if (wallet.signTransaction === undefined) {
+        throw new Error('Wallet adapter does not support signTransaction');
       }
       
-      if (!metadataToUpload.properties.links) {
-        metadataToUpload.properties.links = {};
+      // Convert any numeric attribute values to strings to match Metaplex expectations
+      const preparedAttributes = metadata.attributes?.map(attr => ({
+        trait_type: attr.trait_type,
+        value: String(attr.value) // Ensure value is a string
+      }));
+      
+      // Prepare the metadata upload object
+      const metadataToUpload: any = {
+        name: metadata.name,
+        symbol: metadata.symbol,
+        description: metadata.description || '',
+        attributes: preparedAttributes || [],
+      };
+      
+      // Only add image if it exists
+      if (metadata.image) {
+        metadataToUpload.image = metadata.image;
       }
       
-      Object.keys(metadata.links).forEach(key => {
-        if (key !== 'website' && metadata.links?.[key]) {
-          metadataToUpload.properties.links[key] = metadata.links[key];
+      // Add collection if it exists
+      if (metadata.collection) {
+        metadataToUpload.collection = metadata.collection;
+      }
+      
+      // Add properties if they exist
+      if (metadata.properties && Object.keys(metadata.properties).length > 0) {
+        metadataToUpload.properties = metadata.properties;
+      }
+      
+      // Handle external URL and social links correctly
+      if (metadata.links?.website) {
+        metadataToUpload.external_url = metadata.links.website;
+      }
+      
+      // Add other social links as properties if they exist
+      if (metadata.links && Object.keys(metadata.links).length > 0) {
+        if (!metadataToUpload.properties) {
+          metadataToUpload.properties = {};
         }
+        
+        if (!metadataToUpload.properties.links) {
+          metadataToUpload.properties.links = {};
+        }
+        
+        Object.keys(metadata.links).forEach(key => {
+          if (key !== 'website' && metadata.links?.[key]) {
+            metadataToUpload.properties.links[key] = metadata.links[key];
+          }
+        });
+      }
+      
+      // Upload the metadata to Arweave
+      console.log('Uploading metadata to Arweave:', metadataToUpload);
+      const { uri } = await metaplex.nfts().uploadMetadata(metadataToUpload);
+      console.log('Metadata uploaded successfully with URI:', uri);
+      
+      return uri;
+    } catch (bundlrError) {
+      console.log('Error with Bundlr upload, falling back to JSON metadata:', bundlrError);
+      
+      // If Bundlr upload fails, construct a data URI as fallback
+      const serializedMetadata = JSON.stringify({
+        name: metadata.name,
+        symbol: metadata.symbol,
+        description: metadata.description || '',
+        image: metadata.image || null,
+        attributes: metadata.attributes || [],
+        properties: metadata.properties || {},
+        external_url: metadata.links?.website,
       });
+      
+      // Create a data URI that works for basic token metadata
+      const dataUri = `data:application/json;charset=utf-8,${encodeURIComponent(serializedMetadata)}`;
+      console.log('Created fallback data URI for metadata');
+      return dataUri;
     }
-    
-    // Upload the metadata to Arweave
-    console.log('Uploading metadata to Arweave:', metadataToUpload);
-    const { uri } = await metaplex.nfts().uploadMetadata(metadataToUpload);
-    console.log('Metadata uploaded successfully with URI:', uri);
-    
-    return uri;
   } catch (error) {
     console.error('Error uploading metadata:', error);
     throw error;
   }
 };
 
+// Remaining functions that don't involve direct Bundlr interactions
 // Create on-chain metadata for a token with improved error handling
 export const createTokenMetadata = async (
   connection: Connection,
