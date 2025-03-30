@@ -9,7 +9,7 @@ import {
   createAssociatedTokenAccountInstruction,
   createMintToInstruction
 } from '@solana/spl-token';
-import { uploadMetadata, createTokenMetadata } from '@/utils/tokenMetadata';
+import { createTokenMetadata } from '@/utils/tokenMetadata';
 import { TokenMetadata } from '@/types/metadata';
 
 // Create token on the Solana blockchain with improved logging and error handling
@@ -187,6 +187,7 @@ export const setupTokenMetadata = async (
     logo?: string | null;
     description?: string;
     website?: string;
+    metadataUri?: string; // Added to accept a pre-uploaded URI
     socials?: {
       twitter?: string;
       telegram?: string;
@@ -199,77 +200,17 @@ export const setupTokenMetadata = async (
   try {
     console.log('Setting up token metadata for mint:', mintAddress);
     
-    // Prepare metadata object
-    const tokenMetadata: TokenMetadata = {
-      name: tokenParams.name,
-      symbol: tokenParams.symbol,
-      description: tokenParams.description || '',
-    };
-    
-    // Add logo if available - important for token display
-    if (tokenParams.logo) {
-      tokenMetadata.image = tokenParams.logo;
-      
-      // Add image as a property file too for better wallet compatibility
-      if (!tokenMetadata.properties) {
-        tokenMetadata.properties = {};
-      }
-      
-      if (!tokenMetadata.properties.files) {
-        tokenMetadata.properties.files = [];
-      }
-      
-      tokenMetadata.properties.files.push({
-        uri: tokenParams.logo,
-        type: 'image/png',
-        cdn: false
-      });
-    }
-    
-    // Prepare links object
-    if (tokenParams.website || tokenParams.socials) {
-      tokenMetadata.links = {};
-      
-      if (tokenParams.website) {
-        tokenMetadata.links.website = tokenParams.website;
-      }
-      
-      if (tokenParams.socials) {
-        if (tokenParams.socials.twitter) tokenMetadata.links.twitter = tokenParams.socials.twitter;
-        if (tokenParams.socials.telegram) tokenMetadata.links.telegram = tokenParams.socials.telegram;
-        if (tokenParams.socials.discord) tokenMetadata.links.discord = tokenParams.socials.discord;
-        if (tokenParams.socials.medium) tokenMetadata.links.medium = tokenParams.socials.medium;
-      }
-    }
-    
-    // Add required attributes for token metadata
-    tokenMetadata.attributes = [
-      {
-        trait_type: 'token_type',
-        value: 'fungible'
-      }
-    ];
-    
-    console.log('Prepared token metadata:', tokenMetadata);
-    
-    // Upload metadata to Arweave/IPFS
-    console.log('Uploading metadata...');
-    const metadataUri = await uploadMetadata(
-      connection,
-      wallet,
-      tokenMetadata
-    );
-    
-    console.log('Metadata uploaded with URI:', metadataUri);
+    // If we already have a metadata URI (uploaded to Pinata), use it directly
+    let metadataUri = tokenParams.metadataUri;
     
     // Create on-chain metadata
-    console.log('Creating on-chain metadata...');
+    console.log('Creating on-chain metadata with URI:', metadataUri);
     try {
       const metadataAddress = await createTokenMetadata(
         connection,
         wallet,
         mintAddress,
-        metadataUri,
+        metadataUri || '', // URI should be provided
         tokenParams.name,
         tokenParams.symbol,
         0 // No royalties for fungible tokens
@@ -289,7 +230,7 @@ export const setupTokenMetadata = async (
       return {
         metadataUri,
         metadataAddress: null,
-        error: metadataError.message
+        error: metadataError instanceof Error ? metadataError.message : 'Unknown error'
       };
     }
   } catch (error) {

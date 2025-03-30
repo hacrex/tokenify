@@ -4,6 +4,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useWallet, useConnection } from '@solana/wallet-adapter-react';
 import { TokenParams } from '@/types/token';
 import { createSolanaToken, setupTokenMetadata } from '@/utils/tokenCreation';
+import { prepareAndUploadMetadata } from '@/utils/storage';
 
 export const useTokenCreation = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -79,11 +80,31 @@ export const useTokenCreation = () => {
           // Wait a bit before creating metadata to ensure the token is properly confirmed
           await new Promise(resolve => setTimeout(resolve, 2000));
           
-          // Upload metadata and create on-chain metadata with fallback handling
+          // First upload metadata to Pinata IPFS directly
+          const metadataUri = await prepareAndUploadMetadata(
+            tokenParams.name,
+            tokenParams.symbol,
+            tokenParams.description || '',
+            tokenParams.logo,
+            {
+              website: tokenParams.website,
+              twitter: tokenParams.socials?.twitter,
+              telegram: tokenParams.socials?.telegram,
+              discord: tokenParams.socials?.discord,
+              medium: tokenParams.socials?.medium
+            }
+          );
+          
+          console.log('Metadata uploaded to Pinata with URI:', metadataUri);
+          
+          // Now create on-chain metadata with the Pinata URI
           const metadataResult = await setupTokenMetadata(
             connection,
             { publicKey, sendTransaction },
-            tokenParams,
+            {
+              ...tokenParams,
+              metadataUri // Pass the already uploaded URI
+            },
             newMintAddress
           );
           
