@@ -100,22 +100,72 @@ export const createSolanaToken = async (
   console.log('Transaction created with', createTokenTx.instructions.length, 'instructions');
   
   try {
+    // Get a fresh blockhash right before sending the transaction
+    const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash('confirmed');
+    createTokenTx.recentBlockhash = blockhash;
+    createTokenTx.lastValidBlockHeight = lastValidBlockHeight;
+    
     // Send transaction
     console.log('Sending transaction...');
     const signature = await sendTransaction(createTokenTx, connection, {
       signers: [mintKeypair],
+      preflightCommitment: 'confirmed',
+      skipPreflight: false
     });
     
     console.log('Transaction sent! Signature:', signature);
     
-    // Confirm transaction with longer timeout and more retries
+    // Confirm transaction with a more reliable strategy
     console.log('Waiting for transaction confirmation...');
-    const confirmation = await connection.confirmTransaction(
-      { signature, lastValidBlockHeight: 1000, blockhash: createTokenTx.recentBlockhash! }, 
-      'confirmed'
-    );
     
-    console.log('Transaction confirmed!', confirmation);
+    // Use a more reliable confirmation method with retries
+    let retries = 5;
+    let confirmed = false;
+    
+    while (retries > 0 && !confirmed) {
+      try {
+        // Use a shorter timeout for each confirmation attempt
+        const confirmation = await connection.confirmTransaction({
+          signature,
+          blockhash,
+          lastValidBlockHeight
+        }, 'confirmed');
+        
+        if (confirmation.value.err) {
+          console.warn('Transaction confirmed but has errors:', confirmation.value.err);
+        } else {
+          confirmed = true;
+          console.log('Transaction confirmed successfully!');
+        }
+        break;
+      } catch (err) {
+        console.warn(`Confirmation attempt failed, retries left: ${retries}`, err);
+        retries--;
+        
+        // If we still have retries left, wait before trying again
+        if (retries > 0) {
+          await new Promise(resolve => setTimeout(resolve, 2000));
+        }
+      }
+    }
+    
+    if (!confirmed) {
+      // Even if we couldn't confirm, the transaction might have still succeeded
+      // Let's check if the token account exists
+      try {
+        const tokenAccountInfo = await connection.getAccountInfo(mintKeypair.publicKey);
+        if (tokenAccountInfo && tokenAccountInfo.data.length > 0) {
+          console.log('Token account exists despite confirmation timeout');
+          confirmed = true;
+        }
+      } catch (e) {
+        console.error('Error checking token account:', e);
+      }
+    }
+    
+    if (!confirmed) {
+      throw new Error('Could not confirm transaction after multiple attempts');
+    }
     
     return {
       mintAddress: mintKeypair.publicKey.toBase58(),
