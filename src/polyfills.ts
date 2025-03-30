@@ -62,6 +62,7 @@ declare global {
     global: typeof globalThis;
     util: typeof util;
     customUtil: any;
+    customInherits: (ctor: any, superCtor: any) => void;
   }
 }
 

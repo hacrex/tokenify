@@ -7,7 +7,9 @@
   if (typeof window !== 'undefined') {
     // Include this file directly to set up the global process before anything else
     try {
-      window.process = window.process || { env: {} } as any;
+      if (!window.process) {
+        window.process = { env: {} } as any;
+      }
       window.global = window; 
       console.log('Process initialized in main.tsx (before imports):', Boolean(window.process));
     } catch (err) {
@@ -71,8 +73,20 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import './index.css';
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-);
+// Make sure React is globally available in the window object
+if (typeof window !== 'undefined') {
+  window.React = React;
+}
+
+// Use createRoot instead of ReactDOM.render
+const rootElement = document.getElementById('root');
+
+if (rootElement) {
+  ReactDOM.createRoot(rootElement).render(
+    <React.StrictMode>
+      <App />
+    </React.StrictMode>,
+  );
+} else {
+  console.error('Root element not found!');
+}

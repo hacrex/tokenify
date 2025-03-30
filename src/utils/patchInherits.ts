@@ -66,10 +66,7 @@ export function patchUtilInherits(): void {
     console.log('Attempting to patch window.util');
     try {
       // Create a wrapper object with our custom inherits
-      const utilWrapper = {
-        ...window.util,
-        inherits: customInherits
-      };
+      const utilWrapper = Object.assign({}, window.util, { inherits: customInherits });
       
       // Try to make libraries use our wrapper
       window.customUtil = utilWrapper;

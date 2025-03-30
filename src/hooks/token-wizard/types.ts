@@ -1,31 +1,44 @@
 
 import { TokenParams } from '@/types/token';
 
-export interface TokenCreationState {
+/**
+ * State for the token wizard
+ */
+export interface TokenWizardState {
   currentStep: number;
-  connectedWallet: string | null;
-  isSubmitting: boolean;
-  txnHash: string | null;
-  mintAddress: string | null;
+  touched: Record<string, boolean>;
+  completedStep: number;
+  loading: boolean;
+  connected: boolean;
+  processing: boolean;
+  success: boolean;
+  error: string | null;
   tokenParams: TokenParams;
-  transactionStatus: 'pending' | 'success' | 'error' | null;
-  metadataStatus: 'pending' | 'success' | 'error' | null;
+  txHash: string | null;
+  tokenAddress: string | null;
+  metadataUrl: string | null;
 }
 
-export const initialTokenState: TokenCreationState = {
+/**
+ * Initial state for the token wizard
+ */
+export const initialTokenState: TokenWizardState = {
   currentStep: 0,
-  connectedWallet: null,
-  isSubmitting: false,
-  txnHash: null,
-  mintAddress: null,
+  touched: {},
+  completedStep: -1,
+  loading: false,
+  connected: false,
+  processing: false,
+  success: false,
+  error: null,
   tokenParams: {
     name: '',
     symbol: '',
     supply: '1000000000',
     decimals: 9,
-    website: '',
     description: '',
     logo: null,
+    website: '',
     authorities: {
       freeze: false,
       mint: false,
@@ -37,10 +50,10 @@ export const initialTokenState: TokenCreationState = {
       discord: '',
       medium: '',
     },
-    creatorInfo: {
-      name: 'CoinLauncher',
-    },
+    creator: '',
+    creatorShare: 0,
   },
-  transactionStatus: null,
-  metadataStatus: null,
+  txHash: null,
+  tokenAddress: null,
+  metadataUrl: null
 };

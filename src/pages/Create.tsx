@@ -1,27 +1,47 @@
+
 import React from 'react';
 import Layout from '@/components/Layout';
 import TokenCreationWizard from '@/components/TokenCreationWizard';
 import { motion } from 'framer-motion';
+import { Button } from '@/components/ui/button';
+import { ChevronRight } from 'lucide-react';
+
 const Create: React.FC = () => {
-  return <Layout>
+  return (
+    <Layout>
       <div className="container md:py-12 my-0 mx-0 px-0 py-[60px]">
-        <motion.div initial={{
-        opacity: 0,
-        y: 20
-      }} animate={{
-        opacity: 1,
-        y: 0
-      }} transition={{
-        duration: 0.5
-      }} className="text-center mb-8">
+        <motion.div 
+          initial={{
+            opacity: 0,
+            y: 20
+          }} 
+          animate={{
+            opacity: 1,
+            y: 0
+          }} 
+          transition={{
+            duration: 0.5
+          }} 
+          className="text-center mb-8"
+        >
           <h1 className="text-3xl md:text-4xl font-bold mb-3 my-[40px] px-[20px] text-gradient">Create Your Token</h1>
           <p className="text-muted-foreground max-w-2xl mx-auto">
             Launch your own Solana token in minutes with our easy-to-use platform
           </p>
+          <div className="flex justify-center gap-4 mt-6">
+            <Button variant="outline" className="gap-2">
+              View Documentation
+            </Button>
+            <Button className="gap-2">
+              Get Started <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
         </motion.div>
         
         <TokenCreationWizard />
       </div>
-    </Layout>;
+    </Layout>
+  );
 };
+
 export default Create;
