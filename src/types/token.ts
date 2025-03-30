@@ -32,3 +32,29 @@ export interface WizardStepProps {
   connectedWallet?: string;
   setConnectedWallet?: (wallet: string) => void;
 }
+
+// Add new subscription plan types for SaaS functionality
+export enum SubscriptionPlan {
+  FREE = 'free',
+  BASIC = 'basic',
+  PRO = 'pro',
+  ENTERPRISE = 'enterprise'
+}
+
+export interface PlanFeature {
+  name: string;
+  included: boolean;
+  limit?: number;
+  description?: string;
+}
+
+export interface SubscriptionPlanDetails {
+  id: SubscriptionPlan;
+  name: string;
+  price: number;
+  period: 'month' | 'year';
+  description: string;
+  features: PlanFeature[];
+  tokenAllowance: number;
+  highlighted?: boolean;
+}

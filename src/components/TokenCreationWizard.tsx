@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { WandSparkles } from 'lucide-react';
+import { WandSparkles, Gem } from 'lucide-react';
 import ConnectWalletStep from '@/components/wizard/ConnectWalletStep';
 import TokenParametersStep from '@/components/wizard/TokenParametersStep';
 import ReviewStep from '@/components/wizard/ReviewStep';
@@ -10,6 +10,7 @@ import ProgressBar from '@/components/wizard/ProgressBar';
 import WizardNavigation from '@/components/wizard/WizardNavigation';
 import { useTokenWizard } from '@/hooks/use-token-wizard';
 import { WizardStepProps } from '@/types/token';
+import { getRemainingTokenCreations } from '@/services/tokenService';
 
 // Re-export the types for backward compatibility
 export type { TokenParams, WizardStepProps } from '@/types/token';
@@ -28,6 +29,8 @@ const TokenCreationWizard: React.FC = () => {
     handleBack,
     handleSubmit,
   } = useTokenWizard();
+  
+  const remainingTokens = getRemainingTokenCreations();
   
   const steps = [
     {
@@ -102,6 +105,14 @@ const TokenCreationWizard: React.FC = () => {
     <div className="max-w-3xl mx-auto">
       <div className="mb-8">
         <ProgressBar currentStep={currentStep} totalSteps={steps.length} steps={steps} />
+      </div>
+      
+      <div className="flex items-center justify-between mb-4">
+        <div></div>
+        <div className="bg-primary/10 text-primary rounded-full px-4 py-1 flex items-center">
+          <Gem className="w-4 h-4 mr-2" />
+          <span className="text-sm font-medium">{remainingTokens} tokens remaining</span>
+        </div>
       </div>
       
       <div className="bg-card rounded-xl shadow-sm border border-border p-6">
