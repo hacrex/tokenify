@@ -35,7 +35,7 @@ const Layout: React.FC<LayoutProps> = ({
         {children}
       </motion.main>
       <footer className="py-8 px-6 md:px-12 border-t border-border/60">
-        <div className="max-w-7xl mx-auto">
+        <div className="max-w-7xl mx-auto py-0 px-0">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div>
               <h3 className="text-lg font-medium mb-4">MemeByte.fun</h3>
