@@ -31,7 +31,7 @@ const Layout: React.FC<LayoutProps> = ({
 }) => {
   return <div className="min-h-screen bg-background text-foreground flex flex-col">
       <NavBar />
-      <motion.main className="flex-grow" initial="initial" animate="animate" exit="exit" variants={pageVariants}>
+      <motion.main initial="initial" animate="animate" exit="exit" variants={pageVariants} className="flex-grow py-0">
         {children}
       </motion.main>
       <footer className="py-8 px-6 md:px-12 border-t border-border/60">
