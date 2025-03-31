@@ -63,7 +63,7 @@ const Hero: React.FC = () => {
               </Button>
               
               <Button variant="outline" size="lg" className="border-border/60 hover:bg-muted transition-colors" asChild>
-                <a href="#">Learn More</a>
+                
               </Button>
             </motion.div>
             
