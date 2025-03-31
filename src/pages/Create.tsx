@@ -1,9 +1,11 @@
+
 import React from 'react';
 import Layout from '@/components/Layout';
 import TokenCreationWizard from '@/components/TokenCreationWizard';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { ChevronRight } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
+
 const Create: React.FC = () => {
   return <Layout>
       <div className="container md:py-12 my-0 mx-0 px-0 py-[60px]">
@@ -21,8 +23,12 @@ const Create: React.FC = () => {
             Launch your own Solana token in minutes with our easy-to-use platform
           </p>
           <div className="flex justify-center gap-4 mt-6">
-            
-            
+            <Button variant="outline" asChild className="flex items-center gap-2">
+              <a href="https://raydium.io/liquidity-pools/?tab=standard" target="_blank" rel="noopener noreferrer">
+                Create Liquidity on Raydium
+                <ExternalLink className="h-4 w-4" />
+              </a>
+            </Button>
           </div>
         </motion.div>
         
@@ -30,4 +36,5 @@ const Create: React.FC = () => {
       </div>
     </Layout>;
 };
+
 export default Create;
