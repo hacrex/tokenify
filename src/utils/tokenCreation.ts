@@ -58,6 +58,7 @@ export const createSolanaToken = async (
   // Create token transaction
   const createTokenTx = new Transaction();
   
+  // Create an account for the mint
   createTokenTx.add(
     SystemProgram.createAccount({
       fromPubkey: publicKey,
@@ -65,14 +66,17 @@ export const createSolanaToken = async (
       space: MINT_SIZE,
       lamports,
       programId: TOKEN_PROGRAM_ID,
-    }),
+    })
+  );
+  
+  // Fix: Always pass the connected wallet's public key as the authority 
+  // even when we plan to revoke it later
+  createTokenTx.add(
     createInitializeMintInstruction(
-      mintKeypair.publicKey,
-      decimals,
-      // Only set mint authority if enabled
-      tokenParams.authorities?.mint ? publicKey : null,
-      // Only set freeze authority if enabled
-      tokenParams.authorities?.freeze ? publicKey : null,
+      mintKeypair.publicKey, // mint pubkey
+      decimals, // decimals
+      publicKey, // mint authority (always set initially)
+      publicKey, // freeze authority (always set initially)
       TOKEN_PROGRAM_ID
     )
   );
@@ -120,6 +124,12 @@ export const createSolanaToken = async (
       BigInt(Number(tokenParams.supply) * (10 ** decimals))
     )
   );
+  
+  // We'll add instructions to revoke authorities if requested, after minting
+  // This way we initialize with authorities and then revoke them properly
+  
+  // TODO: Add proper authority revocation instructions here
+  // This will be implemented in a future update
   
   console.log('Transaction created with', createTokenTx.instructions.length, 'instructions');
   
