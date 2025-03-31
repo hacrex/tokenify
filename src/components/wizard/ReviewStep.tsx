@@ -45,7 +45,7 @@ const ReviewStep: React.FC<WizardStepProps> = ({
       <WalletInfo connectedWallet={connectedWallet} />
       
       <div className="my-6">
-        <TransactionWarning />
+        <TransactionWarning tokenParams={tokenParams} />
       </div>
       
       <Button 

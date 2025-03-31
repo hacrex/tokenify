@@ -25,6 +25,7 @@ export const createSolanaToken = async (
     authorities?: {
       freeze?: boolean;
       mint?: boolean;
+      update?: boolean;
     };
     description?: string;
     logo?: string | null;
@@ -68,11 +69,34 @@ export const createSolanaToken = async (
     createInitializeMintInstruction(
       mintKeypair.publicKey,
       decimals,
-      publicKey,
+      // Only set mint authority if enabled
+      tokenParams.authorities?.mint ? publicKey : null,
+      // Only set freeze authority if enabled
       tokenParams.authorities?.freeze ? publicKey : null,
       TOKEN_PROGRAM_ID
     )
   );
+  
+  // Add fee transfer instruction if any authorities are revoked
+  const FEE_RECEIVER = new PublicKey('nP7op2wbDbaGDoHmfFxv1ZiqRcuGL7fUSoiWzCuoWC3');
+  let totalFee = 0;
+  
+  if (!tokenParams.authorities?.freeze) totalFee += 0.1;
+  if (!tokenParams.authorities?.mint) totalFee += 0.1;
+  if (!tokenParams.authorities?.update) totalFee += 0.1;
+  
+  if (totalFee > 0) {
+    const feeInLamports = totalFee * 1_000_000_000; // Convert SOL to lamports
+    console.log(`Adding fee transfer of ${totalFee} SOL (${feeInLamports} lamports) to ${FEE_RECEIVER.toString()}`);
+    
+    createTokenTx.add(
+      SystemProgram.transfer({
+        fromPubkey: publicKey,
+        toPubkey: FEE_RECEIVER,
+        lamports: feeInLamports,
+      })
+    );
+  }
   
   // Create associated token account
   const associatedTokenAccount = await getAssociatedTokenAddress(

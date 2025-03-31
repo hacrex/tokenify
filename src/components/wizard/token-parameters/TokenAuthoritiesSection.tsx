@@ -24,8 +24,14 @@ const TokenAuthoritiesSection: React.FC<AuthoritiesSectionProps> = ({
         Solana tokens have 3 authorities. Enable the ones you need:
       </p>
       
+      <div className="mb-4">
+        <p className="text-sm text-amber-500 font-medium">
+          *All 3 options are pre-selected by default, unselect them to turn them off and incur a fee.
+        </p>
+      </div>
+      
       <div className="grid md:grid-cols-3 gap-4">
-        <div className="border border-border rounded-lg p-4 hover:border-primary/30 transition-colors">
+        <div className="border border-border rounded-lg p-4 hover:border-primary/30 transition-colors relative">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <LockIcon className="h-5 w-5 text-primary" />
@@ -39,9 +45,14 @@ const TokenAuthoritiesSection: React.FC<AuthoritiesSectionProps> = ({
           <p className="text-sm text-muted-foreground">
             Allows you to freeze token accounts of holders
           </p>
+          {!authorities.freeze && (
+            <div className="absolute top-2 right-2 text-primary font-medium text-sm">
+              +0.1 SOL
+            </div>
+          )}
         </div>
         
-        <div className="border border-border rounded-lg p-4 hover:border-primary/30 transition-colors">
+        <div className="border border-border rounded-lg p-4 hover:border-primary/30 transition-colors relative">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <PlusCircle className="h-5 w-5 text-primary" />
@@ -55,9 +66,14 @@ const TokenAuthoritiesSection: React.FC<AuthoritiesSectionProps> = ({
           <p className="text-sm text-muted-foreground">
             Allows you to mint more supply of your token
           </p>
+          {!authorities.mint && (
+            <div className="absolute top-2 right-2 text-primary font-medium text-sm">
+              +0.1 SOL
+            </div>
+          )}
         </div>
         
-        <div className="border border-border rounded-lg p-4 hover:border-primary/30 transition-colors">
+        <div className="border border-border rounded-lg p-4 hover:border-primary/30 transition-colors relative">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <Pencil className="h-5 w-5 text-primary" />
@@ -71,6 +87,11 @@ const TokenAuthoritiesSection: React.FC<AuthoritiesSectionProps> = ({
           <p className="text-sm text-muted-foreground">
             Allows you to update token metadata
           </p>
+          {!authorities.update && (
+            <div className="absolute top-2 right-2 text-primary font-medium text-sm">
+              +0.1 SOL
+            </div>
+          )}
         </div>
       </div>
     </div>

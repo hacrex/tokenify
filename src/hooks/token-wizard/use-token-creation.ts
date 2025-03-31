@@ -27,20 +27,27 @@ export const useTokenCreation = () => {
       return;
     }
     
+    // Calculate fees based on authority removals
+    let fee = 0.001; // Base fee
+    if (!tokenParams.authorities?.freeze) fee += 0.1;
+    if (!tokenParams.authorities?.mint) fee += 0.1;
+    if (!tokenParams.authorities?.update) fee += 0.1;
+    
     setIsSubmitting(true);
     setTransactionStatus('pending');
     
     try {
       toast({
         title: "Processing Transaction",
-        description: "Creating your token on Solana blockchain (devnet)...",
+        description: `Creating your token on Solana blockchain (devnet)${fee > 0.001 ? ` with ${fee.toFixed(3)} SOL fee` : ''}...`,
       });
       
       console.log('Starting token creation process with params:', {
         name: tokenParams.name,
         symbol: tokenParams.symbol,
         supply: tokenParams.supply,
-        decimals: tokenParams.decimals
+        decimals: tokenParams.decimals,
+        authorities: tokenParams.authorities
       });
       
       // Create the token with proper error handling
@@ -100,7 +107,12 @@ export const useTokenCreation = () => {
           // Now create on-chain metadata with the Pinata URI
           const metadataResult = await setupTokenMetadata(
             connection,
-            { publicKey, sendTransaction },
+            { 
+              publicKey, 
+              sendTransaction,
+              // Only pass update authority if enabled
+              updateAuthority: tokenParams.authorities?.update ? publicKey : null 
+            },
             {
               ...tokenParams,
               metadataUri // Pass the already uploaded URI
@@ -154,7 +166,7 @@ export const useTokenCreation = () => {
       } else if (errorMessage.includes('insufficient funds')) {
         toast({
           title: "Insufficient Funds",
-          description: "You don't have enough SOL in your wallet. Get some devnet SOL from a faucet.",
+          description: `You don't have enough SOL in your wallet. You need at least ${fee.toFixed(3)} SOL for this transaction.`,
           variant: "destructive",
         });
       } else {

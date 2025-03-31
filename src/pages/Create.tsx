@@ -4,7 +4,7 @@ import Layout from '@/components/Layout';
 import TokenCreationWizard from '@/components/TokenCreationWizard';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, Info } from 'lucide-react';
 
 const Create: React.FC = () => {
   return <Layout>
@@ -22,6 +22,15 @@ const Create: React.FC = () => {
           <p className="text-muted-foreground max-w-2xl mx-auto">
             Launch your own Solana token in minutes with our easy-to-use platform
           </p>
+          
+          <div className="max-w-lg mx-auto mt-4 bg-card/50 border border-border rounded-lg p-3 flex items-start">
+            <Info className="w-5 h-5 text-primary mr-2 mt-0.5 flex-shrink-0" />
+            <p className="text-sm text-left">
+              <span className="font-medium">Fee Notice:</span> Revoking token authorities (Freeze, Mint, Update) 
+              will incur a fee of 0.1 SOL each. These fees support ongoing development.
+            </p>
+          </div>
+          
           <div className="flex justify-center gap-4 mt-6">
             <Button variant="outline" asChild className="flex items-center gap-2">
               <a href="https://raydium.io/liquidity-pools/?tab=standard" target="_blank" rel="noopener noreferrer">
