@@ -1,17 +1,14 @@
-
 import React, { useState, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Menu, X, ChevronRight, Moon, Sun, ExternalLink } from 'lucide-react';
 import WalletConnect from './WalletConnect';
-
 const NavBar: React.FC = () => {
   const isMobile = useIsMobile();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>('dark');
-
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
@@ -21,13 +18,11 @@ const NavBar: React.FC = () => {
       window.removeEventListener('scroll', handleScroll);
     };
   }, []);
-
   const toggleTheme = () => {
     const newTheme = theme === 'light' ? 'dark' : 'light';
     setTheme(newTheme);
     document.documentElement.classList.toggle('dark', newTheme === 'dark');
   };
-
   useEffect(() => {
     // Set initial theme based on system preference
     if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
@@ -38,15 +33,19 @@ const NavBar: React.FC = () => {
       document.documentElement.classList.remove('dark');
     }
   }, []);
-
-  const navLinks = [
-    { to: '/', label: 'Home' },
-    { to: '/create', label: 'Create Token' },
-    { to: 'https://raydium.io/liquidity-pools/?tab=standard', label: 'Create Liquidity', external: true }
-  ];
-
+  const navLinks = [{
+    to: '/',
+    label: 'Home'
+  }, {
+    to: '/create',
+    label: 'Create Token'
+  }, {
+    to: 'https://raydium.io/liquidity-pools/?tab=standard',
+    label: 'Create Liquidity',
+    external: true
+  }];
   return <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled ? 'py-3 bg-background/80 backdrop-blur-lg shadow-sm' : 'py-5 bg-transparent'}`}>
-      <div className="container flex items-center justify-between py-0 my-0 mx-0 px-0">
+      <div className="container flex items-center justify-between my-0 mx-0 px-0 py-[17px]">
         <NavLink to="/" className="flex items-center gap-2 text-2xl font-semibold mx-0 px-0 my-0">
           <motion.div initial={{
           opacity: 0,
@@ -70,36 +69,32 @@ const NavBar: React.FC = () => {
         </NavLink>
 
         {!isMobile && <nav className="hidden md:flex items-center gap-8 py-0 px-[4px]">
-            {navLinks.map(({ to, label, external }) => 
-              external ? (
-                <a 
-                  key={to} 
-                  href={to} 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="relative text-base font-medium transition-colors hover:text-primary flex items-center gap-1"
-                >
+            {navLinks.map(({
+          to,
+          label,
+          external
+        }) => external ? <a key={to} href={to} target="_blank" rel="noopener noreferrer" className="relative text-base font-medium transition-colors hover:text-primary flex items-center gap-1">
                   {label}
                   <ExternalLink className="w-4 h-4" />
-                </a>
-              ) : (
-                <NavLink key={to} to={to} className={({ isActive }) => `
+                </a> : <NavLink key={to} to={to} className={({
+          isActive
+        }) => `
                   relative text-base font-medium transition-colors hover:text-primary
                   ${isActive ? 'text-primary' : 'text-foreground'}
                 `}>
-                  {({ isActive }) => <>
+                  {({
+            isActive
+          }) => <>
                     {label}
                     {isActive && <motion.span className="absolute -bottom-1 left-0 w-full h-0.5 bg-primary" layoutId="navbar-indicator" initial={{
-                      opacity: 0
-                    }} animate={{
-                      opacity: 1
-                    }} transition={{
-                      duration: 0.3
-                    }} />}
+              opacity: 0
+            }} animate={{
+              opacity: 1
+            }} transition={{
+              duration: 0.3
+            }} />}
                   </>}
-                </NavLink>
-              )
-            )}
+                </NavLink>)}
           </nav>}
 
         <div className="flex items-center gap-3 py-0 ">
@@ -145,33 +140,25 @@ const NavBar: React.FC = () => {
         ease: [0.22, 1, 0.36, 1]
       }} className="md:hidden overflow-hidden">
             <div className="container mx-auto px-6 py-4 flex flex-col gap-3 bg-background border-t border-border/10">
-              {navLinks.map(({ to, label, external }) => 
-                external ? (
-                  <a 
-                    key={to} 
-                    href={to} 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    onClick={() => setIsMenuOpen(false)}
-                    className="flex items-center justify-between p-3 rounded-md hover:bg-muted"
-                  >
+              {navLinks.map(({
+            to,
+            label,
+            external
+          }) => external ? <a key={to} href={to} target="_blank" rel="noopener noreferrer" onClick={() => setIsMenuOpen(false)} className="flex items-center justify-between p-3 rounded-md hover:bg-muted">
                     <span>{label}</span>
                     <ExternalLink className="w-4 h-4" />
-                  </a>
-                ) : (
-                  <NavLink key={to} to={to} onClick={() => setIsMenuOpen(false)} className={({ isActive }) => `
+                  </a> : <NavLink key={to} to={to} onClick={() => setIsMenuOpen(false)} className={({
+            isActive
+          }) => `
                     flex items-center justify-between p-3 rounded-md
                     ${isActive ? 'bg-primary/10 text-primary' : 'hover:bg-muted'}
                   `}>
                     <span>{label}</span>
                     <ChevronRight className="w-4 h-4" />
-                  </NavLink>
-                )
-              )}
+                  </NavLink>)}
             </div>
           </motion.div>}
       </AnimatePresence>
     </header>;
 };
-
 export default NavBar;

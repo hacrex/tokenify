@@ -1,14 +1,12 @@
-
 import React from 'react';
 import Layout from '@/components/Layout';
 import TokenCreationWizard from '@/components/TokenCreationWizard';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { ExternalLink, Info } from 'lucide-react';
-
 const Create: React.FC = () => {
   return <Layout>
-      <div className="container md:py-12 my-0 mx-0 px-0 py-[60px]">
+      <div className="container md:py-12 my-0 mx-0 px-0 py-[50px]">
         <motion.div initial={{
         opacity: 0,
         y: 20
@@ -45,5 +43,4 @@ const Create: React.FC = () => {
       </div>
     </Layout>;
 };
-
 export default Create;
