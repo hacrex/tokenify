@@ -56,14 +56,11 @@ const Hero: React.FC = () => {
             
             <motion.div variants={itemVariants} className="flex flex-col sm:flex-row gap-4">
               <Button asChild size="lg" className="bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 button-glow">
-                <Link to="/create">
-                  Start Creating
-                  <ArrowRight className="ml-2 w-4 h-4" />
-                </Link>
+                
               </Button>
               
               <Button variant="outline" size="lg" className="border-border/60 hover:bg-muted transition-colors" asChild>
-                <a href="#">Learn More</a>
+                
               </Button>
             </motion.div>
             
