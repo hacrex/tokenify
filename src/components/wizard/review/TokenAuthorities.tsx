@@ -22,6 +22,21 @@ const TokenAuthorities: React.FC<TokenAuthoritiesProps> = ({
   const feeAmount = calculateFee();
   const hasFees = parseFloat(feeAmount) > 0;
   
+  // Helper function to format large numbers
+  const formatLargeNumber = (num: string | number): string => {
+    const value = typeof num === 'string' ? parseFloat(num) : num;
+    
+    if (value >= 1_000_000_000) {
+      return (value / 1_000_000_000).toFixed(1) + 'B';
+    } else if (value >= 1_000_000) {
+      return (value / 1_000_000).toFixed(1) + 'M';
+    } else if (value >= 1_000) {
+      return (value / 1_000).toFixed(1) + 'K';
+    } else {
+      return value.toString();
+    }
+  };
+  
   return (
     <div>
       <h3 className="font-medium mb-3">Token Authorities</h3>

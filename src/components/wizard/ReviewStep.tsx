@@ -8,6 +8,7 @@ import TokenAuthorities from './review/TokenAuthorities';
 import SocialLinks from './review/SocialLinks';
 import WalletInfo from './review/WalletInfo';
 import TransactionWarning from './review/TransactionWarning';
+import { Button } from '@/components/ui/button';
 
 const ReviewStep: React.FC<WizardStepProps> = ({ 
   onNext, 
@@ -42,8 +43,6 @@ const ReviewStep: React.FC<WizardStepProps> = ({
       <div className="my-6">
         <TransactionWarning tokenParams={tokenParams} />
       </div>
-      
-      {/* Removed the duplicate Create Token button as requested */}
     </div>
   );
 };
