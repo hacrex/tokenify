@@ -9,6 +9,22 @@ interface TokenDetailsProps {
 }
 
 const TokenDetails: React.FC<TokenDetailsProps> = ({ tokenParams }) => {
+  // Format large numbers with proper suffix (B for billion, M for million, etc.)
+  const formatLargeNumber = (value: string | number): string => {
+    const num = Number(value);
+    if (isNaN(num)) return "0";
+    
+    if (num >= 1_000_000_000) {
+      return (num / 1_000_000_000).toFixed(1) + 'B';
+    } else if (num >= 1_000_000) {
+      return (num / 1_000_000).toFixed(1) + 'M';
+    } else if (num >= 1_000) {
+      return (num / 1_000).toFixed(1) + 'K';
+    }
+    
+    return num.toLocaleString();
+  };
+
   return (
     <div className="space-y-5 mb-8">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -32,7 +48,7 @@ const TokenDetails: React.FC<TokenDetailsProps> = ({ tokenParams }) => {
         />
         <InfoItem 
           label="Total Supply" 
-          value={Number(tokenParams.supply).toLocaleString()} 
+          value={formatLargeNumber(tokenParams.supply)} 
           isRequired
         />
         <InfoItem 

@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { WizardStepProps } from '@/components/TokenCreationWizard';
 import { CheckCircle2, ExternalLink, Copy, Share } from 'lucide-react';
@@ -20,6 +19,21 @@ const ConfirmationStep: React.FC<ConfirmationStepProps> = ({
   const { toast } = useToast();
   const [isCopied, setIsCopied] = React.useState(false);
   const [isMintCopied, setIsMintCopied] = React.useState(false);
+  
+  const formatLargeNumber = (value: string | number): string => {
+    const num = Number(value);
+    if (isNaN(num)) return "0";
+    
+    if (num >= 1_000_000_000) {
+      return (num / 1_000_000_000).toFixed(1) + 'B';
+    } else if (num >= 1_000_000) {
+      return (num / 1_000_000).toFixed(1) + 'M';
+    } else if (num >= 1_000) {
+      return (num / 1_000).toFixed(1) + 'K';
+    }
+    
+    return num.toLocaleString();
+  };
   
   const copyTxnHash = () => {
     if (txnHash) {
@@ -50,7 +64,6 @@ const ConfirmationStep: React.FC<ConfirmationStepProps> = ({
   };
   
   const viewOnExplorer = () => {
-    // Open Solana explorer (devnet) in a new tab
     window.open(`https://explorer.solana.com/tx/${txnHash}?cluster=devnet`, '_blank');
   };
   
@@ -73,7 +86,7 @@ const ConfirmationStep: React.FC<ConfirmationStepProps> = ({
         </div>
         <h3 className="text-2xl font-bold mb-2 text-center">Token Created Successfully!</h3>
         <p className="text-muted-foreground text-center">
-          Your token <span className="font-medium">{tokenParams.name} ({tokenParams.symbol})</span> has been created with a total supply of {Number(tokenParams.supply).toLocaleString()}.
+          Your token <span className="font-medium">{tokenParams.name} ({tokenParams.symbol})</span> has been created with a total supply of {formatLargeNumber(tokenParams.supply)}.
         </p>
       </motion.div>
       
@@ -150,7 +163,7 @@ const ConfirmationStep: React.FC<ConfirmationStepProps> = ({
           </div>
           <div className="flex justify-between">
             <div className="text-sm">Total Supply:</div>
-            <div className="font-medium text-sm">{Number(tokenParams.supply).toLocaleString()}</div>
+            <div className="font-medium text-sm">{formatLargeNumber(tokenParams.supply)}</div>
           </div>
           <div className="flex justify-between">
             <div className="text-sm">Decimals:</div>

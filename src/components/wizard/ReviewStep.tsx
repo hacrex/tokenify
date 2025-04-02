@@ -1,7 +1,6 @@
 
 import React from 'react';
 import { WizardStepProps } from '@/components/TokenCreationWizard';
-import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import ReviewInfo from './review/ReviewInfo';
 import TokenDetails from './review/TokenDetails';
@@ -16,10 +15,6 @@ const ReviewStep: React.FC<WizardStepProps> = ({
   tokenParams,
   connectedWallet,
 }) => {
-  const createToken = () => {
-    onNext();
-  };
-  
   return (
     <div>
       <ReviewInfo />
@@ -48,13 +43,7 @@ const ReviewStep: React.FC<WizardStepProps> = ({
         <TransactionWarning tokenParams={tokenParams} />
       </div>
       
-      <Button 
-        onClick={createToken} 
-        className="w-full bg-gradient-to-r from-primary to-secondary"
-        size="lg"
-      >
-        Create My Token
-      </Button>
+      {/* Removed the duplicate Create Token button as requested */}
     </div>
   );
 };

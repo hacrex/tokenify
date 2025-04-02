@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Switch } from '@/components/ui/switch';
 import { LockIcon, PlusCircle, Pencil } from 'lucide-react';
 import { TokenParams } from '@/components/TokenCreationWizard';
@@ -17,6 +17,14 @@ const TokenAuthoritiesSection: React.FC<AuthoritiesSectionProps> = ({
   authorities,
   handleAuthorityChange,
 }) => {
+  // Initialize authorities on component mount if they're not already set
+  useEffect(() => {
+    // Default all authorities to true on first render if they're undefined
+    if (authorities.freeze === undefined) handleAuthorityChange('freeze');
+    if (authorities.mint === undefined) handleAuthorityChange('mint');
+    if (authorities.update === undefined) handleAuthorityChange('update');
+  }, []);
+
   return (
     <div className="space-y-4">
       <h3 className="text-lg font-semibold">Token Authorities</h3>
@@ -38,14 +46,14 @@ const TokenAuthoritiesSection: React.FC<AuthoritiesSectionProps> = ({
               <h4 className="font-medium">Freeze Authority</h4>
             </div>
             <Switch 
-              checked={authorities.freeze} 
+              checked={authorities.freeze === true}
               onCheckedChange={() => handleAuthorityChange('freeze')}
             />
           </div>
           <p className="text-sm text-muted-foreground">
             Allows you to freeze token accounts of holders
           </p>
-          {!authorities.freeze && (
+          {authorities.freeze === false && (
             <div className="absolute top-2 right-2 text-primary font-medium text-sm">
               +0.1 SOL
             </div>
@@ -59,14 +67,14 @@ const TokenAuthoritiesSection: React.FC<AuthoritiesSectionProps> = ({
               <h4 className="font-medium">Mint Authority</h4>
             </div>
             <Switch 
-              checked={authorities.mint} 
+              checked={authorities.mint === true}
               onCheckedChange={() => handleAuthorityChange('mint')}
             />
           </div>
           <p className="text-sm text-muted-foreground">
             Allows you to mint more supply of your token
           </p>
-          {!authorities.mint && (
+          {authorities.mint === false && (
             <div className="absolute top-2 right-2 text-primary font-medium text-sm">
               +0.1 SOL
             </div>
@@ -80,14 +88,14 @@ const TokenAuthoritiesSection: React.FC<AuthoritiesSectionProps> = ({
               <h4 className="font-medium">Update Authority</h4>
             </div>
             <Switch 
-              checked={authorities.update} 
+              checked={authorities.update === true}
               onCheckedChange={() => handleAuthorityChange('update')}
             />
           </div>
           <p className="text-sm text-muted-foreground">
             Allows you to update token metadata
           </p>
-          {!authorities.update && (
+          {authorities.update === false && (
             <div className="absolute top-2 right-2 text-primary font-medium text-sm">
               +0.1 SOL
             </div>
