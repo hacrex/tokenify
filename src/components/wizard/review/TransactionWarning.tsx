@@ -10,8 +10,8 @@ interface TransactionWarningProps {
 const TransactionWarning: React.FC<TransactionWarningProps> = ({
   tokenParams
 }) => {
-  const calculateFee = () => {
-    if (!tokenParams) return 0;
+  const calculateFee = (): string => {
+    if (!tokenParams) return "0";
     let fee = 0;
     // Base fee for token creation
     fee += 0.001;
