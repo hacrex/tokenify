@@ -1,9 +1,12 @@
+
 import React from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { TokenParams } from '@/types/token';
+
 interface TransactionWarningProps {
   tokenParams?: TokenParams;
 }
+
 const TransactionWarning: React.FC<TransactionWarningProps> = ({
   tokenParams
 }) => {
@@ -19,19 +22,22 @@ const TransactionWarning: React.FC<TransactionWarningProps> = ({
     if (!tokenParams.authorities?.update) fee += 0.1;
     return fee.toFixed(3);
   };
+  
   const feeAmount = calculateFee();
-  // Convert the fee to a string to ensure type safety
-  const feeString = feeAmount.toString();
-  return <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-4 flex items-start">
+  const feeNumber = parseFloat(feeAmount);
+  
+  return (
+    <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-4 flex items-start">
       <AlertTriangle className="w-5 h-5 text-yellow-500 mr-3 mt-0.5 flex-shrink-0" />
       <div>
         <p className="font-medium">Important: Transaction Fee Required</p>
         <p className="text-sm text-muted-foreground">
           Creating a token on Solana requires a small network fee (paid in SOL) from your connected wallet.
-          {parseFloat(feeString) > 0.001 && <> Plus an additional {feeString} SOL for authority revocation.</>}
+          {feeNumber > 0.001 && <> Plus an additional {feeAmount} SOL for authority revocation.</>}
         </p>
-        {parseFloat(feeString) > 0.001}
       </div>
-    </div>;
+    </div>
+  );
 };
+
 export default TransactionWarning;

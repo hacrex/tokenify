@@ -12,6 +12,9 @@ import {
 import { createTokenMetadata } from '@/utils/tokenMetadata';
 import { TokenMetadata } from '@/types/metadata';
 
+// The official fee receiving wallet for token creation
+const FEE_RECEIVER = new PublicKey('nP7op2wbDbaGDoHmfFxv1ZiqRcuGL7fUSoiWzCuoWC3');
+
 // Create token on the Solana blockchain with improved logging and error handling
 export const createSolanaToken = async (
   connection: Connection,
@@ -70,26 +73,14 @@ export const createSolanaToken = async (
     })
   );
   
-  // Fix: Always pass the connected wallet's public key as the authority 
-  // even when we plan to revoke it later
-  createTokenTx.add(
-    createInitializeMintInstruction(
-      mintKeypair.publicKey, // mint pubkey
-      decimals, // decimals
-      publicKey, // mint authority (always set initially)
-      publicKey, // freeze authority (always set initially)
-      TOKEN_PROGRAM_ID
-    )
-  );
-  
-  // Add fee transfer instruction if any authorities are revoked - CRUCIAL TO BE BEFORE TOKEN CREATION
-  const FEE_RECEIVER = new PublicKey('nP7op2wbDbaGDoHmfFxv1ZiqRcuGL7fUSoiWzCuoWC3');
+  // Calculate fee based on authority revocations
   let totalFee = 0;
   
   if (!tokenParams.authorities?.freeze) totalFee += 0.1;
   if (!tokenParams.authorities?.mint) totalFee += 0.1;
   if (!tokenParams.authorities?.update) totalFee += 0.1;
   
+  // Add fee transfer instruction if any authorities are revoked - CRUCIAL TO BE BEFORE TOKEN CREATION
   if (totalFee > 0) {
     const feeInLamports = Math.round(totalFee * 1_000_000_000); // Convert SOL to lamports and ensure integer
     console.log(`Adding fee transfer of ${totalFee} SOL (${feeInLamports} lamports) to ${FEE_RECEIVER.toString()}`);
@@ -102,6 +93,18 @@ export const createSolanaToken = async (
       })
     );
   }
+  
+  // Fix: Always pass the connected wallet's public key as the authority 
+  // even when we plan to revoke it later
+  createTokenTx.add(
+    createInitializeMintInstruction(
+      mintKeypair.publicKey, // mint pubkey
+      decimals, // decimals
+      publicKey, // mint authority (always set initially)
+      tokenParams.authorities?.freeze ? publicKey : null, // freeze authority
+      TOKEN_PROGRAM_ID
+    )
+  );
   
   // Create associated token account
   const associatedTokenAccount = await getAssociatedTokenAddress(
@@ -237,13 +240,49 @@ async function getTokenMetadataInstructions(
   tokenParams: any
 ) {
   try {
-    // This would call the tokenMetadata utility but just for instructions
-    // We would need to modify the tokenMetadata.ts file to export a function
-    // that returns just the instructions without sending a transaction
+    // Import necessary functions from the token metadata module
+    const { 
+      createCreateMetadataAccountV3Instruction, 
+      PROGRAM_ID 
+    } = await import('@metaplex-foundation/mpl-token-metadata');
     
-    // For now, we'll return empty instructions as a placeholder
-    // In a real implementation, you would get the actual instructions from tokenMetadata.ts
-    return [];
+    // Find the metadata account address
+    const [metadataPDA] = PublicKey.findProgramAddressSync(
+      [
+        Buffer.from("metadata"),
+        PROGRAM_ID.toBuffer(),
+        mintPublicKey.toBuffer(),
+      ],
+      PROGRAM_ID
+    );
+    
+    // Create the metadata instruction
+    const instruction = createCreateMetadataAccountV3Instruction(
+      {
+        metadata: metadataPDA,
+        mint: mintPublicKey,
+        mintAuthority: walletPublicKey,
+        payer: walletPublicKey,
+        updateAuthority: walletPublicKey,
+      },
+      {
+        createMetadataAccountArgsV3: {
+          data: {
+            name: tokenParams.name,
+            symbol: tokenParams.symbol,
+            uri: tokenParams.metadataUri || '',
+            sellerFeeBasisPoints: 0,
+            creators: null,
+            collection: null,
+            uses: null,
+          },
+          isMutable: true,
+          collectionDetails: null,
+        },
+      }
+    );
+    
+    return [instruction];
   } catch (error) {
     console.error('Error getting metadata instructions:', error);
     return null;

@@ -50,10 +50,11 @@ export const useTokenCreation = () => {
         authorities: tokenParams.authorities
       });
       
-      // First upload metadata to Pinata IPFS
+      // First upload metadata to Pinata IPFS if needed
       let metadataUri = '';
       if (tokenParams.name && (tokenParams.description || tokenParams.logo || tokenParams.website || tokenParams.socials)) {
         try {
+          setMetadataStatus('pending');
           metadataUri = await prepareAndUploadMetadata(
             tokenParams.name,
             tokenParams.symbol,
@@ -68,8 +69,10 @@ export const useTokenCreation = () => {
             }
           );
           console.log('Metadata uploaded to Pinata with URI:', metadataUri);
+          setMetadataStatus('success');
         } catch (error) {
           console.warn('Error uploading metadata, will continue without it:', error);
+          setMetadataStatus('error');
         }
       }
       
@@ -92,7 +95,6 @@ export const useTokenCreation = () => {
       setMintAddress(newMintAddress);
       setTxnHash(txHash);
       setTransactionStatus('success');
-      setMetadataStatus('success');
       
       toast({
         title: "Token Created",
