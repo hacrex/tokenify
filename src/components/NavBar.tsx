@@ -45,7 +45,7 @@ const NavBar: React.FC = () => {
     external: true
   }];
   return <header className="">
-      <div className="container flex items-center justify-between my-0 mx-0 py-[7px] px-[10px]">
+      <div className="container flex items-center justify-between my-0 mx-0 px-0 py-[2px]">
         <NavLink to="/" className="flex items-center gap-2 text-2xl font-semibold mx-0 px-0 my-0">
           <motion.div initial={{
           opacity: 0,
