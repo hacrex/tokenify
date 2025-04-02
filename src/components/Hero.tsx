@@ -1,14 +1,17 @@
+
 import React, { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Sparkles, Shield, Zap, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+
 const Hero: React.FC = () => {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, {
     once: true,
     margin: "-100px 0px"
   });
+  
   const containerVariants = {
     hidden: {
       opacity: 0
@@ -21,6 +24,7 @@ const Hero: React.FC = () => {
       }
     }
   };
+  
   const itemVariants = {
     hidden: {
       opacity: 0,
@@ -35,14 +39,15 @@ const Hero: React.FC = () => {
       }
     }
   };
-  return <section className="pt-32 pb-24 overflow-hidden px-0 py-0">
+
+  return <section className="py-16 md:pt-32 md:pb-24 overflow-hidden px-4">
       <div className="max-w-7xl mx-auto relative">
         {/* Gradient orbs */}
         <div className="absolute top-0 -left-20 w-72 h-72 bg-primary/20 rounded-full filter blur-3xl opacity-60 animate-pulse-light" />
         <div className="absolute bottom-0 -right-20 w-72 h-72 bg-secondary/20 rounded-full filter blur-3xl opacity-60 animate-pulse-light" />
         
         <div ref={ref} className="relative z-10">
-          <motion.div variants={containerVariants} initial="hidden" animate={isInView ? "visible" : "hidden"} className="flex flex-col items-center text-center px-0 py-[20px]">
+          <motion.div variants={containerVariants} initial="hidden" animate={isInView ? "visible" : "hidden"} className="flex flex-col items-center text-center">
             <motion.div variants={itemVariants} className="inline-flex items-center px-3 py-1 rounded-full border border-border/60 bg-muted/50 text-sm mb-6">
               <Sparkles className="w-4 h-4 mr-2 text-primary" />
               <span>Launching Meme Coin Made Simple</span>
@@ -96,4 +101,5 @@ const Hero: React.FC = () => {
       </div>
     </section>;
 };
+
 export default Hero;

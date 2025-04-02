@@ -1,9 +1,12 @@
+
 import React from 'react';
 import NavBar from './NavBar';
 import { motion } from 'framer-motion';
+
 interface LayoutProps {
   children: React.ReactNode;
 }
+
 const pageVariants = {
   initial: {
     opacity: 0,
@@ -26,16 +29,17 @@ const pageVariants = {
     }
   }
 };
+
 const Layout: React.FC<LayoutProps> = ({
   children
 }) => {
   return <div className="min-h-screen bg-background text-foreground flex flex-col">
       <NavBar />
-      <motion.main initial="initial" animate="animate" exit="exit" variants={pageVariants} className="flex-grow py-0">
+      <motion.main initial="initial" animate="animate" exit="exit" variants={pageVariants} className="flex-grow">
         {children}
       </motion.main>
       <footer className="py-8 px-6 md:px-12 border-t border-border/60">
-        <div className="max-w-7xl mx-auto py-0 px-0">
+        <div className="container mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div>
               <h3 className="text-lg font-medium mb-4">MemeByte.fun</h3>
@@ -65,4 +69,5 @@ const Layout: React.FC<LayoutProps> = ({
       </footer>
     </div>;
 };
+
 export default Layout;

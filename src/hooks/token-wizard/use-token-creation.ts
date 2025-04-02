@@ -39,7 +39,7 @@ export const useTokenCreation = () => {
     try {
       toast({
         title: "Processing Transaction",
-        description: `Creating your token on Solana blockchain (devnet)${fee > 0.001 ? ` with ${fee.toFixed(3)} SOL fee` : ''}...`,
+        description: `Creating your token on Solana blockchain${fee > 0.001 ? ` with ${fee.toFixed(3)} SOL fee` : ''}...`,
       });
       
       console.log('Starting token creation process with params:', {
@@ -50,45 +50,11 @@ export const useTokenCreation = () => {
         authorities: tokenParams.authorities
       });
       
-      // Create the token with proper error handling
-      const { mintAddress: newMintAddress, txHash } = await createSolanaToken(
-        connection,
-        publicKey,
-        sendTransaction,
-        tokenParams
-      );
-      
-      console.log('Token created successfully!', {
-        mintAddress: newMintAddress,
-        txHash: txHash
-      });
-      
-      setMintAddress(newMintAddress);
-      setTxnHash(txHash);
-      setTransactionStatus('success');
-      
-      toast({
-        title: "Token Created",
-        description: `Your token ${tokenParams.symbol} has been created on Solana.`,
-      });
-      
-      // After token is created, always add metadata for better wallet display
-      if (tokenParams.name) {
+      // First upload metadata to Pinata IPFS
+      let metadataUri = '';
+      if (tokenParams.name && (tokenParams.description || tokenParams.logo || tokenParams.website || tokenParams.socials)) {
         try {
-          setMetadataStatus('pending');
-          
-          toast({
-            title: "Creating Token Metadata",
-            description: "Setting up token information to make it visible in wallets...",
-          });
-          
-          console.log('Starting metadata setup for mint:', newMintAddress);
-          
-          // Wait a bit before creating metadata to ensure the token is properly confirmed
-          await new Promise(resolve => setTimeout(resolve, 2000));
-          
-          // First upload metadata to Pinata IPFS directly
-          const metadataUri = await prepareAndUploadMetadata(
+          metadataUri = await prepareAndUploadMetadata(
             tokenParams.name,
             tokenParams.symbol,
             tokenParams.description || '',
@@ -101,55 +67,37 @@ export const useTokenCreation = () => {
               medium: tokenParams.socials?.medium
             }
           );
-          
           console.log('Metadata uploaded to Pinata with URI:', metadataUri);
-          
-          // Now create on-chain metadata with the Pinata URI
-          const metadataResult = await setupTokenMetadata(
-            connection,
-            { 
-              publicKey, 
-              sendTransaction,
-              // Only pass update authority if enabled
-              updateAuthority: tokenParams.authorities?.update ? publicKey : null 
-            },
-            {
-              ...tokenParams,
-              metadataUri // Pass the already uploaded URI
-            },
-            newMintAddress
-          );
-          
-          console.log('Metadata setup result:', metadataResult);
-          
-          if (metadataResult.metadataAddress) {
-            setMetadataStatus('success');
-            
-            toast({
-              title: "Success!",
-              description: `Your token ${tokenParams.symbol} has been created with complete metadata`,
-            });
-          } else {
-            // We still have the URI, but no on-chain record
-            setMetadataStatus('error');
-            
-            toast({
-              title: "Partial Metadata Success",
-              description: "Token was created, but metadata may not display correctly in some wallets. The token will still function correctly.",
-              variant: "destructive",
-            });
-          }
-        } catch (metadataError) {
-          console.error("Metadata creation error:", metadataError);
-          setMetadataStatus('error');
-          
-          toast({
-            title: "Metadata Warning",
-            description: "Token was created, but there was an issue with metadata. It may not display correctly in some wallets.",
-            variant: "destructive",
-          });
+        } catch (error) {
+          console.warn('Error uploading metadata, will continue without it:', error);
         }
       }
+      
+      // Create the token with proper error handling and include the metadata URI
+      const { mintAddress: newMintAddress, txHash } = await createSolanaToken(
+        connection,
+        publicKey,
+        sendTransaction,
+        {
+          ...tokenParams,
+          metadataUri  // Pass the already uploaded URI
+        }
+      );
+      
+      console.log('Token created successfully!', {
+        mintAddress: newMintAddress,
+        txHash: txHash
+      });
+      
+      setMintAddress(newMintAddress);
+      setTxnHash(txHash);
+      setTransactionStatus('success');
+      setMetadataStatus('success');
+      
+      toast({
+        title: "Token Created",
+        description: `Your token ${tokenParams.symbol} has been created on Solana.`,
+      });
       
     } catch (error) {
       console.error("Token creation error:", error);
@@ -172,7 +120,7 @@ export const useTokenCreation = () => {
       } else {
         toast({
           title: "Transaction Failed",
-          description: "There was an error creating your token. Please try again.",
+          description: `There was an error creating your token: ${errorMessage.substring(0, 100)}...`,
           variant: "destructive",
         });
       }

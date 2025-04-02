@@ -1,12 +1,14 @@
+
 import React from 'react';
 import Layout from '@/components/Layout';
 import TokenCreationWizard from '@/components/TokenCreationWizard';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { ExternalLink, Info } from 'lucide-react';
+
 const Create: React.FC = () => {
   return <Layout>
-      <div className="container md:py-12 my-0 mx-0 px-0 py-[50px]">
+      <div className="container mx-auto px-4 py-12">
         <motion.div initial={{
         opacity: 0,
         y: 20
@@ -16,7 +18,7 @@ const Create: React.FC = () => {
       }} transition={{
         duration: 0.5
       }} className="text-center mb-8">
-          <h1 className="text-3xl md:text-4xl font-bold mb-3 my-[40px] px-[20px] text-gradient">Create Your Token</h1>
+          <h1 className="text-3xl md:text-4xl font-bold mb-3 text-gradient">Create Your Token</h1>
           <p className="text-muted-foreground max-w-2xl mx-auto">
             Launch your own Solana token in minutes with our easy-to-use platform
           </p>
@@ -43,4 +45,5 @@ const Create: React.FC = () => {
       </div>
     </Layout>;
 };
+
 export default Create;
