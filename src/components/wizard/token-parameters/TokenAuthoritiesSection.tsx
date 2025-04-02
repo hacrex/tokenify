@@ -2,7 +2,7 @@
 import React, { useEffect } from 'react';
 import { Switch } from '@/components/ui/switch';
 import { LockIcon, PlusCircle, Pencil } from 'lucide-react';
-import { TokenParams } from '@/components/TokenCreationWizard';
+import { TokenParams } from '@/types/token';
 
 interface AuthoritiesSectionProps {
   authorities: {
@@ -19,10 +19,7 @@ const TokenAuthoritiesSection: React.FC<AuthoritiesSectionProps> = ({
 }) => {
   // Initialize authorities on component mount if they're not already set
   useEffect(() => {
-    // Default all authorities to true on first render if they're undefined
-    if (authorities.freeze === undefined) handleAuthorityChange('freeze');
-    if (authorities.mint === undefined) handleAuthorityChange('mint');
-    if (authorities.update === undefined) handleAuthorityChange('update');
+    // Don't set any defaults when mounting - let parent component handle initial state
   }, []);
 
   return (
@@ -34,7 +31,7 @@ const TokenAuthoritiesSection: React.FC<AuthoritiesSectionProps> = ({
       
       <div className="mb-4">
         <p className="text-sm text-amber-500 font-medium">
-          *All 3 options are pre-selected by default, unselect them to turn them off and incur a fee.
+          *All 3 options are disabled by default, select them to turn them on.
         </p>
       </div>
       

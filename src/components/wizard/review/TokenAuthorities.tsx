@@ -43,19 +43,19 @@ const TokenAuthorities: React.FC<TokenAuthoritiesProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         <AuthorityItem 
           name="Freeze Authority" 
-          enabled={tokenParams.authorities?.freeze !== false} 
+          enabled={tokenParams.authorities?.freeze === true} 
           icon={<LockIcon className="h-4 w-4" />} 
           fee={tokenParams.authorities?.freeze === false ? "+0.1 SOL" : undefined} 
         />
         <AuthorityItem 
           name="Mint Authority" 
-          enabled={tokenParams.authorities?.mint !== false} 
+          enabled={tokenParams.authorities?.mint === true} 
           icon={<PlusCircle className="h-4 w-4" />} 
           fee={tokenParams.authorities?.mint === false ? "+0.1 SOL" : undefined} 
         />
         <AuthorityItem 
           name="Update Authority" 
-          enabled={tokenParams.authorities?.update !== false} 
+          enabled={tokenParams.authorities?.update === true} 
           icon={<Pencil className="h-4 w-4" />} 
           fee={tokenParams.authorities?.update === false ? "+0.1 SOL" : undefined} 
         />

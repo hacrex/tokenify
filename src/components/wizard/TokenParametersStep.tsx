@@ -24,10 +24,11 @@ const TokenParametersStep: React.FC<WizardStepProps> = ({
 
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   
+  // Initialize authorities with false values (disabled by default)
   const [authorities, setAuthorities] = useState({
-    freeze: false,
-    mint: false,
-    update: false,
+    freeze: tokenParams.authorities?.freeze || false,
+    mint: tokenParams.authorities?.mint || false,
+    update: tokenParams.authorities?.update || false,
   });
 
   const [socialLinksEnabled, setSocialLinksEnabled] = useState(false);

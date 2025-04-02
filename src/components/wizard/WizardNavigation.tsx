@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { ArrowLeft, ArrowRight, Check, Loader } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -42,22 +41,6 @@ const WizardNavigation: React.FC<WizardNavigationProps> = ({
             <>
               Next
               <ArrowRight className="ml-2 h-4 w-4" />
-            </>
-          )}
-        </Button>
-      )}
-      
-      {currentStep === totalSteps - 2 && (
-        <Button onClick={handleNext} disabled={!canProceed || isSubmitting} className="bg-gradient-to-r from-primary to-secondary">
-          {isSubmitting ? (
-            <>
-              <Loader className="mr-2 h-4 w-4 animate-spin" />
-              Creating Token
-            </>
-          ) : (
-            <>
-              Create Token
-              <Check className="ml-2 h-4 w-4" />
             </>
           )}
         </Button>

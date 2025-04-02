@@ -9,6 +9,7 @@ import SocialLinks from './review/SocialLinks';
 import WalletInfo from './review/WalletInfo';
 import TransactionWarning from './review/TransactionWarning';
 import { Button } from '@/components/ui/button';
+import { Check, Loader } from 'lucide-react';
 
 const ReviewStep: React.FC<WizardStepProps> = ({ 
   onNext, 
@@ -42,6 +43,16 @@ const ReviewStep: React.FC<WizardStepProps> = ({
       
       <div className="my-6">
         <TransactionWarning tokenParams={tokenParams} />
+      </div>
+
+      <div className="mt-8 flex justify-end">
+        <Button 
+          onClick={onNext} 
+          className="bg-gradient-to-r from-primary to-secondary"
+        >
+          Create Token
+          <Check className="ml-2 h-4 w-4" />
+        </Button>
       </div>
     </div>
   );
