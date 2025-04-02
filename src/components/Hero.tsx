@@ -1,17 +1,14 @@
-
 import React, { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Sparkles, Shield, Zap, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-
 const Hero: React.FC = () => {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, {
     once: true,
     margin: "-100px 0px"
   });
-  
   const containerVariants = {
     hidden: {
       opacity: 0
@@ -24,7 +21,6 @@ const Hero: React.FC = () => {
       }
     }
   };
-  
   const itemVariants = {
     hidden: {
       opacity: 0,
@@ -39,8 +35,7 @@ const Hero: React.FC = () => {
       }
     }
   };
-
-  return <section className="py-16 md:pt-32 md:pb-24 overflow-hidden px-4">
+  return <section className="md:pt-32 md:pb-24 overflow-hidden px-0 py-[40px]">
       <div className="max-w-7xl mx-auto relative">
         {/* Gradient orbs */}
         <div className="absolute top-0 -left-20 w-72 h-72 bg-primary/20 rounded-full filter blur-3xl opacity-60 animate-pulse-light" />
@@ -101,5 +96,4 @@ const Hero: React.FC = () => {
       </div>
     </section>;
 };
-
 export default Hero;
