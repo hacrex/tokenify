@@ -25,15 +25,16 @@ const WizardNavigation: React.FC<WizardNavigationProps> = ({
   }
   
   return (
-    <div className="flex justify-between mt-8">
+    <div className="flex justify-between mt-8 w-full px-2 sm:px-0">
       <Button 
         variant="outline" 
         onClick={handleBack} 
         disabled={isSubmitting || currentStep === 0}
         className="px-3 sm:px-4"
+        size="sm"
       >
         <ArrowLeft className="mr-1 sm:mr-2 h-4 w-4" />
-        <span className="sm:inline">Back</span>
+        <span className="hidden sm:inline">Back</span>
       </Button>
       
       {currentStep < totalSteps - 2 && (
@@ -41,15 +42,16 @@ const WizardNavigation: React.FC<WizardNavigationProps> = ({
           onClick={handleNext} 
           disabled={!canProceed || isSubmitting}
           className="px-3 sm:px-4"
+          size="sm"
         >
           {isSubmitting ? (
             <>
               <Loader className="mr-1 sm:mr-2 h-4 w-4 animate-spin" />
-              <span className="sm:inline">Processing</span>
+              <span className="hidden sm:inline">Processing</span>
             </>
           ) : (
             <>
-              <span className="sm:inline">Next</span>
+              <span className="hidden sm:inline">Next</span>
               <ArrowRight className="ml-1 sm:ml-2 h-4 w-4" />
             </>
           )}

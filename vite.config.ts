@@ -25,7 +25,7 @@ export default defineConfig((config: ConfigEnv) => {
         include: ['buffer', 'process', 'util', 'stream', 'events']
       }),
       react(),
-      mode === 'development' && componentTagger(),
+      mode === 'development' ? componentTagger() : null,
     ].filter(Boolean),
     resolve: {
       alias: {
