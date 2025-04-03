@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { WizardStepProps } from '@/components/TokenCreationWizard';
 import { Separator } from '@/components/ui/separator';
@@ -8,14 +9,16 @@ import SocialLinks from './review/SocialLinks';
 import WalletInfo from './review/WalletInfo';
 import TransactionWarning from './review/TransactionWarning';
 import { Button } from '@/components/ui/button';
-import { Check, Loader } from 'lucide-react';
+import { Check } from 'lucide-react';
+
 const ReviewStep: React.FC<WizardStepProps> = ({
   onNext,
   onBack,
   tokenParams,
   connectedWallet
 }) => {
-  return <div>
+  return (
+    <div>
       <ReviewInfo />
       
       <TokenDetails tokenParams={tokenParams} />
@@ -24,10 +27,12 @@ const ReviewStep: React.FC<WizardStepProps> = ({
       
       <TokenAuthorities tokenParams={tokenParams} />
       
-      {(tokenParams.socials?.twitter || tokenParams.socials?.telegram || tokenParams.socials?.discord || tokenParams.socials?.medium) && <>
+      {(tokenParams.socials?.twitter || tokenParams.socials?.telegram || tokenParams.socials?.discord || tokenParams.socials?.medium) && (
+        <>
           <Separator className="my-6" />
           <SocialLinks tokenParams={tokenParams} />
-        </>}
+        </>
+      )}
       
       <Separator className="my-6" />
       
@@ -37,12 +42,17 @@ const ReviewStep: React.FC<WizardStepProps> = ({
         <TransactionWarning tokenParams={tokenParams} />
       </div>
 
-      <div className="mt-8 flex justify-end my-0 px-[40px]">
-        <Button onClick={onNext} className="bg-gradient-to-r from-primary to-secondary mx-0 my-0 px-[240px]">
+      <div className="mt-8 flex justify-center sm:justify-end my-0 px-4 sm:px-[40px]">
+        <Button 
+          onClick={onNext} 
+          className="bg-gradient-to-r from-primary to-secondary w-full sm:w-auto sm:px-10 md:px-[240px]"
+        >
           Create Token
           <Check className="ml-2 h-4 w-4" />
         </Button>
       </div>
-    </div>;
+    </div>
+  );
 };
+
 export default ReviewStep;

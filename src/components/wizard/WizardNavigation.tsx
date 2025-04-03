@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { ArrowLeft, ArrowRight, Check, Loader } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -25,22 +26,31 @@ const WizardNavigation: React.FC<WizardNavigationProps> = ({
   
   return (
     <div className="flex justify-between mt-8">
-      <Button variant="outline" onClick={handleBack} disabled={isSubmitting || currentStep === 0}>
-        <ArrowLeft className="mr-2 h-4 w-4" />
-        Back
+      <Button 
+        variant="outline" 
+        onClick={handleBack} 
+        disabled={isSubmitting || currentStep === 0}
+        className="px-3 sm:px-4"
+      >
+        <ArrowLeft className="mr-1 sm:mr-2 h-4 w-4" />
+        <span className="sm:inline">Back</span>
       </Button>
       
       {currentStep < totalSteps - 2 && (
-        <Button onClick={handleNext} disabled={!canProceed || isSubmitting}>
+        <Button 
+          onClick={handleNext} 
+          disabled={!canProceed || isSubmitting}
+          className="px-3 sm:px-4"
+        >
           {isSubmitting ? (
             <>
-              <Loader className="mr-2 h-4 w-4 animate-spin" />
-              Processing
+              <Loader className="mr-1 sm:mr-2 h-4 w-4 animate-spin" />
+              <span className="sm:inline">Processing</span>
             </>
           ) : (
             <>
-              Next
-              <ArrowRight className="ml-2 h-4 w-4" />
+              <span className="sm:inline">Next</span>
+              <ArrowRight className="ml-1 sm:ml-2 h-4 w-4" />
             </>
           )}
         </Button>

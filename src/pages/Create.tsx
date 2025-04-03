@@ -7,19 +7,17 @@ import { Button } from '@/components/ui/button';
 import { ExternalLink, Info } from 'lucide-react';
 
 const Create: React.FC = () => {
-  return <Layout>
-      <div className="container mx-auto px-4 py-12">
-        <motion.div initial={{
-        opacity: 0,
-        y: 20
-      }} animate={{
-        opacity: 1,
-        y: 0
-      }} transition={{
-        duration: 0.5
-      }} className="text-center mb-8">
-          <h1 className="text-3xl md:text-4xl font-bold mb-3 text-gradient">Create Your Token</h1>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
+  return (
+    <Layout>
+      <div className="container mx-auto px-4 py-8 md:py-12">
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="text-center mb-8"
+        >
+          <h1 className="text-2xl md:text-4xl font-bold mb-3 text-gradient">Create Your Token</h1>
+          <p className="text-muted-foreground max-w-2xl mx-auto px-4">
             Launch your own Solana token in minutes with our easy-to-use platform
           </p>
           
@@ -32,7 +30,7 @@ const Create: React.FC = () => {
           </div>
           
           <div className="flex justify-center gap-4 mt-6">
-            <Button variant="outline" asChild className="flex items-center gap-2">
+            <Button variant="outline" asChild className="flex items-center gap-2 text-sm">
               <a href="https://raydium.io/liquidity-pools/?tab=standard" target="_blank" rel="noopener noreferrer">
                 Create Liquidity on Raydium
                 <ExternalLink className="h-4 w-4" />
@@ -43,7 +41,8 @@ const Create: React.FC = () => {
         
         <TokenCreationWizard />
       </div>
-    </Layout>;
+    </Layout>
+  );
 };
 
 export default Create;
