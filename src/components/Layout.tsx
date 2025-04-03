@@ -70,7 +70,7 @@ const Layout: React.FC<LayoutProps> = ({
             </div>
           </div>
           <div className="mt-8 pt-4 border-t border-border/60 text-center text-muted-foreground text-sm">
-            <p>© {new Date().getFullYear()} Tokenify. All rights reserved.</p>
+            <p>© {new Date().getFullYear()} Meme Byte. All rights reserved.</p>
           </div>
         </div>
       </footer>
