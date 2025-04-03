@@ -78,12 +78,14 @@ export default defineConfig((config: ConfigEnv) => {
         '@metaplex-foundation/js',
         '@solana/web3.js',
         '@solana/spl-token',
-      ]
+      ],
+      exclude: ['estree-walker']  // Explicitly exclude the problematic package
     },
     // Add specific handling for node built-ins
     build: {
       commonjsOptions: {
         transformMixedEsModules: true,
+        exclude: ['estree-walker/**']  // Exclude from CommonJS transformation
       },
       rollupOptions: {
         plugins: [
@@ -91,6 +93,7 @@ export default defineConfig((config: ConfigEnv) => {
             include: ['buffer', 'process', 'util', 'stream', 'events']
           })
         ],
+        external: ['estree-walker']  // Mark as external to avoid processing it
       },
     }
   };
