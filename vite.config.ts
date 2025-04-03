@@ -43,6 +43,8 @@ export default defineConfig((config: ConfigEnv) => {
         zlib: 'browserify-zlib',
         assert: 'assert',
         fs: 'browserify-fs',
+        // Add a specific alias for estree-walker to use our compatible version
+        'estree-walker': path.resolve(__dirname, 'node_modules/estree-walker/dist/estree-walker.umd.js'),
       },
     },
     // Define globals more explicitly

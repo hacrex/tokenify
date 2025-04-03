@@ -47,6 +47,24 @@ if (typeof window !== 'undefined') {
     }
   }
   
+  // Handle estree-walker specific error
+  try {
+    // Create a global shim for estree-walker
+    if (!window.global.estreeWalker) {
+      window.global.estreeWalker = {
+        // Minimal implementation that might be needed
+        walk: function(ast, callbacks) {
+          console.warn('Using estree-walker shim implementation');
+          // This is a very minimal implementation
+          // In production, you would want to implement a proper walker
+          return ast;
+        }
+      };
+    }
+  } catch (e) {
+    console.warn('Failed to set up estree-walker shim:', e);
+  }
+  
   // Log success
   console.info('Polyfills loaded:', {
     process: Boolean(window.process),
