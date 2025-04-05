@@ -1,12 +1,12 @@
 
 import React, { useState } from 'react';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Upload, Image, X } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { TokenParams } from '@/types/form';
+import { CustomLabel } from '@/components/ui/custom-components';
 
 interface TokenFormProps {
   onSubmit: (formData: TokenParams) => void;
@@ -61,7 +61,7 @@ export const TokenForm: React.FC<TokenFormProps> = ({ onSubmit, isSubmitting }) 
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <Label htmlFor="name">Token Name</Label>
+            <CustomLabel htmlFor="name">Token Name</CustomLabel>
             <Input 
               id="name" 
               name="name" 
@@ -73,7 +73,7 @@ export const TokenForm: React.FC<TokenFormProps> = ({ onSubmit, isSubmitting }) 
           </div>
           
           <div>
-            <Label htmlFor="symbol">Token Symbol</Label>
+            <CustomLabel htmlFor="symbol">Token Symbol</CustomLabel>
             <Input 
               id="symbol" 
               name="symbol" 
@@ -87,7 +87,7 @@ export const TokenForm: React.FC<TokenFormProps> = ({ onSubmit, isSubmitting }) 
           </div>
           
           <div>
-            <Label htmlFor="supply">Total Supply</Label>
+            <CustomLabel htmlFor="supply">Total Supply</CustomLabel>
             <Input 
               id="supply" 
               name="supply" 
@@ -100,7 +100,7 @@ export const TokenForm: React.FC<TokenFormProps> = ({ onSubmit, isSubmitting }) 
           </div>
           
           <div>
-            <Label htmlFor="description">Description</Label>
+            <CustomLabel htmlFor="description">Description</CustomLabel>
             <Textarea 
               id="description" 
               name="description" 
@@ -112,7 +112,7 @@ export const TokenForm: React.FC<TokenFormProps> = ({ onSubmit, isSubmitting }) 
           </div>
           
           <div>
-            <Label>Logo (Optional)</Label>
+            <CustomLabel>Logo (Optional)</CustomLabel>
             <div className="mt-1">
               {logoPreview ? (
                 <div className="relative w-24 h-24 mb-2">

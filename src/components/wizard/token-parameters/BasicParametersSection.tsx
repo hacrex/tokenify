@@ -1,202 +1,203 @@
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Slider } from '@/components/ui/slider';
-import { InfoIcon } from 'lucide-react';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { TokenParams } from '@/components/TokenCreationWizard';
 import { Textarea } from '@/components/ui/textarea';
+import { Slider } from '@/components/ui/slider';
+import { Button } from '@/components/ui/button';
+import { HelpCircle } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipProvider } from '@/components/ui/tooltip';
+import { Switch } from '@/components/ui/switch';
+import { TokenParams } from '@/types/token';
+import LogoUploadSection from './LogoUploadSection';
+import { CustomLabel, CustomTooltipTrigger } from '@/components/ui/custom-components';
 
 interface BasicParametersSectionProps {
   tokenParams: TokenParams;
-  handleChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
-  handleSliderChange: (value: number[]) => void;
-  touched: {
-    name: boolean;
-    symbol: boolean;
-    supply: boolean;
-    description: boolean;
-  };
+  updateTokenParams: (params: Partial<TokenParams>) => void;
 }
 
 const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
   tokenParams,
-  handleChange,
-  handleSliderChange,
-  touched,
+  updateTokenParams,
 }) => {
+  const [logoPreview, setLogoPreview] = useState<string | null>(tokenParams.logo || null);
+  const [supplySlider, setSupplySlider] = useState<number[]>([6]);
+  
+  useEffect(() => {
+    // Convert initial supply to match slider scale (1-10)
+    const log10Supply = Math.log10(Number(tokenParams.supply) || 1000000);
+    setSupplySlider([Math.min(Math.max(log10Supply, 1), 10)]);
+  }, []);
+  
+  const handleSupplySliderChange = (values: number[]) => {
+    const value = values[0];
+    setSupplySlider([value]);
+    const newSupply = Math.floor(Math.pow(10, value)).toString();
+    updateTokenParams({ supply: newSupply });
+  };
+
   return (
-    <div className="space-y-4">
-      <div>
-        <div className="flex items-center gap-2 mb-2">
-          <Label htmlFor="name">Token Name <span className="text-primary">*</span></Label>
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <InfoIcon className="h-4 w-4 text-muted-foreground" />
-              </TooltipTrigger>
-              <TooltipContent>
-                <p className="max-w-xs">The full name of your token (e.g., "Solana")</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        </div>
-        <Input
-          id="name"
-          name="name"
-          placeholder="Token name (e.g., Solana)"
-          value={tokenParams.name}
-          onChange={handleChange}
-          className={`${
-            touched.name && !tokenParams.name ? 'border-red-500' : ''
-          }`}
-        />
-        {touched.name && !tokenParams.name && (
-          <p className="text-red-500 text-sm mt-1">Token name is required</p>
-        )}
-      </div>
-      
-      <div>
-        <div className="flex items-center gap-2 mb-2">
-          <Label htmlFor="symbol">Token Symbol <span className="text-primary">*</span></Label>
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <InfoIcon className="h-4 w-4 text-muted-foreground" />
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>A short ticker symbol for your token (e.g., "SOL")</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        </div>
-        <Input
-          id="symbol"
-          name="symbol"
-          placeholder="Token symbol (e.g., SOL)"
-          value={tokenParams.symbol}
-          onChange={handleChange}
-          className={`uppercase ${
-            touched.symbol && !tokenParams.symbol ? 'border-red-500' : ''
-          }`}
-          maxLength={8}
-        />
-        {touched.symbol && !tokenParams.symbol && (
-          <p className="text-red-500 text-sm mt-1">Token symbol is required</p>
-        )}
-        <p className="text-xs text-muted-foreground mt-1">Maximum 8 characters</p>
-      </div>
-      
-      <div>
-        <div className="flex items-center gap-2 mb-2">
-          <Label htmlFor="supply">Total Supply <span className="text-primary">*</span></Label>
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <InfoIcon className="h-4 w-4 text-muted-foreground" />
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>The total number of tokens that will be created</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        </div>
-        <Input
-          id="supply"
-          name="supply"
-          type="number"
-          placeholder="1000000000"
-          value={tokenParams.supply}
-          onChange={handleChange}
-          min="1"
-          className={`${
-            touched.supply && (!tokenParams.supply || Number(tokenParams.supply) <= 0) 
-              ? 'border-red-500' 
-              : ''
-          }`}
-        />
-        {touched.supply && (!tokenParams.supply || Number(tokenParams.supply) <= 0) && (
-          <p className="text-red-500 text-sm mt-1">Supply must be greater than 0</p>
-        )}
-        <p className="text-xs text-muted-foreground mt-1">Most meme coins usually have 1B supply</p>
-      </div>
-      
-      <div>
-        <div className="flex items-center justify-between mb-4">
+    <div className="space-y-8">
+      <div className="space-y-4">
+        <div className="space-y-2">
           <div className="flex items-center gap-2">
-            <Label htmlFor="decimals">Decimals <span className="text-primary">*</span></Label>
+            <CustomLabel htmlFor="name">Token Name</CustomLabel>
             <TooltipProvider>
               <Tooltip>
-                <TooltipTrigger asChild>
-                  <InfoIcon className="h-4 w-4 text-muted-foreground" />
-                </TooltipTrigger>
+                <CustomTooltipTrigger asChild>
+                  <HelpCircle className="w-4 h-4 text-muted-foreground" />
+                </CustomTooltipTrigger>
                 <TooltipContent>
-                  <p>
-                    Determines the divisibility of your token. 
-                    9 decimals (like SOL) is recommended for most tokens.
-                  </p>
+                  <p>Enter the full name of your token (e.g., Solana)</p>
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
           </div>
-          <span className="font-medium">{tokenParams.decimals}</span>
+          <Input
+            id="name"
+            value={tokenParams.name}
+            onChange={(e) => updateTokenParams({ name: e.target.value })}
+            placeholder="e.g., Solana"
+            className="w-full"
+          />
         </div>
-        <Slider
-          id="decimals"
-          min={0}
-          max={9}
-          step={1}
-          value={[tokenParams.decimals]}
-          onValueChange={handleSliderChange}
-        />
-        <div className="flex justify-between mt-2 text-sm text-muted-foreground">
-          <span>0 (No decimals)</span>
-          <span>9 (Like SOL)</span>
+
+        <div className="space-y-2">
+          <div className="flex items-center gap-2">
+            <CustomLabel htmlFor="symbol">Token Symbol</CustomLabel>
+            <TooltipProvider>
+              <Tooltip>
+                <CustomTooltipTrigger asChild>
+                  <HelpCircle className="w-4 h-4 text-muted-foreground" />
+                </CustomTooltipTrigger>
+                <TooltipContent>
+                  <p>Enter a short symbol for your token (e.g., SOL)</p>
+                  <p className="text-xs">Typically 3-5 characters, uppercase</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </div>
+          <Input
+            id="symbol"
+            value={tokenParams.symbol}
+            onChange={(e) => updateTokenParams({ symbol: e.target.value.toUpperCase() })}
+            placeholder="e.g., SOL"
+            className="w-full uppercase"
+            maxLength={10}
+          />
         </div>
-        <p className="text-xs text-muted-foreground mt-1">Most meme coins use 9 decimals</p>
+
+        <div className="space-y-2">
+          <div className="flex items-center gap-2">
+            <CustomLabel htmlFor="description">Description</CustomLabel>
+            <TooltipProvider>
+              <Tooltip>
+                <CustomTooltipTrigger asChild>
+                  <HelpCircle className="w-4 h-4 text-muted-foreground" />
+                </CustomTooltipTrigger>
+                <TooltipContent>
+                  <p>Describe the purpose or features of your token</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </div>
+          <Textarea
+            id="description"
+            value={tokenParams.description || ''}
+            onChange={(e) => updateTokenParams({ description: e.target.value })}
+            placeholder="Describe your token's purpose and features..."
+            className="w-full min-h-[100px]"
+          />
+        </div>
       </div>
 
-      <div>
-        <div className="flex items-center gap-2 mb-2">
-          <Label htmlFor="description">Description <span className="text-primary">*</span></Label>
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <InfoIcon className="h-4 w-4 text-muted-foreground" />
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Briefly describe your token and its purpose</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        </div>
-        <Textarea
-          id="description"
-          name="description"
-          placeholder="Describe your token's purpose and vision"
-          value={tokenParams.description || ""}
-          onChange={handleChange}
-          className={`min-h-[120px] ${
-            touched.description && !tokenParams.description ? 'border-red-500' : ''
-          }`}
-        />
-        {touched.description && !tokenParams.description && (
-          <p className="text-red-500 text-sm mt-1">Description is required</p>
-        )}
-      </div>
+      <LogoUploadSection 
+        logoPreview={logoPreview} 
+        setLogoPreview={setLogoPreview} 
+        updateTokenParams={updateTokenParams}
+      />
 
-      <div>
-        <div className="flex items-center gap-2 mb-2">
-          <Label htmlFor="website">Website (Optional)</Label>
+      <div className="border border-border rounded-lg p-5 space-y-6">
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <CustomLabel htmlFor="supply-slider">Total Supply</CustomLabel>
+              <TooltipProvider>
+                <Tooltip>
+                  <CustomTooltipTrigger asChild>
+                    <HelpCircle className="w-4 h-4 text-muted-foreground" />
+                  </CustomTooltipTrigger>
+                  <TooltipContent>
+                    <p>Set the initial total supply of your token</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </div>
+            <Input
+              type="number"
+              className="w-[150px] text-right"
+              value={tokenParams.supply}
+              onChange={(e) => updateTokenParams({ supply: e.target.value })}
+            />
+          </div>
+          
+          <Slider
+            name="supply-slider"
+            min={1}
+            max={10}
+            step={0.1}
+            value={supplySlider}
+            onValueChange={handleSupplySliderChange}
+          />
+          
+          <div className="flex justify-between text-xs text-muted-foreground">
+            <span>10</span>
+            <span>100</span>
+            <span>10K</span>
+            <span>1M</span>
+            <span>100M</span>
+            <span>10B</span>
+          </div>
         </div>
-        <Input
-          id="website"
-          name="website"
-          placeholder="e.g. https://example.com"
-          value={tokenParams.website}
-          onChange={handleChange}
-        />
+
+        <div className="space-y-4">
+          <div className="flex items-center gap-2">
+            <CustomLabel htmlFor="decimals">Decimals</CustomLabel>
+            <TooltipProvider>
+              <Tooltip>
+                <CustomTooltipTrigger asChild>
+                  <HelpCircle className="w-4 h-4 text-muted-foreground" />
+                </CustomTooltipTrigger>
+                <TooltipContent>
+                  <p>Set the decimal precision of your token</p>
+                  <p className="text-xs">9 decimals is standard for Solana tokens</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {[0, 2, 6, 9].map((decimal) => (
+              <Button
+                key={decimal}
+                type="button"
+                variant={tokenParams.decimals === decimal ? "default" : "outline"}
+                onClick={() => updateTokenParams({ decimals: decimal })}
+                className={`${tokenParams.decimals === decimal ? 'bg-primary text-primary-foreground' : ''}`}
+              >
+                {decimal} {decimal === 9 && "(Standard)"}
+              </Button>
+            ))}
+          </div>
+        </div>
+        
+        <div className="flex items-center justify-between space-x-2">
+          <CustomLabel htmlFor="fixed">Fixed Supply</CustomLabel>
+          <Switch
+            id="fixed"
+            checked={!tokenParams.mintable}
+            onCheckedChange={(checked) => updateTokenParams({ mintable: !checked })}
+          />
+        </div>
       </div>
     </div>
   );

@@ -2,8 +2,9 @@
 import React, { useRef } from 'react';
 import { Label } from '@/components/ui/label';
 import { InfoIcon, Upload, Pencil, X } from 'lucide-react';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider } from '@/components/ui/tooltip';
 import { TokenParams } from '@/types/token';
+import { CustomTooltipTrigger } from '@/components/ui/custom-components';
 
 interface LogoUploadSectionProps {
   logoPreview: string | null;
@@ -47,9 +48,9 @@ const LogoUploadSection: React.FC<LogoUploadSectionProps> = ({
         <Label>Token Logo (Optional)</Label>
         <TooltipProvider>
           <Tooltip>
-            <TooltipTrigger asChild>
+            <CustomTooltipTrigger asChild>
               <InfoIcon className="h-4 w-4 text-muted-foreground" />
-            </TooltipTrigger>
+            </CustomTooltipTrigger>
             <TooltipContent>
               <p>Upload a logo for your token (recommended: 1000x1000px or smaller)</p>
               <p className="text-xs">File should be less than 5MB</p>

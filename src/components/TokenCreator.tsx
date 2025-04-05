@@ -19,18 +19,14 @@ import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
-  TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import {
   Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
+import { CustomLabel, CustomTooltipTrigger, CustomSelectTrigger, CustomSelectContent, CustomSelectItem } from '@/components/ui/custom-components';
 
 interface TokenData {
   name: string;
@@ -132,7 +128,7 @@ const TokenCreator: React.FC = () => {
         return (
           <div className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="name">Token Name</Label>
+              <CustomLabel htmlFor="name">Token Name</CustomLabel>
               <Input
                 id="name"
                 name="name"
@@ -144,7 +140,7 @@ const TokenCreator: React.FC = () => {
             </div>
             
             <div className="space-y-2">
-              <Label htmlFor="symbol">Token Symbol</Label>
+              <CustomLabel htmlFor="symbol">Token Symbol</CustomLabel>
               <Input
                 id="symbol"
                 name="symbol"
@@ -158,7 +154,7 @@ const TokenCreator: React.FC = () => {
             </div>
             
             <div className="space-y-2">
-              <Label htmlFor="description">Description</Label>
+              <CustomLabel htmlFor="description">Description</CustomLabel>
               <textarea
                 id="description"
                 name="description"
@@ -170,7 +166,7 @@ const TokenCreator: React.FC = () => {
             </div>
             
             <div className="space-y-2">
-              <Label htmlFor="image">Token Image</Label>
+              <CustomLabel htmlFor="image">Token Image</CustomLabel>
               <div className="border border-dashed border-border/60 rounded-md p-4 text-center">
                 {tokenData.imagePreview ? (
                   <div className="relative mx-auto w-24 h-24 mb-2">
@@ -215,12 +211,12 @@ const TokenCreator: React.FC = () => {
           <div className="space-y-6">
             <div className="space-y-2">
               <div className="flex items-center gap-2">
-                <Label htmlFor="supply">Total Supply</Label>
+                <CustomLabel htmlFor="supply">Total Supply</CustomLabel>
                 <TooltipProvider>
                   <Tooltip>
-                    <TooltipTrigger asChild>
+                    <CustomTooltipTrigger asChild>
                       <HelpCircle className="w-4 h-4 text-muted-foreground" />
-                    </TooltipTrigger>
+                    </CustomTooltipTrigger>
                     <TooltipContent>
                       <p className="max-w-xs">The total number of tokens that will be created initially.</p>
                     </TooltipContent>
@@ -245,12 +241,12 @@ const TokenCreator: React.FC = () => {
             
             <div className="space-y-2">
               <div className="flex items-center gap-2">
-                <Label htmlFor="decimals">Decimals</Label>
+                <CustomLabel htmlFor="decimals">Decimals</CustomLabel>
                 <TooltipProvider>
                   <Tooltip>
-                    <TooltipTrigger asChild>
+                    <CustomTooltipTrigger asChild>
                       <HelpCircle className="w-4 h-4 text-muted-foreground" />
-                    </TooltipTrigger>
+                    </CustomTooltipTrigger>
                     <TooltipContent>
                       <p className="max-w-xs">Determines the divisibility of your token. Solana standard is 9 decimals.</p>
                     </TooltipContent>
@@ -261,16 +257,16 @@ const TokenCreator: React.FC = () => {
                 defaultValue={tokenData.decimals}
                 onValueChange={(value) => handleSelectChange('decimals', value)}
               >
-                <SelectTrigger className="glass-input">
+                <CustomSelectTrigger className="glass-input">
                   <SelectValue placeholder="Select decimals" />
-                </SelectTrigger>
-                <SelectContent>
+                </CustomSelectTrigger>
+                <CustomSelectContent>
                   {[0, 2, 4, 6, 9].map((decimal) => (
-                    <SelectItem key={decimal} value={decimal.toString()}>
+                    <CustomSelectItem key={decimal} value={decimal.toString()}>
                       {decimal} {decimal === 9 && "(Recommended)"}
-                    </SelectItem>
+                    </CustomSelectItem>
                   ))}
-                </SelectContent>
+                </CustomSelectContent>
               </Select>
               <p className="text-xs text-muted-foreground">
                 9 decimals is the Solana standard (like 18 on Ethereum)
@@ -303,9 +299,9 @@ const TokenCreator: React.FC = () => {
                   <h3 className="text-base font-medium">Revoke Mint Authority</h3>
                   <TooltipProvider>
                     <Tooltip>
-                      <TooltipTrigger asChild>
+                      <CustomTooltipTrigger asChild>
                         <HelpCircle className="w-4 h-4 text-muted-foreground" />
-                      </TooltipTrigger>
+                      </CustomTooltipTrigger>
                       <TooltipContent>
                         <p className="max-w-xs">When enabled, removes the ability to mint more tokens after initial creation.</p>
                       </TooltipContent>
@@ -328,9 +324,9 @@ const TokenCreator: React.FC = () => {
                   <h3 className="text-base font-medium">Freeze Total Supply</h3>
                   <TooltipProvider>
                     <Tooltip>
-                      <TooltipTrigger asChild>
+                      <CustomTooltipTrigger asChild>
                         <HelpCircle className="w-4 h-4 text-muted-foreground" />
-                      </TooltipTrigger>
+                      </CustomTooltipTrigger>
                       <TooltipContent>
                         <p className="max-w-xs">When enabled, permanently locks the total supply of tokens.</p>
                       </TooltipContent>
