@@ -56,6 +56,14 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
     }
   };
 
+  // Common supply presets
+  const supplyPresets = [
+    { label: "1 Million", value: "1000000" },
+    { label: "10 Million", value: "10000000" },
+    { label: "100 Million", value: "100000000" },
+    { label: "1 Billion", value: "1000000000" }
+  ];
+
   return (
     <div className="space-y-8">
       <div className="space-y-4">
@@ -175,6 +183,22 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
             <span>1M</span>
             <span>100M</span>
             <span>10B</span>
+          </div>
+
+          {/* Supply presets */}
+          <div className="flex flex-wrap gap-2 mt-2">
+            {supplyPresets.map(preset => (
+              <Button
+                key={preset.value}
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => updateTokenParams({ supply: preset.value })}
+                className={tokenParams.supply === preset.value ? 'bg-primary/10 border-primary' : ''}
+              >
+                {preset.label}
+              </Button>
+            ))}
           </div>
         </div>
 
