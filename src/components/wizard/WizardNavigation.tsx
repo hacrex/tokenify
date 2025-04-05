@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { ArrowLeft, ArrowRight, Check, Loader } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Loader } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface WizardNavigationProps {
@@ -24,8 +24,13 @@ const WizardNavigation: React.FC<WizardNavigationProps> = ({
     return null;
   }
   
+  // Skip navigation on Review step since it has its own buttons
+  if (currentStep === totalSteps - 2) {
+    return null;
+  }
+  
   return (
-    <div className="flex justify-between mt-8 w-full px-2 sm:px-4">
+    <div className="flex justify-between items-center mt-8 w-full px-2 sm:px-4">
       <Button 
         variant="outline" 
         onClick={handleBack} 
@@ -37,26 +42,24 @@ const WizardNavigation: React.FC<WizardNavigationProps> = ({
         <span className="hidden sm:inline">Back</span>
       </Button>
       
-      {currentStep < totalSteps - 2 && (
-        <Button 
-          onClick={handleNext} 
-          disabled={!canProceed || isSubmitting}
-          className="px-3 sm:px-4"
-          size="sm"
-        >
-          {isSubmitting ? (
-            <>
-              <Loader className="mr-1 sm:mr-2 h-4 w-4 animate-spin" />
-              <span className="hidden sm:inline">Processing</span>
-            </>
-          ) : (
-            <>
-              <span className="hidden sm:inline">Next</span>
-              <ArrowRight className="ml-1 sm:ml-2 h-4 w-4" />
-            </>
-          )}
-        </Button>
-      )}
+      <Button 
+        onClick={handleNext} 
+        disabled={!canProceed || isSubmitting}
+        className="px-3 sm:px-4"
+        size="sm"
+      >
+        {isSubmitting ? (
+          <>
+            <Loader className="mr-1 sm:mr-2 h-4 w-4 animate-spin" />
+            <span className="hidden sm:inline">Processing</span>
+          </>
+        ) : (
+          <>
+            <span className="hidden sm:inline">Next</span>
+            <ArrowRight className="ml-1 sm:ml-2 h-4 w-4" />
+          </>
+        )}
+      </Button>
     </div>
   );
 };
