@@ -143,25 +143,6 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
       </div>
 
       <div className="border border-border rounded-lg p-5 space-y-6">
-        {/* Supply presets - now placed before total supply and vertical */}
-        <div className="space-y-2">
-          <CustomLabel>Supply Presets</CustomLabel>
-          <div className="flex flex-col space-y-2">
-            {supplyPresets.map(preset => (
-              <Button
-                key={preset.value}
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => updateTokenParams({ supply: preset.value })}
-                className={tokenParams.supply === preset.value ? 'bg-primary/10 border-primary' : ''}
-              >
-                {preset.label}
-              </Button>
-            ))}
-          </div>
-        </div>
-        
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -202,6 +183,22 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
             <span>1M</span>
             <span>100M</span>
             <span>10B</span>
+          </div>
+
+          {/* Supply presets */}
+          <div className="flex flex-wrap gap-2 mt-2">
+            {supplyPresets.map(preset => (
+              <Button
+                key={preset.value}
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => updateTokenParams({ supply: preset.value })}
+                className={tokenParams.supply === preset.value ? 'bg-primary/10 border-primary' : ''}
+              >
+                {preset.label}
+              </Button>
+            ))}
           </div>
         </div>
 
