@@ -25,7 +25,7 @@ const WizardNavigation: React.FC<WizardNavigationProps> = ({
   }
   
   return (
-    <div className="flex justify-between mt-8 w-full px-2 sm:px-4">
+    <div className="flex justify-between mt-8 w-full px-4 md:px-8">
       <Button 
         variant="outline" 
         onClick={handleBack} 
