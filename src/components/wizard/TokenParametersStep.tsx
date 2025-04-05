@@ -75,6 +75,7 @@ const TokenParametersStep: React.FC<WizardStepProps> = ({
       <div className="grid md:grid-cols-2 gap-6">
         <BasicParametersSection
           tokenParams={tokenParams}
+          updateTokenParams={updateTokenParams}
           handleChange={handleChange}
           handleSliderChange={handleSliderChange}
           touched={touched}

@@ -9,7 +9,8 @@ export interface TokenParams {
   description?: string;
   logo?: string | null;
   website?: string;
-  metadataUri?: string; // Added this property
+  metadataUri?: string;
+  mintable?: boolean; // Added this property
   authorities?: {
     freeze?: boolean;
     mint?: boolean;

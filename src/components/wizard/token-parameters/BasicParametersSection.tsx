@@ -8,19 +8,24 @@ import { HelpCircle } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider } from '@/components/ui/tooltip';
 import { Switch } from '@/components/ui/switch';
 import { TokenParams } from '@/types/token';
-import LogoUploadSection from './LogoUploadSection';
 import { CustomLabel, CustomTooltipTrigger } from '@/components/ui/custom-components';
+import { ChangeEvent } from 'react';
 
-interface BasicParametersSectionProps {
+export interface BasicParametersSectionProps {
   tokenParams: TokenParams;
   updateTokenParams: (params: Partial<TokenParams>) => void;
+  handleChange?: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+  handleSliderChange?: (values: number[]) => void;
+  touched?: Record<string, boolean>;
 }
 
 const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
   tokenParams,
   updateTokenParams,
+  handleChange,
+  handleSliderChange,
+  touched
 }) => {
-  const [logoPreview, setLogoPreview] = useState<string | null>(tokenParams.logo || null);
   const [supplySlider, setSupplySlider] = useState<number[]>([6]);
   
   useEffect(() => {
@@ -34,6 +39,21 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
     setSupplySlider([value]);
     const newSupply = Math.floor(Math.pow(10, value)).toString();
     updateTokenParams({ supply: newSupply });
+    
+    // If an external handler is provided, call it too
+    if (handleSliderChange) {
+      handleSliderChange(values);
+    }
+  };
+
+  // Create an internal handler that calls the external one if provided
+  const handleInputChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    if (handleChange) {
+      handleChange(e);
+    } else {
+      const { name, value } = e.target;
+      updateTokenParams({ [name]: value });
+    }
   };
 
   return (
@@ -55,8 +75,9 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
           </div>
           <Input
             id="name"
+            name="name"
             value={tokenParams.name}
-            onChange={(e) => updateTokenParams({ name: e.target.value })}
+            onChange={handleInputChange}
             placeholder="e.g., Solana"
             className="w-full"
           />
@@ -79,8 +100,9 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
           </div>
           <Input
             id="symbol"
+            name="symbol"
             value={tokenParams.symbol}
-            onChange={(e) => updateTokenParams({ symbol: e.target.value.toUpperCase() })}
+            onChange={handleInputChange}
             placeholder="e.g., SOL"
             className="w-full uppercase"
             maxLength={10}
@@ -103,19 +125,14 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
           </div>
           <Textarea
             id="description"
+            name="description"
             value={tokenParams.description || ''}
-            onChange={(e) => updateTokenParams({ description: e.target.value })}
+            onChange={handleInputChange}
             placeholder="Describe your token's purpose and features..."
             className="w-full min-h-[100px]"
           />
         </div>
       </div>
-
-      <LogoUploadSection 
-        logoPreview={logoPreview} 
-        setLogoPreview={setLogoPreview} 
-        updateTokenParams={updateTokenParams}
-      />
 
       <div className="border border-border rounded-lg p-5 space-y-6">
         <div className="space-y-4">
@@ -135,9 +152,10 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
             </div>
             <Input
               type="number"
+              name="supply"
               className="w-[150px] text-right"
               value={tokenParams.supply}
-              onChange={(e) => updateTokenParams({ supply: e.target.value })}
+              onChange={handleInputChange}
             />
           </div>
           
