@@ -1,11 +1,11 @@
 
-import { toast as sonnerToast, Toast, ToastOptions } from "sonner";
+import { toast as sonnerToast } from "sonner";
 import React from "react";
 
 // Set up a fixed toast ID for programmatically dismissed toasts
 const TOAST_REMOVE_ID = "toast-remove";
 
-interface ToasterToast extends ToastOptions {
+interface ToasterToast {
   id: string | number;
   title?: React.ReactNode;
   description?: React.ReactNode;
@@ -16,8 +16,15 @@ interface ToasterToast extends ToastOptions {
 // Store toasts locally to handle the toast state
 const toasts = new Map<string | number, ToasterToast>();
 
-const toast = (opts: Omit<ToasterToast, "id">) => {
-  const id = Math.random().toString(36).substring(2, 9);
+type ToastOptions = {
+  id?: string | number;
+  description?: React.ReactNode;
+  action?: React.ReactNode;
+  dismissible?: boolean;
+};
+
+const toast = (opts: { title: React.ReactNode } & ToastOptions) => {
+  const id = opts.id || Math.random().toString(36).substring(2, 9);
   
   const newToast: ToasterToast = {
     ...opts,
@@ -32,7 +39,6 @@ const toast = (opts: Omit<ToasterToast, "id">) => {
     description: newToast.description,
     action: newToast.action,
     dismissible: newToast.dismissible,
-    ...opts,
   });
   
   return id;
@@ -40,27 +46,33 @@ const toast = (opts: Omit<ToasterToast, "id">) => {
 
 // Additional toast variations
 toast.info = (
-  opts: Omit<ToasterToast, "id">
+  opts: { title: React.ReactNode } & ToastOptions
 ) => {
-  return toast({ ...opts, variant: "default" });
+  return toast(opts);
 };
 
 toast.success = (
-  opts: Omit<ToasterToast, "id">
+  opts: { title: React.ReactNode } & ToastOptions
 ) => {
-  return toast({ ...opts, variant: "success" });
+  return toast({
+    ...opts,
+  });
 };
 
 toast.error = (
-  opts: Omit<ToasterToast, "id">
+  opts: { title: React.ReactNode } & ToastOptions
 ) => {
-  return toast({ ...opts, variant: "destructive" });
+  return toast({
+    ...opts,
+  });
 };
 
 toast.warning = (
-  opts: Omit<ToasterToast, "id">
+  opts: { title: React.ReactNode } & ToastOptions
 ) => {
-  return toast({ ...opts, variant: "warning" });
+  return toast({
+    ...opts,
+  });
 };
 
 toast.dismiss = (id?: string | number) => {

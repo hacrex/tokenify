@@ -90,7 +90,7 @@ const TokenParametersStep: React.FC<WizardStepProps> = ({
         </div>
       </div>
 
-      <Separator className="my-4" />
+      <Separator />
       
       {/* Token Authorities Section */}
       <TokenAuthoritiesSection
@@ -98,7 +98,7 @@ const TokenParametersStep: React.FC<WizardStepProps> = ({
         handleAuthorityChange={handleAuthorityChange}
       />
       
-      <Separator className="my-4" />
+      <Separator />
       
       {/* Additional Options */}
       <AdditionalOptionsSection

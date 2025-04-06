@@ -7,8 +7,8 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { TokenParams } from '@/types/token';
 import { cn } from '@/lib/utils';
-import { formatNumber } from '@/utils/format'; // Assuming this exists, otherwise create it
-import { InfoCircle } from 'lucide-react'; // Import if needed
+import { formatNumber } from '@/utils/format';
+import { Info } from 'lucide-react'; // Changed from InfoCircle to Info
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
 
@@ -31,17 +31,23 @@ const formatSupply = (value: number): string => {
   }
 };
 
-interface BasicParametersSectionProps {
+export interface BasicParametersSectionProps {
   tokenParams: TokenParams;
   updateTokenParams: (params: Partial<TokenParams>) => void;
+  handleChange?: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+  handleSliderChange?: (value: number[]) => void;
+  touched?: Record<string, boolean>;
 }
 
 const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
   tokenParams,
   updateTokenParams,
+  handleChange,
+  handleSliderChange,
+  touched,
 }) => {
-  const [supplyValue, setSupplyValue] = useState(tokenParams.supply || 10_000_000);
-  const [isMinting, setIsMinting] = useState(tokenParams.isMintable || false);
+  const [supplyValue, setSupplyValue] = useState<number>(tokenParams.supply ? Number(tokenParams.supply) : 10_000_000);
+  const [isMinting, setIsMinting] = useState<boolean>(tokenParams.mintable || false);
   
   useEffect(() => {
     // Update token params when supply changes
@@ -50,11 +56,14 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
   
   useEffect(() => {
     // Update token params when minting capability changes
-    updateTokenParams({ isMintable: isMinting });
+    updateTokenParams({ mintable: isMinting });
   }, [isMinting, updateTokenParams]);
   
-  const handleSupplyChange = (value: number[]) => {
+  const handleLocalSupplyChange = (value: number[]) => {
     setSupplyValue(value[0]);
+    if (handleSliderChange) {
+      handleSliderChange(value);
+    }
   };
   
   const handleSupplyInput = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -66,6 +75,9 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
   
   const handlePresetClick = (value: number) => {
     setSupplyValue(value);
+    if (handleSliderChange) {
+      handleSliderChange([value]);
+    }
   };
   
   return (
@@ -83,9 +95,10 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
           <Label htmlFor="token-name">Token Name</Label>
           <Input
             id="token-name"
+            name="name"
             placeholder="My Awesome Token"
             value={tokenParams.name || ''}
-            onChange={(e) => updateTokenParams({ name: e.target.value })}
+            onChange={handleChange || ((e) => updateTokenParams({ name: e.target.value }))}
           />
           <p className="text-xs text-muted-foreground">
             Choose a descriptive name for your token (e.g., "Solana Gold")
@@ -97,11 +110,12 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
           <Label htmlFor="token-symbol">Token Symbol</Label>
           <Input
             id="token-symbol"
+            name="symbol"
             placeholder="TOKEN"
             maxLength={10}
             className="uppercase"
             value={tokenParams.symbol || ''}
-            onChange={(e) => updateTokenParams({ symbol: e.target.value.toUpperCase() })}
+            onChange={handleChange || ((e) => updateTokenParams({ symbol: e.target.value.toUpperCase() }))}
           />
           <p className="text-xs text-muted-foreground">
             A short 3-5 letter symbol for your token (e.g., "GOLD")
@@ -120,7 +134,7 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
             max={9}
             step={1}
             value={[tokenParams.decimals || 9]}
-            onValueChange={(value) => updateTokenParams({ decimals: value[0] })}
+            onValueChange={handleSliderChange || ((value) => updateTokenParams({ decimals: value[0] }))}
           />
           <p className="text-xs text-muted-foreground flex items-start gap-1">
             <span>
@@ -128,7 +142,7 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
             </span>
             <Tooltip>
               <TooltipTrigger asChild>
-                <InfoCircle className="h-3.5 w-3.5 mt-0.5 cursor-help text-muted-foreground/70" />
+                <Info className="h-3.5 w-3.5 mt-0.5 cursor-help text-muted-foreground/70" />
               </TooltipTrigger>
               <TooltipContent side="right" className="max-w-80">
                 <p>
@@ -173,7 +187,7 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
                 max={10_000_000_000}
                 step={1}
                 value={[supplyValue]}
-                onValueChange={handleSupplyChange}
+                onValueChange={handleLocalSupplyChange}
               />
             </div>
             <Input
