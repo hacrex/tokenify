@@ -54,24 +54,33 @@ toast.info = (
 toast.success = (
   opts: { title: React.ReactNode } & ToastOptions
 ) => {
-  return toast({
-    ...opts,
+  return sonnerToast.success(opts.title as string, {
+    id: opts.id,
+    description: opts.description,
+    action: opts.action,
+    dismissible: opts.dismissible ?? true,
   });
 };
 
 toast.error = (
   opts: { title: React.ReactNode } & ToastOptions
 ) => {
-  return toast({
-    ...opts,
+  return sonnerToast.error(opts.title as string, {
+    id: opts.id,
+    description: opts.description,
+    action: opts.action,
+    dismissible: opts.dismissible ?? true,
   });
 };
 
 toast.warning = (
   opts: { title: React.ReactNode } & ToastOptions
 ) => {
-  return toast({
-    ...opts,
+  return sonnerToast.warning(opts.title as string, {
+    id: opts.id,
+    description: opts.description,
+    action: opts.action,
+    dismissible: opts.dismissible ?? true,
   });
 };
 

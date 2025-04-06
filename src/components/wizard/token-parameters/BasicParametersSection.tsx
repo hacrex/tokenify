@@ -8,9 +8,10 @@ import { Switch } from "@/components/ui/switch";
 import { TokenParams } from '@/types/token';
 import { cn } from '@/lib/utils';
 import { formatNumber } from '@/utils/format';
-import { Info } from 'lucide-react'; // Changed from InfoCircle to Info
+import { Info } from 'lucide-react'; // Using Info instead of InfoCircle
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
 
 // Supply presets
 const SUPPLY_PRESETS = [
@@ -51,7 +52,7 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
   
   useEffect(() => {
     // Update token params when supply changes
-    updateTokenParams({ supply: supplyValue });
+    updateTokenParams({ supply: String(supplyValue) });
   }, [supplyValue, updateTokenParams]);
   
   useEffect(() => {
@@ -119,6 +120,22 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
           />
           <p className="text-xs text-muted-foreground">
             A short 3-5 letter symbol for your token (e.g., "GOLD")
+          </p>
+        </div>
+        
+        {/* Token Description */}
+        <div className="grid gap-2">
+          <Label htmlFor="token-description">Token Description</Label>
+          <Textarea
+            id="token-description"
+            name="description"
+            placeholder="Describe your token and its purpose"
+            value={tokenParams.description || ''}
+            onChange={handleChange || ((e) => updateTokenParams({ description: e.target.value }))}
+            className="min-h-[80px] resize-y"
+          />
+          <p className="text-xs text-muted-foreground">
+            Provide a brief description of your token's purpose and utility
           </p>
         </div>
         
@@ -217,7 +234,6 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
           <Switch
             checked={isMinting}
             onCheckedChange={setIsMinting}
-            aria-label="Toggle mintable"
           />
         </div>
       </div>

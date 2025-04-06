@@ -19,10 +19,9 @@ export const useTokenCreation = () => {
   
   const handleSubmit = async (tokenParams: TokenParams) => {
     if (!publicKey) {
-      toast({
+      toast.error({
         title: "Error",
-        description: "Please connect a wallet first",
-        variant: "destructive",
+        description: "Please connect a wallet first"
       });
       return;
     }
@@ -96,7 +95,7 @@ export const useTokenCreation = () => {
       setTxnHash(txHash);
       setTransactionStatus('success');
       
-      toast({
+      toast.success({
         title: "Token Created",
         description: `Your token ${tokenParams.symbol} has been created on Solana.`,
       });
@@ -108,22 +107,19 @@ export const useTokenCreation = () => {
       // Check if it's a transaction expiration error
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
       if (errorMessage.includes('expired') || errorMessage.includes('block height exceeded')) {
-        toast({
+        toast.error({
           title: "Transaction Expired",
-          description: "The transaction took too long to confirm. Please try again and ensure your wallet is responsive.",
-          variant: "destructive",
+          description: "The transaction took too long to confirm. Please try again and ensure your wallet is responsive."
         });
       } else if (errorMessage.includes('insufficient funds')) {
-        toast({
+        toast.error({
           title: "Insufficient Funds",
-          description: `You don't have enough SOL in your wallet. You need at least ${fee.toFixed(3)} SOL for this transaction.`,
-          variant: "destructive",
+          description: `You don't have enough SOL in your wallet. You need at least ${fee.toFixed(3)} SOL for this transaction.`
         });
       } else {
-        toast({
+        toast.error({
           title: "Transaction Failed",
-          description: `There was an error creating your token: ${errorMessage.substring(0, 100)}...`,
-          variant: "destructive",
+          description: `There was an error creating your token: ${errorMessage.substring(0, 100)}...`
         });
       }
     } finally {
