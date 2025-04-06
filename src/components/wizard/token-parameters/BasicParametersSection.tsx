@@ -4,7 +4,6 @@ import { FormControl, FormDescription, FormField, FormItem, FormLabel } from "@/
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
-import { Switch } from "@/components/ui/switch";
 import { TokenParams } from '@/types/token';
 import { cn } from '@/lib/utils';
 import { formatNumber } from '@/utils/format';
@@ -48,17 +47,11 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
   touched,
 }) => {
   const [supplyValue, setSupplyValue] = useState<number>(tokenParams.supply ? Number(tokenParams.supply) : 10_000_000);
-  const [isMinting, setIsMinting] = useState<boolean>(tokenParams.mintable || false);
   
   useEffect(() => {
     // Update token params when supply changes
     updateTokenParams({ supply: String(supplyValue) });
   }, [supplyValue, updateTokenParams]);
-  
-  useEffect(() => {
-    // Update token params when minting capability changes
-    updateTokenParams({ mintable: isMinting });
-  }, [isMinting, updateTokenParams]);
   
   const handleLocalSupplyChange = (value: number[]) => {
     setSupplyValue(value[0]);
@@ -218,23 +211,6 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
           <p className="text-xs text-muted-foreground">
             The total number of tokens that will initially exist.
           </p>
-        </div>
-        
-        {/* Mintable Setting */}
-        <div className="flex items-center justify-between space-x-2 pt-2">
-          <div className="space-y-0.5">
-            <Label className="cursor-pointer" 
-                   onClick={() => setIsMinting(!isMinting)}>
-              Make Token Mintable
-            </Label>
-            <p className="text-xs text-muted-foreground">
-              Allow creating more tokens after the initial supply
-            </p>
-          </div>
-          <Switch
-            checked={isMinting}
-            onCheckedChange={setIsMinting}
-          />
         </div>
       </div>
     </div>

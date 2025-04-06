@@ -12,7 +12,6 @@ export const initialTokenState = {
     decimals: 9,
     logo: null,
     website: '',
-    mintable: true, // Default to true (can be minted more)
     socials: {
       twitter: '',
       telegram: '',
