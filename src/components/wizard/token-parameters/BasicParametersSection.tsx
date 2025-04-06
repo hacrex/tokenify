@@ -1,243 +1,209 @@
 
 import React, { useState, useEffect } from 'react';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Slider } from '@/components/ui/slider';
-import { Button } from '@/components/ui/button';
-import { HelpCircle } from 'lucide-react';
-import { Tooltip, TooltipContent, TooltipProvider } from '@/components/ui/tooltip';
-import { Switch } from '@/components/ui/switch';
+import { FormControl, FormDescription, FormField, FormItem, FormLabel } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
 import { TokenParams } from '@/types/token';
-import { CustomLabel, CustomTooltipTrigger } from '@/components/ui/custom-components';
-import { ChangeEvent } from 'react';
+import { cn } from '@/lib/utils';
+import { formatNumber } from '@/utils/format'; // Assuming this exists, otherwise create it
+import { InfoCircle } from 'lucide-react'; // Import if needed
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Button } from '@/components/ui/button';
 
-export interface BasicParametersSectionProps {
+// Supply presets
+const SUPPLY_PRESETS = [
+  { label: '1 Million', value: 1_000_000 },
+  { label: '10 Million', value: 10_000_000 },
+  { label: '100 Million', value: 100_000_000 },
+  { label: '1 Billion', value: 1_000_000_000 },
+];
+
+// Helper function to format numbers
+const formatSupply = (value: number): string => {
+  if (value >= 1_000_000_000) {
+    return (value / 1_000_000_000).toFixed(1) + 'B';
+  } else if (value >= 1_000_000) {
+    return (value / 1_000_000).toFixed(1) + 'M';
+  } else {
+    return value.toLocaleString();
+  }
+};
+
+interface BasicParametersSectionProps {
   tokenParams: TokenParams;
   updateTokenParams: (params: Partial<TokenParams>) => void;
-  handleChange?: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
-  handleSliderChange?: (values: number[]) => void;
-  touched?: Record<string, boolean>;
 }
 
 const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
   tokenParams,
   updateTokenParams,
-  handleChange,
-  handleSliderChange,
-  touched
 }) => {
-  const [supplySlider, setSupplySlider] = useState<number[]>([6]);
+  const [supplyValue, setSupplyValue] = useState(tokenParams.supply || 10_000_000);
+  const [isMinting, setIsMinting] = useState(tokenParams.isMintable || false);
   
   useEffect(() => {
-    // Convert initial supply to match slider scale (1-10)
-    const log10Supply = Math.log10(Number(tokenParams.supply) || 1000000);
-    setSupplySlider([Math.min(Math.max(log10Supply, 1), 10)]);
-  }, []);
+    // Update token params when supply changes
+    updateTokenParams({ supply: supplyValue });
+  }, [supplyValue, updateTokenParams]);
   
-  const handleSupplySliderChange = (values: number[]) => {
-    const value = values[0];
-    setSupplySlider([value]);
-    const newSupply = Math.floor(Math.pow(10, value)).toString();
-    updateTokenParams({ supply: newSupply });
-    
-    // If an external handler is provided, call it too
-    if (handleSliderChange) {
-      handleSliderChange(values);
+  useEffect(() => {
+    // Update token params when minting capability changes
+    updateTokenParams({ isMintable: isMinting });
+  }, [isMinting, updateTokenParams]);
+  
+  const handleSupplyChange = (value: number[]) => {
+    setSupplyValue(value[0]);
+  };
+  
+  const handleSupplyInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = parseInt(e.target.value);
+    if (!isNaN(value) && value >= 0) {
+      setSupplyValue(value);
     }
   };
-
-  // Create an internal handler that calls the external one if provided
-  const handleInputChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    if (handleChange) {
-      handleChange(e);
-    } else {
-      const { name, value } = e.target;
-      updateTokenParams({ [name]: value });
-    }
+  
+  const handlePresetClick = (value: number) => {
+    setSupplyValue(value);
   };
-
-  // Common supply presets
-  const supplyPresets = [
-    { label: "1 Million", value: "1000000" },
-    { label: "10 Million", value: "10000000" },
-    { label: "100 Million", value: "100000000" },
-    { label: "1 Billion", value: "1000000000" }
-  ];
-
+  
   return (
-    <div className="space-y-8">
-      <div className="space-y-4">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2">
-            <CustomLabel htmlFor="name">Token Name</CustomLabel>
-            <TooltipProvider>
-              <Tooltip>
-                <CustomTooltipTrigger asChild>
-                  <HelpCircle className="w-4 h-4 text-muted-foreground" />
-                </CustomTooltipTrigger>
-                <TooltipContent>
-                  <p>Enter the full name of your token (e.g., Solana)</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </div>
-          <Input
-            id="name"
-            name="name"
-            value={tokenParams.name}
-            onChange={handleInputChange}
-            placeholder="e.g., Solana"
-            className="w-full"
-          />
-        </div>
-
-        <div className="space-y-2">
-          <div className="flex items-center gap-2">
-            <CustomLabel htmlFor="symbol">Token Symbol</CustomLabel>
-            <TooltipProvider>
-              <Tooltip>
-                <CustomTooltipTrigger asChild>
-                  <HelpCircle className="w-4 h-4 text-muted-foreground" />
-                </CustomTooltipTrigger>
-                <TooltipContent>
-                  <p>Enter a short symbol for your token (e.g., SOL)</p>
-                  <p className="text-xs">Typically 3-5 characters, uppercase</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </div>
-          <Input
-            id="symbol"
-            name="symbol"
-            value={tokenParams.symbol}
-            onChange={handleInputChange}
-            placeholder="e.g., SOL"
-            className="w-full uppercase"
-            maxLength={10}
-          />
-        </div>
-
-        <div className="space-y-2">
-          <div className="flex items-center gap-2">
-            <CustomLabel htmlFor="description">Description</CustomLabel>
-            <TooltipProvider>
-              <Tooltip>
-                <CustomTooltipTrigger asChild>
-                  <HelpCircle className="w-4 h-4 text-muted-foreground" />
-                </CustomTooltipTrigger>
-                <TooltipContent>
-                  <p>Describe the purpose or features of your token</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </div>
-          <Textarea
-            id="description"
-            name="description"
-            value={tokenParams.description || ''}
-            onChange={handleInputChange}
-            placeholder="Describe your token's purpose and features..."
-            className="w-full min-h-[100px]"
-          />
-        </div>
+    <div className="space-y-6">
+      <div className="space-y-2">
+        <h3 className="text-lg font-medium">Basic Token Parameters</h3>
+        <p className="text-sm text-muted-foreground">
+          Set the core parameters for your token.
+        </p>
       </div>
-
-      <div className="border border-border rounded-lg p-5 space-y-6">
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <CustomLabel htmlFor="supply-slider">Total Supply</CustomLabel>
-              <TooltipProvider>
-                <Tooltip>
-                  <CustomTooltipTrigger asChild>
-                    <HelpCircle className="w-4 h-4 text-muted-foreground" />
-                  </CustomTooltipTrigger>
-                  <TooltipContent>
-                    <p>Set the initial total supply of your token</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            </div>
-            <Input
-              type="number"
-              name="supply"
-              className="w-[150px] text-right"
-              value={tokenParams.supply}
-              onChange={handleInputChange}
-            />
-          </div>
-          
-          <Slider
-            name="supply-slider"
-            min={1}
-            max={10}
-            step={0.1}
-            value={supplySlider}
-            onValueChange={handleSupplySliderChange}
+      
+      <div className="grid gap-4">
+        {/* Token Name */}
+        <div className="grid gap-2">
+          <Label htmlFor="token-name">Token Name</Label>
+          <Input
+            id="token-name"
+            placeholder="My Awesome Token"
+            value={tokenParams.name || ''}
+            onChange={(e) => updateTokenParams({ name: e.target.value })}
           />
-          
-          <div className="flex justify-between text-xs text-muted-foreground">
-            <span>10</span>
-            <span>100</span>
-            <span>10K</span>
-            <span>1M</span>
-            <span>100M</span>
-            <span>10B</span>
+          <p className="text-xs text-muted-foreground">
+            Choose a descriptive name for your token (e.g., "Solana Gold")
+          </p>
+        </div>
+        
+        {/* Token Symbol */}
+        <div className="grid gap-2">
+          <Label htmlFor="token-symbol">Token Symbol</Label>
+          <Input
+            id="token-symbol"
+            placeholder="TOKEN"
+            maxLength={10}
+            className="uppercase"
+            value={tokenParams.symbol || ''}
+            onChange={(e) => updateTokenParams({ symbol: e.target.value.toUpperCase() })}
+          />
+          <p className="text-xs text-muted-foreground">
+            A short 3-5 letter symbol for your token (e.g., "GOLD")
+          </p>
+        </div>
+        
+        {/* Token Decimals */}
+        <div className="grid gap-2">
+          <div className="flex justify-between">
+            <Label htmlFor="token-decimals">Token Decimals</Label>
+            <span className="text-sm font-medium">{tokenParams.decimals}</span>
           </div>
-
-          {/* Supply presets */}
-          <div className="flex flex-wrap gap-2 mt-2">
-            {supplyPresets.map(preset => (
+          <Slider
+            id="token-decimals"
+            min={0}
+            max={9}
+            step={1}
+            value={[tokenParams.decimals || 9]}
+            onValueChange={(value) => updateTokenParams({ decimals: value[0] })}
+          />
+          <p className="text-xs text-muted-foreground flex items-start gap-1">
+            <span>
+              Number of decimal places (0-9). Most tokens use 9 decimals.
+            </span>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <InfoCircle className="h-3.5 w-3.5 mt-0.5 cursor-help text-muted-foreground/70" />
+              </TooltipTrigger>
+              <TooltipContent side="right" className="max-w-80">
+                <p>
+                  Decimals represent the smallest unit of your token. For example, with 2 decimals, 1.23 tokens can exist.
+                  With 0 decimals, only whole tokens can exist. Most tokens use 9 decimals.
+                </p>
+              </TooltipContent>
+            </Tooltip>
+          </p>
+        </div>
+        
+        {/* Supply Presets - Vertical display before Total Supply */}
+        <div className="space-y-2">
+          <Label>Supply Presets</Label>
+          <div className="flex flex-col gap-2">
+            {SUPPLY_PRESETS.map((preset) => (
               <Button
                 key={preset.value}
                 type="button"
-                variant="outline"
+                variant={supplyValue === preset.value ? "default" : "outline"}
                 size="sm"
-                onClick={() => updateTokenParams({ supply: preset.value })}
-                className={tokenParams.supply === preset.value ? 'bg-primary/10 border-primary' : ''}
+                onClick={() => handlePresetClick(preset.value)}
+                className="justify-start"
               >
                 {preset.label}
               </Button>
             ))}
           </div>
         </div>
-
-        <div className="space-y-4">
-          <div className="flex items-center gap-2">
-            <CustomLabel htmlFor="decimals">Decimals</CustomLabel>
-            <TooltipProvider>
-              <Tooltip>
-                <CustomTooltipTrigger asChild>
-                  <HelpCircle className="w-4 h-4 text-muted-foreground" />
-                </CustomTooltipTrigger>
-                <TooltipContent>
-                  <p>Set the decimal precision of your token</p>
-                  <p className="text-xs">9 decimals is standard for Solana tokens</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+        
+        {/* Total Supply */}
+        <div className="grid gap-2">
+          <div className="flex justify-between">
+            <Label htmlFor="token-supply">Total Supply</Label>
+            <span className="text-sm font-medium">{formatSupply(supplyValue)}</span>
           </div>
-          <div className="grid grid-cols-3 gap-2">
-            {[0, 2, 6, 9].map((decimal) => (
-              <Button
-                key={decimal}
-                type="button"
-                variant={tokenParams.decimals === decimal ? "default" : "outline"}
-                onClick={() => updateTokenParams({ decimals: decimal })}
-                className={`${tokenParams.decimals === decimal ? 'bg-primary text-primary-foreground' : ''}`}
-              >
-                {decimal} {decimal === 9 && "(Standard)"}
-              </Button>
-            ))}
+          <div className="flex gap-2 items-center">
+            <div className="flex-1">
+              <Slider
+                id="token-supply"
+                min={1}
+                max={10_000_000_000}
+                step={1}
+                value={[supplyValue]}
+                onValueChange={handleSupplyChange}
+              />
+            </div>
+            <Input
+              className="w-24"
+              type="number"
+              value={supplyValue}
+              onChange={handleSupplyInput}
+              min={1}
+            />
           </div>
+          <p className="text-xs text-muted-foreground">
+            The total number of tokens that will initially exist.
+          </p>
         </div>
         
-        <div className="flex items-center justify-between space-x-2">
-          <CustomLabel htmlFor="fixed">Fixed Supply</CustomLabel>
+        {/* Mintable Setting */}
+        <div className="flex items-center justify-between space-x-2 pt-2">
+          <div className="space-y-0.5">
+            <Label className="cursor-pointer" 
+                   onClick={() => setIsMinting(!isMinting)}>
+              Make Token Mintable
+            </Label>
+            <p className="text-xs text-muted-foreground">
+              Allow creating more tokens after the initial supply
+            </p>
+          </div>
           <Switch
-            id="fixed"
-            checked={!tokenParams.mintable}
-            onCheckedChange={(checked) => updateTokenParams({ mintable: !checked })}
+            checked={isMinting}
+            onCheckedChange={setIsMinting}
+            aria-label="Toggle mintable"
           />
         </div>
       </div>
