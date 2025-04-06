@@ -70,14 +70,14 @@ const StatusDisplay: React.FC<StatusDisplayProps> = ({
       </CardContent>
       <CardFooter className="flex justify-end gap-2">
         {status === 'success' && txHash && (
-          <Button variant="outline" onClick={() => window.open(`https://explorer.solana.com/tx/${txHash}?cluster=devnet`, '_blank')}>
+          <Button variant="outline" onClick={() => window.open(`https://explorer.solana.com/tx/${txHash}`, '_blank')}>
             <ExternalLink className="mr-2 h-4 w-4" />
             View on Explorer
           </Button>
         )}
         
         {status === 'success' && mintAddress && (
-          <Button variant="outline" onClick={() => window.open(`https://explorer.solana.com/address/${mintAddress}?cluster=devnet`, '_blank')}>
+          <Button variant="outline" onClick={() => window.open(`https://explorer.solana.com/address/${mintAddress}`, '_blank')}>
             <ExternalLink className="mr-2 h-4 w-4" />
             View Token
           </Button>

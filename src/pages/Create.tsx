@@ -18,7 +18,7 @@ const Create: React.FC = () => {
         >
           <h1 className="text-2xl md:text-4xl font-bold mb-3 text-gradient">Create Your Token</h1>
           <p className="text-muted-foreground max-w-2xl mx-auto px-4">
-            Launch your own Solana token in minutes with our easy-to-use platform
+            Launch your own Solana token on Mainnet with our easy-to-use platform
           </p>
           
           <div className="max-w-lg mx-auto mt-4 bg-card/50 border border-border rounded-lg p-3 flex items-start">

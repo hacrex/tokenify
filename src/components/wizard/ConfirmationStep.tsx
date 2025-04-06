@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { WizardStepProps } from '@/components/TokenCreationWizard';
 import { CheckCircle2, ExternalLink, Copy, Share } from 'lucide-react';
@@ -64,12 +65,12 @@ const ConfirmationStep: React.FC<ConfirmationStepProps> = ({
   };
   
   const viewOnExplorer = () => {
-    window.open(`https://explorer.solana.com/tx/${txnHash}?cluster=devnet`, '_blank');
+    window.open(`https://explorer.solana.com/tx/${txnHash}`, '_blank');
   };
   
   const viewTokenOnExplorer = () => {
     if (mintAddress) {
-      window.open(`https://explorer.solana.com/address/${mintAddress}?cluster=devnet`, '_blank');
+      window.open(`https://explorer.solana.com/address/${mintAddress}`, '_blank');
     }
   };
   
@@ -182,8 +183,8 @@ const ConfirmationStep: React.FC<ConfirmationStepProps> = ({
                 title: `My ${tokenParams.name} Token`,
                 text: `Check out my new token ${tokenParams.name} (${tokenParams.symbol}) on Solana!`,
                 url: mintAddress 
-                  ? `https://explorer.solana.com/address/${mintAddress}?cluster=devnet`
-                  : `https://explorer.solana.com/tx/${txnHash}?cluster=devnet`,
+                  ? `https://explorer.solana.com/address/${mintAddress}`
+                  : `https://explorer.solana.com/tx/${txnHash}`,
               }).catch((error) => console.log('Error sharing', error));
             } else {
               copyTxnHash();
