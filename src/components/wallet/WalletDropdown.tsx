@@ -58,6 +58,7 @@ const WalletDropdown = () => {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="p-0 bg-transparent h-auto hover:bg-transparent">
           <span className="sr-only">Open wallet menu</span>
+          {/* This is an invisible button that serves as the trigger */}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
