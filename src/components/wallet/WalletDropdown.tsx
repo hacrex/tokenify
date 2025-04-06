@@ -5,13 +5,15 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Copy, ExternalLink, LogOut } from 'lucide-react';
 import { truncateAddress } from '@/utils/format';
 import { useToast } from '@/hooks/use-toast';
+import { useWallet } from '@solana/wallet-adapter-react';
 
 const WalletDropdown = () => {
   const [copied, setCopied] = useState(false);
   const { toast } = useToast();
+  const { publicKey, disconnect } = useWallet();
   
-  // Get wallet address from context or props
-  const walletAddress = ""; // This should come from context instead
+  // Get wallet address from context
+  const walletAddress = publicKey?.toBase58() || "";
   
   const copyAddress = () => {
     if (walletAddress) {
@@ -32,9 +34,33 @@ const WalletDropdown = () => {
       window.open(`https://explorer.solana.com/address/${walletAddress}`, '_blank');
     }
   };
+
+  const handleDisconnect = async () => {
+    try {
+      await disconnect();
+      
+      toast({
+        title: "Wallet Disconnected",
+        description: "Your wallet has been disconnected successfully",
+      });
+    } catch (error) {
+      console.error('Error disconnecting wallet:', error);
+      
+      toast({
+        title: "Disconnection Failed",
+        description: "There was an error disconnecting your wallet",
+        variant: "destructive",
+      });
+    }
+  };
   
   return (
     <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" className="p-0 bg-transparent h-auto hover:bg-transparent">
+          <span className="sr-only">Open wallet menu</span>
+        </Button>
+      </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
         <DropdownMenuItem onClick={copyAddress} className="flex items-center cursor-pointer">
           <Copy className="mr-2 h-4 w-4" />
@@ -46,7 +72,7 @@ const WalletDropdown = () => {
           <span>View on Explorer</span>
         </DropdownMenuItem>
         
-        <DropdownMenuItem className="flex items-center text-destructive cursor-pointer">
+        <DropdownMenuItem onClick={handleDisconnect} className="flex items-center text-destructive cursor-pointer">
           <LogOut className="mr-2 h-4 w-4" />
           <span>Disconnect</span>
         </DropdownMenuItem>
