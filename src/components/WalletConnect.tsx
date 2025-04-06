@@ -33,13 +33,7 @@ const WalletConnect: React.FC<WalletConnectProps> = ({ onConnect }) => {
             onClick={toggleDropdown}
           />
           
-          {walletAddress && (
-            <WalletDropdown
-              isOpen={isDropdownOpen}
-              onClose={() => toggleDropdown()}
-              walletAddress={walletAddress}
-            />
-          )}
+          {walletAddress && <WalletDropdown />}
         </>
       ) : (
         <WalletButton onClick={handleConnectClick} />

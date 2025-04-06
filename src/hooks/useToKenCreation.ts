@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Connection, PublicKey } from '@solana/web3.js';
 import { useToast } from './use-toast';
@@ -121,10 +120,9 @@ export const useTokenCreation = () => {
       const errorMessage = err instanceof Error ? err.message : 'Unknown error creating token';
       setError(errorMessage);
       
-      toast({
+      toast.error({
         title: "Token Creation Failed",
-        description: errorMessage,
-        variant: "destructive"
+        description: errorMessage
       });
       
       return {

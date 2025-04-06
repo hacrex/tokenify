@@ -48,7 +48,12 @@ const toast = (opts: { title: React.ReactNode } & ToastOptions) => {
 toast.info = (
   opts: { title: React.ReactNode } & ToastOptions
 ) => {
-  return toast(opts);
+  return sonnerToast.info(opts.title as string, {
+    id: opts.id,
+    description: opts.description,
+    action: opts.action,
+    dismissible: opts.dismissible ?? true,
+  });
 };
 
 toast.success = (

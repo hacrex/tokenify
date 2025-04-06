@@ -41,3 +41,11 @@ export const formatDate = (date: Date): string => {
     day: 'numeric',
   }).format(date);
 };
+
+/**
+ * Truncates a wallet address for display
+ */
+export const truncateAddress = (address: string, chars = 4): string => {
+  if (!address) return '';
+  return `${address.slice(0, chars)}...${address.slice(-chars)}`;
+};
