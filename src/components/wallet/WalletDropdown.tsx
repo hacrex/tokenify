@@ -46,10 +46,9 @@ const WalletDropdown = () => {
     } catch (error) {
       console.error('Error disconnecting wallet:', error);
       
-      toast({
+      toast.error({
         title: "Disconnection Failed",
         description: "There was an error disconnecting your wallet",
-        variant: "destructive",
       });
     }
   };
