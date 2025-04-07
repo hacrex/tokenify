@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { FormControl, FormDescription, FormField, FormItem, FormLabel } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -48,7 +47,7 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
 }) => {
   const [supplyValue, setSupplyValue] = useState<number>(tokenParams.supply ? Number(tokenParams.supply) : 10_000_000);
   
-  // Ensure decimals is always a valid value between 0-9
+  // Ensure decimals is always initialized with a valid value between 0-9
   const [decimalsValue, setDecimalsValue] = useState<number>(
     Math.min(Math.max(tokenParams.decimals || 9, 0), 9)
   );
@@ -59,9 +58,11 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
   }, [supplyValue, updateTokenParams]);
   
   useEffect(() => {
-    // Make sure to initialize with a valid decimals value
-    if (tokenParams.decimals > 9 || tokenParams.decimals < 0) {
-      updateTokenParams({ decimals: Math.min(Math.max(tokenParams.decimals, 0), 9) });
+    // Make sure decimals is valid on component mount
+    if (tokenParams.decimals === undefined || tokenParams.decimals < 0 || tokenParams.decimals > 9) {
+      const validDecimals = Math.min(Math.max(tokenParams.decimals || 9, 0), 9);
+      updateTokenParams({ decimals: validDecimals });
+      setDecimalsValue(validDecimals);
     }
   }, []);
   
@@ -92,10 +93,12 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
     const clampedValue = Math.min(Math.max(value[0], 0), 9);
     setDecimalsValue(clampedValue);
     
+    // Update token params with the clamped value
+    updateTokenParams({ decimals: clampedValue });
+    
+    // Call the passed handler if it exists
     if (handleSliderChange) {
       handleSliderChange([clampedValue]);
-    } else {
-      updateTokenParams({ decimals: clampedValue });
     }
   };
   
@@ -164,6 +167,7 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
             <span className="text-sm font-medium">{decimalsValue}</span>
           </div>
           <Slider
+            id="token-decimals"
             min={0}
             max={9}
             step={1}
@@ -216,6 +220,7 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
           <div className="flex gap-2 items-center">
             <div className="flex-1">
               <Slider
+                id="token-supply"
                 min={1}
                 max={10_000_000_000}
                 step={1}

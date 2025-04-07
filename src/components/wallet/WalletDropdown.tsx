@@ -22,7 +22,7 @@ const WalletDropdown = () => {
       
       toast({
         title: "Address copied",
-        description: "Wallet address copied to clipboard",
+        description: "Wallet address copied to clipboard"
       });
       
       setTimeout(() => setCopied(false), 2000);
@@ -41,7 +41,7 @@ const WalletDropdown = () => {
       
       toast({
         title: "Wallet Disconnected",
-        description: "Your wallet has been disconnected successfully",
+        description: "Your wallet has been disconnected successfully"
       });
     } catch (error) {
       console.error('Error disconnecting wallet:', error);
@@ -49,7 +49,7 @@ const WalletDropdown = () => {
       toast({
         title: "Disconnection Failed",
         description: "There was an error disconnecting your wallet",
-        variant: "destructive",
+        variant: "destructive"
       });
     }
   };

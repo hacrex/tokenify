@@ -27,8 +27,9 @@ export const useTokenCreation = () => {
       return;
     }
     
-    // Validate decimals is within proper range
-    if (tokenParams.decimals < 0 || tokenParams.decimals > 9) {
+    // Validate and ensure decimals is within proper range
+    const decimals = Math.min(Math.max(tokenParams.decimals || 0, 0), 9);
+    if (decimals !== tokenParams.decimals) {
       toast({
         title: "Invalid Decimals",
         description: "Token decimals must be between 0 and 9",
