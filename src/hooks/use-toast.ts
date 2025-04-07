@@ -1,11 +1,13 @@
 
-import { toast as sonnerToast, ToastT } from "sonner";
+import { toast as sonnerToast, type Toast } from "sonner";
 
 // Define proper props interface matching Sonner's expectations
-export type ToastProps = Omit<ToastT, "description"> & {
+export type ToastProps = {
   title?: string;
   description?: string;
   variant?: "default" | "destructive" | "success";
+  // Allow other props from sonner to be passed through
+  [key: string]: any;
 };
 
 export function useToast() {
@@ -56,4 +58,3 @@ export const toast = (props: ToastProps) => {
   const { toast: toastFn } = useToast();
   return toastFn(props);
 };
-
