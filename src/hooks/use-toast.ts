@@ -1,5 +1,5 @@
 
-import { toast as sonnerToast, type Toast } from "sonner";
+import { toast as sonnerToast } from "sonner";
 
 // Define proper props interface matching Sonner's expectations
 export type ToastProps = {
