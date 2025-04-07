@@ -33,7 +33,7 @@ const Create: React.FC = () => {
           </div>
           
           <div className="flex justify-center gap-4 mt-6">
-            <Button variant="outline" asChild className="flex items-center gap-2 text-sm">
+            <Button asChild className="flex items-center gap-2 text-sm">
               <a href="https://raydium.io/liquidity-pools/?tab=standard" target="_blank" rel="noopener noreferrer">
                 Create Liquidity on Raydium
                 <ExternalLink className="h-4 w-4" />

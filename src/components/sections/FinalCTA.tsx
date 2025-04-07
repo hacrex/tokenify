@@ -16,7 +16,6 @@ const FinalCTA: React.FC = () => {
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
           <Button
             asChild
-            size="lg"
             className="bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 button-glow"
           >
             <Link to="/create">
