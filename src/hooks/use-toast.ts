@@ -1,13 +1,14 @@
 
-import { toast as sonnerToast, type Toast } from "sonner";
+import { toast as sonnerToast, ToastT } from "sonner";
 
-type ToastProps = Omit<Toast, "description"> & {
+// Define proper props interface matching Sonner's expectations
+export type ToastProps = Omit<ToastT, "description"> & {
   title?: string;
   description?: string;
   variant?: "default" | "destructive" | "success";
 };
 
-export const useToast = () => {
+export function useToast() {
   const toast = (props: ToastProps) => {
     const { title, description, variant, ...rest } = props;
     
@@ -48,4 +49,11 @@ export const useToast = () => {
   };
   
   return { toast };
+}
+
+// Export the toast function directly for use without the hook
+export const toast = (props: ToastProps) => {
+  const { toast: toastFn } = useToast();
+  return toastFn(props);
 };
+
