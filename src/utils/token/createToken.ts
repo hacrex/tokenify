@@ -28,6 +28,11 @@ export const createSolanaToken = async (
     authorities: tokenParams.authorities
   });
 
+  // Validate decimals - Solana only supports 0-9 decimals for tokens
+  if (tokenParams.decimals < 0 || tokenParams.decimals > 9) {
+    throw new Error(`Invalid decimals value: ${tokenParams.decimals}. Must be between 0 and 9.`);
+  }
+
   // Create mint keypair
   const mintKeypair = Keypair.generate();
   console.log('Generated mint keypair with public key:', mintKeypair.publicKey.toString());

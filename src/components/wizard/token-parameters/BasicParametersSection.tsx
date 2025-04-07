@@ -7,7 +7,7 @@ import { Slider } from "@/components/ui/slider";
 import { TokenParams } from '@/types/token';
 import { cn } from '@/lib/utils';
 import { formatNumber } from '@/utils/format';
-import { Info } from 'lucide-react'; // Using Info instead of InfoCircle
+import { Info } from 'lucide-react'; 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -71,6 +71,18 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
     setSupplyValue(value);
     if (handleSliderChange) {
       handleSliderChange([value]);
+    }
+  };
+  
+  // Ensure decimals are always within valid range (0-9)
+  const handleDecimalsChange = (value: number[]) => {
+    // Clamp the value between 0 and 9
+    const clampedValue = Math.min(Math.max(value[0], 0), 9);
+    
+    if (handleSliderChange) {
+      handleSliderChange([clampedValue]);
+    } else {
+      updateTokenParams({ decimals: clampedValue });
     }
   };
   
@@ -143,8 +155,8 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
             min={0}
             max={9}
             step={1}
-            value={[tokenParams.decimals || 9]}
-            onValueChange={handleSliderChange || ((value) => updateTokenParams({ decimals: value[0] }))}
+            value={[Math.min(Math.max(tokenParams.decimals || 9, 0), 9)]} // Ensure value is in valid range
+            onValueChange={handleDecimalsChange}
           />
           <p className="text-xs text-muted-foreground flex items-start gap-1">
             <span>
