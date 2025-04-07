@@ -46,16 +46,17 @@ const WalletDropdown = () => {
     } catch (error) {
       console.error('Error disconnecting wallet:', error);
       
-      toast.error({
+      toast({
         title: "Disconnection Failed",
         description: "There was an error disconnecting your wallet",
+        variant: "destructive",
       });
     }
   };
   
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
+      <DropdownMenuTrigger>
         <Button variant="ghost" className="p-0 bg-transparent h-auto hover:bg-transparent">
           <span className="sr-only">Open wallet menu</span>
           {/* This is an invisible button that serves as the trigger */}

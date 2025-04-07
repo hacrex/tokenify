@@ -19,9 +19,20 @@ export const useTokenCreation = () => {
   
   const handleSubmit = async (tokenParams: TokenParams) => {
     if (!publicKey) {
-      toast.error({
+      toast({
         title: "Error",
-        description: "Please connect a wallet first"
+        description: "Please connect a wallet first",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    // Validate decimals is within proper range
+    if (tokenParams.decimals < 0 || tokenParams.decimals > 9) {
+      toast({
+        title: "Invalid Decimals",
+        description: "Token decimals must be between 0 and 9",
+        variant: "destructive",
       });
       return;
     }
@@ -95,7 +106,7 @@ export const useTokenCreation = () => {
       setTxnHash(txHash);
       setTransactionStatus('success');
       
-      toast.success({
+      toast({
         title: "Token Created",
         description: `Your token ${tokenParams.symbol} has been created on Solana.`,
       });
@@ -107,19 +118,22 @@ export const useTokenCreation = () => {
       // Check if it's a transaction expiration error
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
       if (errorMessage.includes('expired') || errorMessage.includes('block height exceeded')) {
-        toast.error({
+        toast({
           title: "Transaction Expired",
-          description: "The transaction took too long to confirm. Please try again and ensure your wallet is responsive."
+          description: "The transaction took too long to confirm. Please try again and ensure your wallet is responsive.",
+          variant: "destructive",
         });
       } else if (errorMessage.includes('insufficient funds')) {
-        toast.error({
+        toast({
           title: "Insufficient Funds",
-          description: `You don't have enough SOL in your wallet. You need at least ${fee.toFixed(3)} SOL for this transaction.`
+          description: `You don't have enough SOL in your wallet. You need at least ${fee.toFixed(3)} SOL for this transaction.`,
+          variant: "destructive",
         });
       } else {
-        toast.error({
+        toast({
           title: "Transaction Failed",
-          description: `There was an error creating your token: ${errorMessage.substring(0, 100)}...`
+          description: `There was an error creating your token: ${errorMessage.substring(0, 100)}...`,
+          variant: "destructive",
         });
       }
     } finally {

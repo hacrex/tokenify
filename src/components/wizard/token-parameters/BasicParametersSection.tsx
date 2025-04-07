@@ -48,10 +48,22 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
 }) => {
   const [supplyValue, setSupplyValue] = useState<number>(tokenParams.supply ? Number(tokenParams.supply) : 10_000_000);
   
+  // Ensure decimals is always a valid value between 0-9
+  const [decimalsValue, setDecimalsValue] = useState<number>(
+    Math.min(Math.max(tokenParams.decimals || 9, 0), 9)
+  );
+  
   useEffect(() => {
     // Update token params when supply changes
     updateTokenParams({ supply: String(supplyValue) });
   }, [supplyValue, updateTokenParams]);
+  
+  useEffect(() => {
+    // Make sure to initialize with a valid decimals value
+    if (tokenParams.decimals > 9 || tokenParams.decimals < 0) {
+      updateTokenParams({ decimals: Math.min(Math.max(tokenParams.decimals, 0), 9) });
+    }
+  }, []);
   
   const handleLocalSupplyChange = (value: number[]) => {
     setSupplyValue(value[0]);
@@ -78,6 +90,7 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
   const handleDecimalsChange = (value: number[]) => {
     // Clamp the value between 0 and 9
     const clampedValue = Math.min(Math.max(value[0], 0), 9);
+    setDecimalsValue(clampedValue);
     
     if (handleSliderChange) {
       handleSliderChange([clampedValue]);
@@ -148,14 +161,13 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
         <div className="grid gap-2">
           <div className="flex justify-between">
             <Label htmlFor="token-decimals">Token Decimals</Label>
-            <span className="text-sm font-medium">{tokenParams.decimals}</span>
+            <span className="text-sm font-medium">{decimalsValue}</span>
           </div>
           <Slider
-            id="token-decimals"
             min={0}
             max={9}
             step={1}
-            value={[Math.min(Math.max(tokenParams.decimals || 9, 0), 9)]} // Ensure value is in valid range
+            value={[decimalsValue]}
             onValueChange={handleDecimalsChange}
           />
           <p className="text-xs text-muted-foreground flex items-start gap-1">
@@ -163,7 +175,7 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
               Number of decimal places (0-9). Most tokens use 9 decimals.
             </span>
             <Tooltip>
-              <TooltipTrigger asChild>
+              <TooltipTrigger>
                 <Info className="h-3.5 w-3.5 mt-0.5 cursor-help text-muted-foreground/70" />
               </TooltipTrigger>
               <TooltipContent side="right" className="max-w-80">
@@ -204,7 +216,6 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
           <div className="flex gap-2 items-center">
             <div className="flex-1">
               <Slider
-                id="token-supply"
                 min={1}
                 max={10_000_000_000}
                 step={1}
