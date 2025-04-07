@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { useWalletConnection } from '@/hooks/use-wallet-connection';
 import WalletButton from '@/components/wallet/WalletButton';
@@ -18,13 +17,14 @@ const WalletConnect: React.FC<WalletConnectProps> = ({ onConnect }) => {
     connected,
     wallet,
     handleConnectClick,
-    toggleDropdown
+    toggleDropdown,
+    handleDisconnect
   } = useWalletConnection(onConnect);
 
   return (
-    <div ref={dropdownRef} className="relative z-10 px-0">
+    <div ref={dropdownRef} className="relative">
       {connected ? (
-        <>
+        <div>
           <WalletStatus
             walletName={wallet?.adapter.name || ''}
             walletIcon={wallet?.adapter.icon}
@@ -33,14 +33,15 @@ const WalletConnect: React.FC<WalletConnectProps> = ({ onConnect }) => {
             onClick={toggleDropdown}
           />
           
-          {walletAddress && (
-            <WalletDropdown
-              isOpen={isDropdownOpen}
-              onClose={() => toggleDropdown()}
-              walletAddress={walletAddress}
-            />
+          {isDropdownOpen && walletAddress && (
+            <div className="absolute right-0 mt-2 w-56 rounded-md shadow-lg bg-popover border border-border z-50">
+              <WalletDropdown 
+                walletAddress={walletAddress}
+                onDisconnect={handleDisconnect}
+              />
+            </div>
           )}
-        </>
+        </div>
       ) : (
         <WalletButton onClick={handleConnectClick} />
       )}

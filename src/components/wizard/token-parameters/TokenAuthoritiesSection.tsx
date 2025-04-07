@@ -3,6 +3,8 @@ import React, { useEffect } from 'react';
 import { Switch } from '@/components/ui/switch';
 import { LockIcon, PlusCircle, Pencil } from 'lucide-react';
 import { TokenParams } from '@/types/token';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { HelpCircle } from 'lucide-react';
 
 interface AuthoritiesSectionProps {
   authorities: {
@@ -61,7 +63,17 @@ const TokenAuthoritiesSection: React.FC<AuthoritiesSectionProps> = ({
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <PlusCircle className="h-5 w-5 text-primary" />
-              <h4 className="font-medium">Mint Authority</h4>
+              <div className="flex items-center gap-2">
+                <h4 className="font-medium">Mint Authority</h4>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <HelpCircle className="h-4 w-4 text-muted-foreground" />
+                  </TooltipTrigger>
+                  <TooltipContent side="top" className="max-w-80">
+                    <p>When enabled, allows creating more tokens after the initial supply</p>
+                  </TooltipContent>
+                </Tooltip>
+              </div>
             </div>
             <Switch 
               checked={authorities.mint === true}
@@ -69,7 +81,7 @@ const TokenAuthoritiesSection: React.FC<AuthoritiesSectionProps> = ({
             />
           </div>
           <p className="text-sm text-muted-foreground">
-            Allows you to mint more supply of your token
+            Makes your token mintable - allows creating more tokens later
           </p>
           {authorities.mint === false && (
             <div className="absolute top-2 right-2 text-primary font-medium text-sm">

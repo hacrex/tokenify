@@ -9,10 +9,9 @@ export const initialTokenState = {
     symbol: '',
     description: '',
     supply: '1000000',
-    decimals: 9,
+    decimals: 9, // Default to 9 decimals (Solana standard)
     logo: null,
     website: '',
-    mintable: true, // Default to true (can be minted more)
     socials: {
       twitter: '',
       telegram: '',

@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { WizardStepProps } from '@/components/TokenCreationWizard';
 import { Button } from '@/components/ui/button';
@@ -36,8 +35,7 @@ const ConnectWalletStep: React.FC<WizardStepProps> = ({
       console.error('Wallet disconnection error:', error);
       toast({
         title: "Disconnection Failed",
-        description: "Could not disconnect wallet. Please try again.",
-        variant: "destructive"
+        description: "Could not disconnect wallet. Please try again."
       });
     }
   };

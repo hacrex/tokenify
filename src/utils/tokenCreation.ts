@@ -1,4 +1,3 @@
-
 import { Connection, PublicKey } from '@solana/web3.js';
 import { createSolanaToken } from './token/createToken';
 import { createTokenMetadata } from '@/utils/tokenMetadata';
@@ -17,7 +16,7 @@ export const setupTokenMetadata = async (
     logo?: string | null;
     description?: string;
     website?: string;
-    metadataUri?: string; // Added to accept a pre-uploaded URI
+    metadataUri?: string;
     socials?: {
       twitter?: string;
       telegram?: string;
@@ -28,9 +27,20 @@ export const setupTokenMetadata = async (
   mintAddress: string
 ) => {
   try {
+    if (!connection || !wallet || !mintAddress) {
+      throw new Error('Missing required parameters for metadata setup');
+    }
+
     console.log('Setting up token metadata for mint:', mintAddress);
     
-    // If we already have a metadata URI (uploaded to Pinata), use it directly
+    // Validate mint address
+    try {
+      new PublicKey(mintAddress);
+    } catch (err) {
+      throw new Error('Invalid mint address');
+    }
+    
+    // If we already have a metadata URI, use it directly
     let metadataUri = tokenParams.metadataUri;
     
     // Create on-chain metadata
@@ -40,10 +50,10 @@ export const setupTokenMetadata = async (
         connection,
         wallet,
         mintAddress,
-        metadataUri || '', // URI should be provided
+        metadataUri || '',
         tokenParams.name,
         tokenParams.symbol,
-        0 // No royalties for fungible tokens
+        0
       );
       
       console.log('On-chain metadata created at address:', metadataAddress);
@@ -55,8 +65,6 @@ export const setupTokenMetadata = async (
     } catch (metadataError) {
       console.error('Error creating on-chain metadata:', metadataError);
       
-      // Even if on-chain metadata fails, return the metadata URI
-      // so applications can still use it
       return {
         metadataUri,
         metadataAddress: null,

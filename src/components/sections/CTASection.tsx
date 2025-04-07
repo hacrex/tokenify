@@ -1,10 +1,13 @@
+
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+
 const CTASection: React.FC = () => {
-  return <section className="py-24 px-6 bg-muted/30">
+  return (
+    <section className="py-24 px-6 bg-muted/30">
       <div className="max-w-7xl mx-auto">
         <div className="relative rounded-3xl overflow-hidden">
           {/* Background gradient */}
@@ -55,20 +58,22 @@ const CTASection: React.FC = () => {
           }} viewport={{
             once: true
           }} className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Button asChild size="lg" className="bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 button-glow">
+              <Button asChild className="bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 button-glow">
                 <Link to="/create">
                   Create Your Token
                   <ArrowRight className="ml-2 w-4 h-4" />
                 </Link>
               </Button>
               
-              <Button variant="outline" size="lg" className="border-border/60 hover:bg-muted transition-colors" asChild>
+              <Button variant="outline" className="border-border/60 hover:bg-muted transition-colors" asChild>
                 <a href="#">Learn More</a>
               </Button>
             </motion.div>
           </div>
         </div>
       </div>
-    </section>;
+    </section>
+  );
 };
+
 export default CTASection;

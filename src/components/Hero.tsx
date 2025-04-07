@@ -61,14 +61,14 @@ const Hero: React.FC = () => {
             <motion.p variants={itemVariants} className="text-lg md:text-xl text-muted-foreground max-w-2xl mb-8">Deploy meme coin on Solana in minutes with our intuitive platform. No technical knowledge needed—just connect your wallet and start building.</motion.p>
             
             <motion.div variants={itemVariants} className="flex flex-col sm:flex-row gap-4">
-              <Button asChild size="lg" className="bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 button-glow">
+              <Button asChild className="bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 button-glow">
                 <Link to="/create">
                   Start Creating
                   <ArrowRight className="ml-2 w-4 h-4" />
                 </Link>
               </Button>
               
-              <Button variant="outline" size="lg" className="border-border/60 hover:bg-muted transition-colors" asChild>
+              <Button variant="outline" className="border-border/60 hover:bg-muted transition-colors" asChild>
                 <a href="https://raydium.io/liquidity-pools/?tab=standard" target="_blank" rel="noopener noreferrer">
                   Create Liquidity
                   <ExternalLink className="ml-2 w-4 h-4" />

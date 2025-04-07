@@ -1,12 +1,13 @@
 
 import React, { forwardRef, ReactNode } from 'react';
-import { Label as RadixLabel } from '@/components/ui/label';
-import { TooltipTrigger as RadixTooltipTrigger } from '@/components/ui/tooltip';
-import { SelectTrigger as RadixSelectTrigger, SelectContent as RadixSelectContent, SelectItem as RadixSelectItem } from '@/components/ui/select';
+import { Label } from "@/components/ui/label";
+import { TooltipTrigger } from "@/components/ui/tooltip";
+import { SelectTrigger, SelectContent, SelectItem } from "@/components/ui/select";
+import { cn } from '@/lib/utils';
 
 // Custom Label component that accepts children
 export interface CustomLabelProps {
-  children: ReactNode;
+  children?: ReactNode;
   htmlFor?: string;
   className?: string;
 }
@@ -14,9 +15,9 @@ export interface CustomLabelProps {
 export const CustomLabel = forwardRef<HTMLLabelElement, CustomLabelProps>(
   ({ children, htmlFor, className }, ref) => {
     return (
-      <RadixLabel ref={ref} htmlFor={htmlFor} className={className}>
+      <Label ref={ref} htmlFor={htmlFor} className={className}>
         {children}
-      </RadixLabel>
+      </Label>
     );
   }
 );
@@ -24,7 +25,7 @@ CustomLabel.displayName = "CustomLabel";
 
 // Custom TooltipTrigger that accepts children
 export interface CustomTooltipTriggerProps {
-  children: ReactNode;
+  children?: ReactNode;
   asChild?: boolean;
   className?: string;
 }
@@ -32,9 +33,9 @@ export interface CustomTooltipTriggerProps {
 export const CustomTooltipTrigger = forwardRef<HTMLButtonElement, CustomTooltipTriggerProps>(
   ({ children, asChild, className }, ref) => {
     return (
-      <RadixTooltipTrigger ref={ref} asChild={asChild} className={className}>
+      <TooltipTrigger ref={ref} asChild={asChild} className={className}>
         {children}
-      </RadixTooltipTrigger>
+      </TooltipTrigger>
     );
   }
 );
@@ -42,16 +43,16 @@ CustomTooltipTrigger.displayName = "CustomTooltipTrigger";
 
 // Custom SelectTrigger that accepts children
 export interface CustomSelectTriggerProps {
-  children: ReactNode;
+  children?: ReactNode;
   className?: string;
 }
 
 export const CustomSelectTrigger = forwardRef<HTMLButtonElement, CustomSelectTriggerProps>(
   ({ children, className }, ref) => {
     return (
-      <RadixSelectTrigger ref={ref} className={className}>
+      <SelectTrigger ref={ref} className={className}>
         {children}
-      </RadixSelectTrigger>
+      </SelectTrigger>
     );
   }
 );
@@ -59,7 +60,7 @@ CustomSelectTrigger.displayName = "CustomSelectTrigger";
 
 // Custom SelectContent that accepts children
 export interface CustomSelectContentProps {
-  children: ReactNode;
+  children?: ReactNode;
   position?: "item-aligned" | "popper";
   className?: string;
 }
@@ -67,9 +68,9 @@ export interface CustomSelectContentProps {
 export const CustomSelectContent = forwardRef<HTMLDivElement, CustomSelectContentProps>(
   ({ children, position = "popper", className }, ref) => {
     return (
-      <RadixSelectContent ref={ref} position={position} className={className}>
+      <SelectContent ref={ref} position={position} className={className}>
         {children}
-      </RadixSelectContent>
+      </SelectContent>
     );
   }
 );
@@ -77,7 +78,7 @@ CustomSelectContent.displayName = "CustomSelectContent";
 
 // Custom SelectItem that accepts children
 export interface CustomSelectItemProps {
-  children: ReactNode;
+  children?: ReactNode;
   value: string;
   disabled?: boolean;
   className?: string;
@@ -86,9 +87,9 @@ export interface CustomSelectItemProps {
 export const CustomSelectItem = forwardRef<HTMLDivElement, CustomSelectItemProps>(
   ({ children, value, disabled, className }, ref) => {
     return (
-      <RadixSelectItem ref={ref} value={value} disabled={disabled} className={className}>
+      <SelectItem ref={ref} value={value} disabled={disabled} className={className}>
         {children}
-      </RadixSelectItem>
+      </SelectItem>
     );
   }
 );

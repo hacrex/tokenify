@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { WizardStepProps } from '@/components/TokenCreationWizard';
 import { CheckCircle2, ExternalLink, Copy, Share } from 'lucide-react';
@@ -5,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
 import { useToast } from '@/hooks/use-toast';
 import { Link } from 'react-router-dom';
+import { getExplorerUrl, getNetworkDisplayName } from '@/utils/network';
 
 interface ConfirmationStepProps extends WizardStepProps {
   txnHash: string | null;
@@ -19,6 +21,7 @@ const ConfirmationStep: React.FC<ConfirmationStepProps> = ({
   const { toast } = useToast();
   const [isCopied, setIsCopied] = React.useState(false);
   const [isMintCopied, setIsMintCopied] = React.useState(false);
+  const networkName = getNetworkDisplayName();
   
   const formatLargeNumber = (value: string | number): string => {
     const num = Number(value);
@@ -64,12 +67,16 @@ const ConfirmationStep: React.FC<ConfirmationStepProps> = ({
   };
   
   const viewOnExplorer = () => {
-    window.open(`https://explorer.solana.com/tx/${txnHash}?cluster=devnet`, '_blank');
+    if (txnHash) {
+      const explorerUrl = getExplorerUrl('tx', txnHash);
+      window.open(explorerUrl, '_blank');
+    }
   };
   
   const viewTokenOnExplorer = () => {
     if (mintAddress) {
-      window.open(`https://explorer.solana.com/address/${mintAddress}?cluster=devnet`, '_blank');
+      const explorerUrl = getExplorerUrl('address', mintAddress);
+      window.open(explorerUrl, '_blank');
     }
   };
   
@@ -86,7 +93,7 @@ const ConfirmationStep: React.FC<ConfirmationStepProps> = ({
         </div>
         <h3 className="text-2xl font-bold mb-2 text-center">Token Created Successfully!</h3>
         <p className="text-muted-foreground text-center">
-          Your token <span className="font-medium">{tokenParams.name} ({tokenParams.symbol})</span> has been created with a total supply of {formatLargeNumber(tokenParams.supply)}.
+          Your token <span className="font-medium">{tokenParams.name} ({tokenParams.symbol})</span> has been created on {networkName} with a total supply of {formatLargeNumber(tokenParams.supply)}.
         </p>
       </motion.div>
       
@@ -169,6 +176,10 @@ const ConfirmationStep: React.FC<ConfirmationStepProps> = ({
             <div className="text-sm">Decimals:</div>
             <div className="font-medium text-sm">{tokenParams.decimals}</div>
           </div>
+          <div className="flex justify-between">
+            <div className="text-sm">Network:</div>
+            <div className="font-medium text-sm">{networkName}</div>
+          </div>
         </div>
       </div>
       
@@ -180,10 +191,10 @@ const ConfirmationStep: React.FC<ConfirmationStepProps> = ({
             if (navigator.share) {
               navigator.share({
                 title: `My ${tokenParams.name} Token`,
-                text: `Check out my new token ${tokenParams.name} (${tokenParams.symbol}) on Solana!`,
+                text: `Check out my new token ${tokenParams.name} (${tokenParams.symbol}) on Solana ${networkName}!`,
                 url: mintAddress 
-                  ? `https://explorer.solana.com/address/${mintAddress}?cluster=devnet`
-                  : `https://explorer.solana.com/tx/${txnHash}?cluster=devnet`,
+                  ? getExplorerUrl('address', mintAddress)
+                  : (txnHash ? getExplorerUrl('tx', txnHash) : window.location.href),
               }).catch((error) => console.log('Error sharing', error));
             } else {
               copyTxnHash();
