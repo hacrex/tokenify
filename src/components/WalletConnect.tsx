@@ -33,7 +33,6 @@ const WalletConnect: React.FC<WalletConnectProps> = ({ onConnect }) => {
             onClick={toggleDropdown}
           />
           
-<<<<<<< HEAD
           {isDropdownOpen && walletAddress && (
             <div className="absolute right-0 mt-2 w-56 rounded-md shadow-lg bg-popover border border-border z-50">
               <WalletDropdown 
@@ -43,10 +42,6 @@ const WalletConnect: React.FC<WalletConnectProps> = ({ onConnect }) => {
             </div>
           )}
         </div>
-=======
-          {walletAddress && <WalletDropdown />}
-        </>
->>>>>>> 5deb623c4b73e808a410912c9b5625fcc4636ab9
       ) : (
         <WalletButton onClick={handleConnectClick} />
       )}
