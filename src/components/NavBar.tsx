@@ -43,6 +43,10 @@ const NavBar: React.FC = () => {
     to: 'https://raydium.io/liquidity-pools/?tab=standard',
     label: 'Create Liquidity',
     external: true
+  }, {
+    to: 'https://raydium.io/portfolio/?position_tab=standard',
+    label: 'Manage Liquidity',
+    external: true
   }];
   return <header className="border-b border-border/10 px-0 py-[11px]">
       <div className="container mx-auto flex items-center justify-between px-0">
