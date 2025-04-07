@@ -1,12 +1,12 @@
 
 import { toast as sonnerToast } from "sonner";
 
-// Define proper props interface matching Sonner's expectations
+// Define toast props interface compatible with Sonner
 export type ToastProps = {
   title?: string;
   description?: string;
   variant?: "default" | "destructive" | "success";
-  // Allow other props from sonner to be passed through
+  // Allow any other properties from sonner
   [key: string]: any;
 };
 

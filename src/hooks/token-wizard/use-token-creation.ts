@@ -22,18 +22,23 @@ export const useTokenCreation = () => {
       toast({
         title: "Error",
         description: "Please connect a wallet first",
-        variant: "destructive",
+        variant: "destructive"
       });
       return;
     }
     
-    // Validate and ensure decimals is within proper range
-    const decimals = Math.min(Math.max(tokenParams.decimals || 0, 0), 9);
-    if (decimals !== tokenParams.decimals) {
+    // Always ensure decimals is within the valid range (0-9)
+    const adjustedParams = {
+      ...tokenParams,
+      decimals: Math.min(Math.max(tokenParams.decimals || 0, 0), 9)
+    };
+    
+    // Skip validation warning if it's already fixed
+    if (adjustedParams.decimals !== tokenParams.decimals) {
       toast({
         title: "Invalid Decimals",
         description: "Token decimals must be between 0 and 9",
-        variant: "destructive",
+        variant: "destructive"
       });
       return;
     }
@@ -50,7 +55,7 @@ export const useTokenCreation = () => {
     try {
       toast({
         title: "Processing Transaction",
-        description: `Creating your token on Solana blockchain${fee > 0.001 ? ` with ${fee.toFixed(3)} SOL fee` : ''}...`,
+        description: `Creating your token on Solana blockchain${fee > 0.001 ? ` with ${fee.toFixed(3)} SOL fee` : ''}`
       });
       
       console.log('Starting token creation process with params:', {
@@ -93,7 +98,7 @@ export const useTokenCreation = () => {
         publicKey,
         sendTransaction,
         {
-          ...tokenParams,
+          ...adjustedParams,
           metadataUri  // Pass the already uploaded URI
         }
       );
@@ -109,7 +114,7 @@ export const useTokenCreation = () => {
       
       toast({
         title: "Token Created",
-        description: `Your token ${tokenParams.symbol} has been created on Solana.`,
+        description: `Your token ${tokenParams.symbol} has been created on Solana.`
       });
       
     } catch (error) {
@@ -122,19 +127,19 @@ export const useTokenCreation = () => {
         toast({
           title: "Transaction Expired",
           description: "The transaction took too long to confirm. Please try again and ensure your wallet is responsive.",
-          variant: "destructive",
+          variant: "destructive"
         });
       } else if (errorMessage.includes('insufficient funds')) {
         toast({
           title: "Insufficient Funds",
           description: `You don't have enough SOL in your wallet. You need at least ${fee.toFixed(3)} SOL for this transaction.`,
-          variant: "destructive",
+          variant: "destructive"
         });
       } else {
         toast({
           title: "Transaction Failed",
           description: `There was an error creating your token: ${errorMessage.substring(0, 100)}...`,
-          variant: "destructive",
+          variant: "destructive"
         });
       }
     } finally {
