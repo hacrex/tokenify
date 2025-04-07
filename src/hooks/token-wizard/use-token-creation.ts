@@ -27,21 +27,14 @@ export const useTokenCreation = () => {
       return;
     }
     
-    // Always ensure decimals is within the valid range (0-9)
-    const adjustedParams = {
-      ...tokenParams,
-      decimals: Math.min(Math.max(tokenParams.decimals || 0, 0), 9)
-    };
+    // Simple fix: ensure decimals is a valid number between 0-9
+    const decimals = Math.max(0, Math.min(9, tokenParams.decimals || 9));
     
-    // Skip validation warning if it's already fixed
-    if (adjustedParams.decimals !== tokenParams.decimals) {
-      toast({
-        title: "Invalid Decimals",
-        description: "Token decimals must be between 0 and 9",
-        variant: "destructive"
-      });
-      return;
-    }
+    // Create a clean version of the token params with validated decimals
+    const cleanParams = {
+      ...tokenParams,
+      decimals
+    };
     
     // Calculate fees based on authority removals
     let fee = 0.001; // Base fee
@@ -59,29 +52,29 @@ export const useTokenCreation = () => {
       });
       
       console.log('Starting token creation process with params:', {
-        name: tokenParams.name,
-        symbol: tokenParams.symbol,
-        supply: tokenParams.supply,
-        decimals: tokenParams.decimals,
-        authorities: tokenParams.authorities
+        name: cleanParams.name,
+        symbol: cleanParams.symbol,
+        supply: cleanParams.supply,
+        decimals: cleanParams.decimals,
+        authorities: cleanParams.authorities
       });
       
       // First upload metadata to Pinata IPFS if needed
       let metadataUri = '';
-      if (tokenParams.name && (tokenParams.description || tokenParams.logo || tokenParams.website || tokenParams.socials)) {
+      if (cleanParams.name && (cleanParams.description || cleanParams.logo || cleanParams.website || cleanParams.socials)) {
         try {
           setMetadataStatus('pending');
           metadataUri = await prepareAndUploadMetadata(
-            tokenParams.name,
-            tokenParams.symbol,
-            tokenParams.description || '',
-            tokenParams.logo,
+            cleanParams.name,
+            cleanParams.symbol,
+            cleanParams.description || '',
+            cleanParams.logo,
             {
-              website: tokenParams.website,
-              twitter: tokenParams.socials?.twitter,
-              telegram: tokenParams.socials?.telegram,
-              discord: tokenParams.socials?.discord,
-              medium: tokenParams.socials?.medium
+              website: cleanParams.website,
+              twitter: cleanParams.socials?.twitter,
+              telegram: cleanParams.socials?.telegram,
+              discord: cleanParams.socials?.discord,
+              medium: cleanParams.socials?.medium
             }
           );
           console.log('Metadata uploaded to Pinata with URI:', metadataUri);
@@ -98,7 +91,7 @@ export const useTokenCreation = () => {
         publicKey,
         sendTransaction,
         {
-          ...adjustedParams,
+          ...cleanParams,
           metadataUri  // Pass the already uploaded URI
         }
       );
@@ -114,7 +107,7 @@ export const useTokenCreation = () => {
       
       toast({
         title: "Token Created",
-        description: `Your token ${tokenParams.symbol} has been created on Solana.`
+        description: `Your token ${cleanParams.symbol} has been created on Solana.`
       });
       
     } catch (error) {

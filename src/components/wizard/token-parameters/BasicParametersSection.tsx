@@ -47,59 +47,49 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
 }) => {
   const [supplyValue, setSupplyValue] = useState<number>(tokenParams.supply ? Number(tokenParams.supply) : 10_000_000);
   
-  // Ensure decimals is always initialized with a valid value between 0-9
-  const [decimalsValue, setDecimalsValue] = useState<number>(
-    Math.min(Math.max(tokenParams.decimals || 9, 0), 9)
-  );
+  // Always use a valid decimals value (default to 9 if not provided)
+  const [decimalsValue, setDecimalsValue] = useState<number>(9);
   
+  // Initialize with proper values from props or defaults
   useEffect(() => {
-    // Update token params when supply changes
-    updateTokenParams({ supply: String(supplyValue) });
-  }, [supplyValue, updateTokenParams]);
-  
-  useEffect(() => {
-    // Make sure decimals is valid on component mount
-    if (tokenParams.decimals === undefined || tokenParams.decimals < 0 || tokenParams.decimals > 9) {
-      const validDecimals = Math.min(Math.max(tokenParams.decimals || 9, 0), 9);
+    // Update supply from props if available
+    if (tokenParams.supply) {
+      setSupplyValue(Number(tokenParams.supply));
+    }
+    
+    // Always ensure decimals is between 0-9
+    const validDecimals = Math.min(Math.max(tokenParams.decimals || 9, 0), 9);
+    setDecimalsValue(validDecimals);
+    
+    // Update token params with valid decimals if needed
+    if (validDecimals !== tokenParams.decimals) {
       updateTokenParams({ decimals: validDecimals });
-      setDecimalsValue(validDecimals);
     }
   }, []);
   
   const handleLocalSupplyChange = (value: number[]) => {
     setSupplyValue(value[0]);
-    if (handleSliderChange) {
-      handleSliderChange(value);
-    }
+    updateTokenParams({ supply: String(value[0]) });
   };
   
   const handleSupplyInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = parseInt(e.target.value);
     if (!isNaN(value) && value >= 0) {
       setSupplyValue(value);
+      updateTokenParams({ supply: String(value) });
     }
   };
   
   const handlePresetClick = (value: number) => {
     setSupplyValue(value);
-    if (handleSliderChange) {
-      handleSliderChange([value]);
-    }
+    updateTokenParams({ supply: String(value) });
   };
   
-  // Ensure decimals are always within valid range (0-9)
   const handleDecimalsChange = (value: number[]) => {
-    // Clamp the value between 0 and 9
-    const clampedValue = Math.min(Math.max(value[0], 0), 9);
-    setDecimalsValue(clampedValue);
-    
-    // Update token params with the clamped value
-    updateTokenParams({ decimals: clampedValue });
-    
-    // Call the passed handler if it exists
-    if (handleSliderChange) {
-      handleSliderChange([clampedValue]);
-    }
+    // Ensure value is between 0-9
+    const decimal = Math.min(Math.max(value[0], 0), 9);
+    setDecimalsValue(decimal);
+    updateTokenParams({ decimals: decimal });
   };
   
   return (
