@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { WizardStepProps } from '@/components/TokenCreationWizard';
-import { CheckCircle2, ExternalLink, Copy, Share } from 'lucide-react';
+import { CheckCircle2, ExternalLink, Copy, Share, Loader2, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
 import { useToast } from '@/hooks/use-toast';
@@ -11,12 +11,20 @@ import { getExplorerUrl, getNetworkDisplayName } from '@/utils/network';
 interface ConfirmationStepProps extends WizardStepProps {
   txnHash: string | null;
   mintAddress?: string | null;
+  transactionStatus?: 'pending' | 'success' | 'error' | null;
+  metadataStatus?: 'pending' | 'success' | 'error' | null;
+  errorMessage?: string | null;
+  onRetry?: () => void;
 }
 
-const ConfirmationStep: React.FC<ConfirmationStepProps> = ({ 
+const ConfirmationStep: React.FC<ConfirmationStepProps> = ({
   tokenParams,
   txnHash,
   mintAddress,
+  transactionStatus,
+  metadataStatus,
+  errorMessage,
+  onRetry,
 }) => {
   const { toast } = useToast();
   const [isCopied, setIsCopied] = React.useState(false);
@@ -80,6 +88,42 @@ const ConfirmationStep: React.FC<ConfirmationStepProps> = ({
     }
   };
   
+  // Never claim success before the chain confirms
+  if (transactionStatus === 'pending' || transactionStatus === null) {
+    return (
+      <div className="flex flex-col items-center justify-center py-12 text-center" role="status" aria-live="polite">
+        <Loader2 className="w-10 h-10 animate-spin text-primary mb-4" />
+        <h3 className="text-xl font-semibold mb-2">
+          {metadataStatus === 'pending' ? 'Uploading your logo and metadata...' : 'Waiting for confirmation...'}
+        </h3>
+        <p className="text-muted-foreground max-w-md">
+          {metadataStatus === 'pending'
+            ? 'This takes a few seconds. Your wallet will ask you to approve the transaction next.'
+            : 'Approve the transaction in your wallet, then wait for the network to confirm it. Please keep this tab open.'}
+        </p>
+      </div>
+    );
+  }
+
+  if (transactionStatus === 'error') {
+    return (
+      <div className="flex flex-col items-center justify-center py-8 text-center" role="alert">
+        <div className="w-16 h-16 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center mb-4">
+          <AlertTriangle className="w-8 h-8 text-red-500" />
+        </div>
+        <h3 className="text-2xl font-bold mb-2">Token was not created</h3>
+        <p className="text-muted-foreground max-w-md mb-6">
+          {errorMessage || 'Something went wrong. Nothing was created.'}
+        </p>
+        {onRetry && (
+          <Button onClick={onRetry} className="px-8">
+            Back to review
+          </Button>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div>
       <motion.div
@@ -206,7 +250,7 @@ const ConfirmationStep: React.FC<ConfirmationStepProps> = ({
         </Button>
         
         <Button className="flex-1" asChild>
-          <Link to="/dashboard">
+          <Link to={mintAddress ? `/token/${mintAddress}` : '/token'}>
             Manage Token
           </Link>
         </Button>

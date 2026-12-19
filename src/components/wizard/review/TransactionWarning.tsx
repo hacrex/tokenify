@@ -2,39 +2,38 @@
 import React from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { TokenParams } from '@/types/token';
+import { APPROX_RENT_AND_NETWORK_SOL, getFeeBreakdown } from '@/utils/token/feeCalculation';
 
 interface TransactionWarningProps {
   tokenParams?: TokenParams;
 }
 
-const TransactionWarning: React.FC<TransactionWarningProps> = ({
-  tokenParams
-}) => {
-  const calculateFee = (): string => {
-    if (!tokenParams) return "0";
-    let fee = 0;
-    // Base fee for token creation
-    fee += 0.001;
+const TransactionWarning: React.FC<TransactionWarningProps> = ({ tokenParams }) => {
+  const fees = getFeeBreakdown(tokenParams?.authorities);
 
-    // Authority revocation fees
-    if (!tokenParams.authorities?.freeze) fee += 0.1;
-    if (!tokenParams.authorities?.mint) fee += 0.1;
-    if (!tokenParams.authorities?.update) fee += 0.1;
-    return fee.toFixed(3);
-  };
-  
-  const feeAmount = calculateFee();
-  const feeNumber = parseFloat(feeAmount);
-  
   return (
     <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-4 flex items-start">
       <AlertTriangle className="w-5 h-5 text-yellow-500 mr-3 mt-0.5 flex-shrink-0" />
-      <div>
+      <div className="w-full">
         <p className="font-medium">Important: Transaction Fee Required</p>
         <p className="text-sm text-muted-foreground">
-          Creating a token on Solana requires a small network fee (paid in SOL) from your connected wallet.
-          {feeNumber > 0.001 && <> Plus an additional {feeAmount} SOL for authority revocation.</>}
+          Creating a token on Solana needs roughly {APPROX_RENT_AND_NETWORK_SOL} SOL for account rent and
+          network fees. Your wallet shows the exact amount before you sign.
         </p>
+        {fees.lines.length > 0 && (
+          <ul className="mt-2 text-sm space-y-1">
+            {fees.lines.map((line) => (
+              <li key={line.key} className="flex justify-between">
+                <span>{line.label}</span>
+                <span className="font-medium">{line.sol.toFixed(1)} SOL</span>
+              </li>
+            ))}
+            <li className="flex justify-between border-t border-yellow-500/30 pt-1 font-medium">
+              <span>MemeByte fee total</span>
+              <span>{fees.totalSol.toFixed(1)} SOL</span>
+            </li>
+          </ul>
+        )}
       </div>
     </div>
   );

@@ -1,75 +1,69 @@
 
 /**
- * Utility to patch the util.inherits function in libraries
- * This addresses the "Cannot set property inherits of #<Object> which has only a getter" error
+ * Browser shim for Node's util.inherits, which some wallet and crypto dependencies expect.
+ * Addresses the "Cannot set property inherits of #<Object> which has only a getter" error.
+ *
+ * NOTE: this was originally added for the legacy @metaplex-foundation/js + bundlr stack, which
+ * has been removed. It is kept as harmless insurance and is a candidate for deletion once the
+ * app has been smoke-tested in a browser without it.
  */
+
+type Constructor = { prototype?: object | null; super_?: unknown };
+type UtilLike = Record<string, unknown> & { inherits?: unknown };
+
+declare global {
+  interface Window {
+    customInherits?: typeof customInherits;
+    util?: UtilLike;
+    customUtil?: UtilLike;
+  }
+}
 
 // Ensure process is defined
 if (typeof window !== 'undefined' && (!window.process || !window.process.env)) {
-  console.log('Setting empty process in patchInherits.ts');
-  window.process = window.process || { env: {} } as any;
+  window.process = window.process || ({ env: {} } as unknown as NodeJS.Process);
 }
 
 // Our custom inherits function that works properly
-export function customInherits(ctor: any, superCtor: any): void {
+export function customInherits(ctor: Constructor | null | undefined, superCtor?: Constructor | null): void {
   if (ctor === undefined || ctor === null) {
     throw new TypeError('The constructor to "inherits" must not be null or undefined');
   }
-  
+
   // If superCtor is undefined, create a placeholder
-  if (!superCtor) {
-    console.warn('customInherits received undefined superCtor - creating placeholder');
-    superCtor = function(){};
-    superCtor.prototype = Object.create(null);
+  const parent: Constructor = superCtor || (function () {} as unknown as Constructor);
+
+  // If the parent has no prototype, create an empty one
+  if (!parent.prototype) {
+    parent.prototype = Object.create(null);
   }
-  
-  // If superCtor.prototype is undefined, create an empty object
-  if (!superCtor.prototype) {
-    console.warn('customInherits received superCtor with undefined prototype - creating placeholder');
-    superCtor.prototype = Object.create(null);
-  }
-  
-  ctor.super_ = superCtor;
-  Object.setPrototypeOf(ctor.prototype, superCtor.prototype);
+
+  ctor.super_ = parent;
+  Object.setPrototypeOf(ctor.prototype as object, parent.prototype as object);
 }
 
 // Function to patch modules that use util.inherits
 export function patchUtilInherits(): void {
   if (typeof window === 'undefined') return;
-  
+
   // Store our custom inherits function globally so it can be accessed everywhere
   window.customInherits = customInherits;
-  
-  console.log('Patching util.inherits');
-  
-  // Create a proxy to intercept attempts to use util.inherits
-  if (typeof window.require === 'function') {
-    // This is a complex operation that might not always work,
-    // but it's one approach to intercept require calls for 'util'
-    const originalRequire = window.require;
-    window.require = function(path: string) {
+
+  const win = window as Window & { require?: (id: string) => UtilLike };
+  if (typeof win.require === 'function') {
+    const originalRequire = win.require;
+    win.require = (path: string) => {
       const result = originalRequire(path);
-      if (path === 'util' && result) {
-        // Replace the inherits function
-        console.log('Intercepted require for util, patching inherits');
-        if (typeof result.inherits === 'function') {
-          result.inherits = customInherits;
-        }
+      if (path === 'util' && result && typeof result.inherits === 'function') {
+        result.inherits = customInherits;
       }
       return result;
-    } as any; // Using 'any' to avoid the TypeScript error
+    };
   }
-  
-  // For ES modules, we need a different approach
-  // This is more speculative and may need adjustment
+
   if (window.util) {
-    console.log('Attempting to patch window.util');
     try {
-      // Create a wrapper object with our custom inherits
-      const utilWrapper = Object.assign({}, window.util, { inherits: customInherits });
-      
-      // Try to make libraries use our wrapper
-      window.customUtil = utilWrapper;
+      window.customUtil = Object.assign({}, window.util, { inherits: customInherits });
     } catch (err) {
       console.error('Error patching util:', err);
     }

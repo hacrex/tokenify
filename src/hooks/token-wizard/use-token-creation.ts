@@ -1,141 +1,122 @@
 
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useWallet, useConnection } from '@solana/wallet-adapter-react';
 import { TokenParams } from '@/types/token';
-import { createSolanaToken, setupTokenMetadata } from '@/utils/tokenCreation';
+import { createSolanaToken } from '@/utils/token/createToken';
 import { prepareAndUploadMetadata } from '@/utils/storage';
+import { APPROX_RENT_AND_NETWORK_SOL, getFeeBreakdown } from '@/utils/token/feeCalculation';
+
+type Status = 'pending' | 'success' | 'error' | null;
+
+// Turn low-level errors into messages a creator can act on
+const friendlyError = (error: unknown, requiredSol: number): string => {
+  const message = error instanceof Error ? error.message : String(error);
+  const lower = message.toLowerCase();
+
+  if (lower.includes('user rejected') || lower.includes('rejected the request') || lower.includes('declined')) {
+    return 'You cancelled the transaction in your wallet. Nothing was created and you were not charged.';
+  }
+  if (lower.includes('expired') || lower.includes('block height exceeded')) {
+    return 'The transaction expired before it was confirmed. Nothing was charged. Please try again.';
+  }
+  if (lower.includes('insufficient') || lower.includes('0x1')) {
+    return `Not enough SOL in your wallet. You need roughly ${requiredSol.toFixed(2)} SOL for this token.`;
+  }
+  return message;
+};
 
 export const useTokenCreation = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [txnHash, setTxnHash] = useState<string | null>(null);
   const [mintAddress, setMintAddress] = useState<string | null>(null);
-  const [transactionStatus, setTransactionStatus] = useState<'pending' | 'success' | 'error' | null>(null);
-  const [metadataStatus, setMetadataStatus] = useState<'pending' | 'success' | 'error' | null>(null);
-  
+  const [transactionStatus, setTransactionStatus] = useState<Status>(null);
+  const [metadataStatus, setMetadataStatus] = useState<Status>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const inFlight = useRef(false);
+
   const { toast } = useToast();
   const { connection } = useConnection();
   const { publicKey, sendTransaction } = useWallet();
-  
+
+  const reset = useCallback(() => {
+    setTxnHash(null);
+    setMintAddress(null);
+    setTransactionStatus(null);
+    setMetadataStatus(null);
+    setErrorMessage(null);
+  }, []);
+
   const handleSubmit = async (tokenParams: TokenParams) => {
+    // Block double submits (double click, re-render)
+    if (inFlight.current) return;
+
     if (!publicKey) {
-      toast({
-        title: "Error",
-        description: "Please connect a wallet first",
-        variant: "destructive"
-      });
+      setTransactionStatus('error');
+      setErrorMessage('Please connect a wallet first.');
       return;
     }
-    
-    // Simple fix: ensure decimals is a valid number between 0-9
-    const decimals = Math.max(0, Math.min(9, tokenParams.decimals || 9));
-    
-    // Create a clean version of the token params with validated decimals
-    const cleanParams = {
-      ...tokenParams,
-      decimals
-    };
-    
-    // Calculate fees based on authority removals
-    let fee = 0.001; // Base fee
-    if (!tokenParams.authorities?.freeze) fee += 0.1;
-    if (!tokenParams.authorities?.mint) fee += 0.1;
-    if (!tokenParams.authorities?.update) fee += 0.1;
-    
+
+    inFlight.current = true;
+    reset();
     setIsSubmitting(true);
     setTransactionStatus('pending');
-    
+
+    const fees = getFeeBreakdown(tokenParams.authorities);
+    const requiredSol = fees.totalSol + APPROX_RENT_AND_NETWORK_SOL;
+
     try {
-      toast({
-        title: "Processing Transaction",
-        description: `Creating your token on Solana blockchain${fee > 0.001 ? ` with ${fee.toFixed(3)} SOL fee` : ''}`
-      });
-      
-      console.log('Starting token creation process with params:', {
-        name: cleanParams.name,
-        symbol: cleanParams.symbol,
-        supply: cleanParams.supply,
-        decimals: cleanParams.decimals,
-        authorities: cleanParams.authorities
-      });
-      
-      // First upload metadata to Pinata IPFS if needed
+      // Step 1: upload metadata. If this fails we STOP, so the user never pays for a token
+      // that shows up as "Unknown token" in wallets.
       let metadataUri = '';
-      if (cleanParams.name && (cleanParams.description || cleanParams.logo || cleanParams.website || cleanParams.socials)) {
+      const hasMetadata = Boolean(
+        tokenParams.description || tokenParams.logo || tokenParams.website || tokenParams.socials
+      );
+      if (hasMetadata) {
+        setMetadataStatus('pending');
         try {
-          setMetadataStatus('pending');
           metadataUri = await prepareAndUploadMetadata(
-            cleanParams.name,
-            cleanParams.symbol,
-            cleanParams.description || '',
-            cleanParams.logo,
+            tokenParams.name,
+            tokenParams.symbol,
+            tokenParams.description || '',
+            tokenParams.logo ?? null,
             {
-              website: cleanParams.website,
-              twitter: cleanParams.socials?.twitter,
-              telegram: cleanParams.socials?.telegram,
-              discord: cleanParams.socials?.discord,
-              medium: cleanParams.socials?.medium
+              website: tokenParams.website,
+              twitter: tokenParams.socials?.twitter,
+              telegram: tokenParams.socials?.telegram,
+              discord: tokenParams.socials?.discord,
+              medium: tokenParams.socials?.medium,
             }
           );
-          console.log('Metadata uploaded to Pinata with URI:', metadataUri);
           setMetadataStatus('success');
-        } catch (error) {
-          console.warn('Error uploading metadata, will continue without it:', error);
+        } catch (uploadError) {
           setMetadataStatus('error');
+          const reason = uploadError instanceof Error ? uploadError.message : 'unknown error';
+          throw new Error(
+            `Could not upload your logo and metadata (${reason}). Nothing was created and you were not charged. Please try again.`
+          );
         }
       }
-      
-      // Create the token with proper error handling and include the metadata URI
-      const { mintAddress: newMintAddress, txHash } = await createSolanaToken(
-        connection,
-        publicKey,
-        sendTransaction,
-        {
-          ...cleanParams,
-          metadataUri  // Pass the already uploaded URI
-        }
-      );
-      
-      console.log('Token created successfully!', {
-        mintAddress: newMintAddress,
-        txHash: txHash
+
+      // Step 2: create the token (one wallet approval)
+      const result = await createSolanaToken(connection, publicKey, sendTransaction, {
+        ...tokenParams,
+        metadataUri,
       });
-      
-      setMintAddress(newMintAddress);
-      setTxnHash(txHash);
+
+      setMintAddress(result.mintAddress);
+      setTxnHash(result.txHash);
       setTransactionStatus('success');
-      
       toast({
-        title: "Token Created",
-        description: `Your token ${cleanParams.symbol} has been created on Solana.`
+        title: 'Token Created',
+        description: `Your token ${tokenParams.symbol} has been created on Solana.`,
       });
-      
     } catch (error) {
-      console.error("Token creation error:", error);
+      console.error('Token creation error:', error);
       setTransactionStatus('error');
-      
-      // Check if it's a transaction expiration error
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-      if (errorMessage.includes('expired') || errorMessage.includes('block height exceeded')) {
-        toast({
-          title: "Transaction Expired",
-          description: "The transaction took too long to confirm. Please try again and ensure your wallet is responsive.",
-          variant: "destructive"
-        });
-      } else if (errorMessage.includes('insufficient funds')) {
-        toast({
-          title: "Insufficient Funds",
-          description: `You don't have enough SOL in your wallet. You need at least ${fee.toFixed(3)} SOL for this transaction.`,
-          variant: "destructive"
-        });
-      } else {
-        toast({
-          title: "Transaction Failed",
-          description: `There was an error creating your token: ${errorMessage.substring(0, 100)}...`,
-          variant: "destructive"
-        });
-      }
+      setErrorMessage(friendlyError(error, requiredSol));
     } finally {
+      inFlight.current = false;
       setIsSubmitting(false);
     }
   };
@@ -146,6 +127,8 @@ export const useTokenCreation = () => {
     mintAddress,
     transactionStatus,
     metadataStatus,
+    errorMessage,
     handleSubmit,
+    reset,
   };
 };

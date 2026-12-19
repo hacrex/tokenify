@@ -7,7 +7,7 @@ import nodePolyfills from 'rollup-plugin-polyfill-node';
 
 // Ensure process is defined globally for the build process
 if (typeof process === 'undefined' || !process.env) {
-  (global as any).process = { env: {} };
+  (globalThis as unknown as { process: { env: Record<string, string> } }).process = { env: {} };
 }
 
 // https://vitejs.dev/config/
@@ -77,7 +77,6 @@ export default defineConfig((config: ConfigEnv) => {
         'stream-browserify',
         'util',
         'events',
-        '@metaplex-foundation/js',
         '@solana/web3.js',
         '@solana/spl-token',
       ],

@@ -12,7 +12,7 @@ if (typeof window !== 'undefined') {
   
   // Create a global shim for estree-walker
   window.global.estreeWalker = {
-    walk: function(ast: any, callbacks: any) {
+    walk: function(ast: unknown, _callbacks: unknown) {
       console.warn('Using estree-walker shim implementation');
       return ast;
     }

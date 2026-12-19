@@ -1,160 +1,91 @@
 
-import axios from 'axios';
 import { TokenMetadata } from '@/types/metadata';
 
-// Base URL for Pinata API
-const PINATA_API_URL = 'https://api.pinata.cloud/pinning';
-const PINATA_GATEWAY = 'https://gateway.pinata.cloud/ipfs';
+// All uploads go through our own serverless function. The Pinata credential stays on the
+// server (PINATA_JWT in Netlify env), so nothing secret is shipped in the browser bundle.
+const PIN_ENDPOINT = '/.netlify/functions/pin';
 
-// Get Pinata API keys from environment variables
-const PINATA_API_KEY = import.meta.env.VITE_PINATA_API_KEY;
-const PINATA_API_SECRET = import.meta.env.VITE_PINATA_API_SECRET;
-
-// Function to upload an image file to IPFS via Pinata
-export async function uploadImageToPinata(file: File): Promise<string> {
-  try {
-    if (!PINATA_API_KEY || !PINATA_API_SECRET) {
-      throw new Error('Pinata API keys not configured');
-    }
-
-    const formData = new FormData();
-    formData.append('file', file);
-
-    const response = await axios.post(`${PINATA_API_URL}/pinFileToIPFS`, formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-        pinata_api_key: PINATA_API_KEY,
-        pinata_secret_api_key: PINATA_API_SECRET,
-      },
-    });
-
-    if (response.data && response.data.IpfsHash) {
-      const imageUrl = `${PINATA_GATEWAY}/${response.data.IpfsHash}`;
-      console.log('Image uploaded to IPFS:', imageUrl);
-      return imageUrl;
-    } else {
-      throw new Error('Failed to upload image to IPFS');
-    }
-  } catch (error) {
-    console.error('Error uploading image to IPFS:', error);
-    throw error;
-  }
+interface PinResponse {
+  uri: string;
+  cid: string;
+  mime?: string;
 }
 
-// Function to upload metadata JSON to IPFS via Pinata
+async function pin(payload: Record<string, unknown>): Promise<PinResponse> {
+  const response = await fetch(PIN_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+
+  let data: Partial<PinResponse> & { error?: string } = {};
+  try {
+    data = await response.json();
+  } catch {
+    // fall through to the generic error below
+  }
+
+  if (!response.ok || !data.uri) {
+    throw new Error(data.error || `Upload failed (${response.status}).`);
+  }
+  return data as PinResponse;
+}
+
+// Upload a base64 data URL image and return its public URL and mime type
+export async function uploadLogoToIPFS(
+  logoDataUrl: string,
+  tokenSymbol: string
+): Promise<{ uri: string; mime: string }> {
+  if (!logoDataUrl) throw new Error('No logo provided');
+  const result = await pin({
+    type: 'image',
+    dataUrl: logoDataUrl,
+    name: `${tokenSymbol.toLowerCase()}_logo`,
+  });
+  return { uri: result.uri, mime: result.mime || 'image/png' };
+}
+
+// Upload metadata JSON and return its public URL
 export async function uploadMetadataToPinata(metadata: TokenMetadata): Promise<string> {
-  try {
-    if (!PINATA_API_KEY || !PINATA_API_SECRET) {
-      throw new Error('Pinata API keys not configured');
-    }
-
-    // Ensure all attribute values are strings
-    if (metadata.attributes) {
-      metadata.attributes = metadata.attributes.map(attr => ({
-        trait_type: attr.trait_type,
-        value: String(attr.value)
-      }));
-    }
-
-    const response = await axios.post(`${PINATA_API_URL}/pinJSONToIPFS`, metadata, {
-      headers: {
-        'Content-Type': 'application/json',
-        pinata_api_key: PINATA_API_KEY,
-        pinata_secret_api_key: PINATA_API_SECRET,
-      },
-    });
-
-    if (response.data && response.data.IpfsHash) {
-      const metadataUrl = `${PINATA_GATEWAY}/${response.data.IpfsHash}`;
-      console.log('Metadata uploaded to IPFS:', metadataUrl);
-      return metadataUrl;
-    } else {
-      throw new Error('Failed to upload metadata to IPFS');
-    }
-  } catch (error) {
-    console.error('Error uploading metadata to IPFS:', error);
-    throw error;
-  }
+  const result = await pin({ type: 'json', metadata });
+  return result.uri;
 }
 
-// Function to convert a base64 data URI to a Blob
-export function dataURItoBlob(dataURI: string): Blob {
-  const byteString = atob(dataURI.split(',')[1]);
-  const mimeString = dataURI.split(',')[0].split(':')[1].split(';')[0];
-  
-  const ab = new ArrayBuffer(byteString.length);
-  const ia = new Uint8Array(ab);
-  
-  for (let i = 0; i < byteString.length; i++) {
-      ia[i] = byteString.charCodeAt(i);
-  }
-  
-  return new Blob([ab], { type: mimeString });
-}
-
-// Function to convert a base64 logo to a File object and upload it to IPFS
-export async function uploadLogoToIPFS(logoBase64: string, tokenSymbol: string): Promise<string> {
-  try {
-    if (!logoBase64) {
-      throw new Error('No logo provided');
-    }
-    
-    const blob = dataURItoBlob(logoBase64);
-    const file = new File([blob], `${tokenSymbol.toLowerCase()}_logo.png`, { type: 'image/png' });
-    
-    return await uploadImageToPinata(file);
-  } catch (error) {
-    console.error('Error uploading logo to IPFS:', error);
-    throw error;
-  }
-}
-
-// Function to prepare and upload token metadata to IPFS
+// Build the standard token metadata JSON (logo first) and upload both. Throws on any failure so
+// the caller can stop before the user pays for a token with missing metadata.
 export async function prepareAndUploadMetadata(
   name: string,
   symbol: string,
   description: string = '',
-  logoBase64: string | null = null,
-  links: Record<string, string> = {}
+  logoDataUrl: string | null = null,
+  links: Record<string, string | undefined> = {}
 ): Promise<string> {
-  try {
-    let imageUrl = '';
-    
-    if (logoBase64) {
-      imageUrl = await uploadLogoToIPFS(logoBase64, symbol);
-    }
-    
-    const metadata: TokenMetadata = {
-      name,
-      symbol,
-      description,
-      ...(imageUrl && { image: imageUrl }),
-      links: {
-        ...(links.website && { website: links.website }),
-        ...(links.twitter && { twitter: links.twitter }),
-        ...(links.telegram && { telegram: links.telegram }),
-        ...(links.discord && { discord: links.discord }),
-        ...(links.medium && { medium: links.medium }),
-      },
-      attributes: [
-        {
-          trait_type: 'type',
-          value: 'fungible token'
-        }
-      ],
-      properties: {
-        files: imageUrl ? [
-          {
-            uri: imageUrl,
-            type: 'image/png',
-          }
-        ] : [],
-      }
-    };
-    
-    return await uploadMetadataToPinata(metadata);
-  } catch (error) {
-    console.error('Error preparing and uploading metadata:', error);
-    throw error;
+  let imageUrl = '';
+  let imageMime = 'image/png';
+
+  if (logoDataUrl) {
+    const logo = await uploadLogoToIPFS(logoDataUrl, symbol);
+    imageUrl = logo.uri;
+    imageMime = logo.mime;
   }
+
+  const metadata: TokenMetadata = {
+    name,
+    symbol,
+    description,
+    ...(imageUrl && { image: imageUrl }),
+    links: {
+      ...(links.website && { website: links.website }),
+      ...(links.twitter && { twitter: links.twitter }),
+      ...(links.telegram && { telegram: links.telegram }),
+      ...(links.discord && { discord: links.discord }),
+      ...(links.medium && { medium: links.medium }),
+    },
+    attributes: [{ trait_type: 'type', value: 'fungible token' }],
+    properties: {
+      files: imageUrl ? [{ uri: imageUrl, type: imageMime }] : [],
+    },
+  };
+
+  return uploadMetadataToPinata(metadata);
 }

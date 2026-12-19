@@ -26,7 +26,7 @@ export interface TokenMetadata {
       cdn?: boolean;
     }[];
     category?: string;
-    [key: string]: any;
+    [key: string]: unknown;
   };
   links?: {
     website?: string;

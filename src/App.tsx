@@ -9,6 +9,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import Create from "./pages/Create";
 import NotFound from "./pages/NotFound";
+import Token from "./pages/Token";
 
 // Solana wallet adapter imports
 import { ConnectionProvider, WalletProvider } from '@solana/wallet-adapter-react';
@@ -18,8 +19,8 @@ import {
   SolflareWalletAdapter,
   // Removing BackpackWalletAdapter as it's not available in the current version
 } from '@solana/wallet-adapter-wallets';
-import { clusterApiUrl } from '@solana/web3.js';
 import { useMemo } from 'react';
+import { getRpcUrl } from '@/utils/network';
 
 // Import wallet adapter styles
 import '@solana/wallet-adapter-react-ui/styles.css';
@@ -31,8 +32,8 @@ const queryClient = new QueryClient();
 const baseUrl = import.meta.env.BASE_URL || '/';
 
 const App = () => {
-  // Set up Solana network connection (devnet)
-  const endpoint = useMemo(() => clusterApiUrl('devnet'), []);
+  // Single source of truth: VITE_SOLANA_NETWORK / VITE_SOLANA_RPC_URL (see utils/network.ts)
+  const endpoint = useMemo(() => getRpcUrl(), []);
   
   // Set up supported wallet adapters
   const wallets = useMemo(
@@ -55,6 +56,7 @@ const App = () => {
                 <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/create" element={<Create />} />
+                  <Route path="/token/:mint?" element={<Token />} />
                   {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                   <Route path="*" element={<NotFound />} />
                 </Routes>

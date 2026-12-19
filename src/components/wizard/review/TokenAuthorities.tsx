@@ -3,6 +3,7 @@ import React from 'react';
 import { LockIcon, PlusCircle, Pencil } from 'lucide-react';
 import AuthorityItem from './AuthorityItem';
 import { TokenParams } from '@/types/token';
+import { getFeeBreakdown } from '@/utils/token/feeCalculation';
 
 interface TokenAuthoritiesProps {
   tokenParams: TokenParams;
@@ -11,16 +12,9 @@ interface TokenAuthoritiesProps {
 const TokenAuthorities: React.FC<TokenAuthoritiesProps> = ({
   tokenParams
 }) => {
-  const calculateFee = () => {
-    let fee = 0;
-    if (tokenParams.authorities?.freeze === false) fee += 0.1;
-    if (tokenParams.authorities?.mint === false) fee += 0.1;
-    if (tokenParams.authorities?.update === false) fee += 0.1;
-    return fee.toFixed(1);
-  };
-  
-  const feeAmount = calculateFee();
-  const hasFees = parseFloat(feeAmount) > 0;
+  const fees = getFeeBreakdown(tokenParams.authorities);
+  const feeAmount = fees.totalSol.toFixed(1);
+  const hasFees = fees.totalSol > 0;
   
   // Helper function to format large numbers
   const formatLargeNumber = (num: string | number): string => {

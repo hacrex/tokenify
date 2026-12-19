@@ -1,52 +1,71 @@
 
 import { Connection, PublicKey, Keypair, Transaction, SystemProgram } from '@solana/web3.js';
-import { 
+import {
+  AuthorityType,
   createInitializeMintInstruction,
+  createSetAuthorityInstruction,
   TOKEN_PROGRAM_ID,
   MINT_SIZE,
   getMinimumBalanceForRentExemptMint,
   getAssociatedTokenAddress,
   createAssociatedTokenAccountInstruction,
-  createMintToInstruction
+  createMintToInstruction,
 } from '@solana/spl-token';
+import type { SendTransactionOptions } from '@solana/wallet-adapter-base';
 import { TokenParams } from '@/types/token';
 import { getTokenMetadataInstructions } from './metadataInstructions';
-import { calculateFee, createFeeInstruction } from './feeCalculation';
+import { getFeeBreakdown, createFeeInstruction, isRevoked } from './feeCalculation';
+import { toRawAmount } from './amounts';
+import { validateTokenParams } from '@/lib/validation';
+import { assertExpectedCluster } from '@/utils/network';
 
-// Create token on the Solana blockchain with improved logging and error handling
+export type SendTransactionFn = (
+  transaction: Transaction,
+  connection: Connection,
+  options?: SendTransactionOptions
+) => Promise<string>;
+
+export interface CreateTokenResult {
+  mintAddress: string;
+  txHash: string;
+}
+
+/**
+ * Create a Solana token in ONE transaction (one wallet approval):
+ *   create mint account -> fee transfer -> initialize mint -> token account -> mint supply
+ *   -> metadata -> revoke mint authority (if chosen)
+ *
+ * Everything is atomic: if any instruction fails nothing is created and no fee is taken.
+ * The metadata instruction must stay BEFORE the mint-authority revoke, because creating
+ * metadata requires the mint authority's signature.
+ */
 export const createSolanaToken = async (
   connection: Connection,
   publicKey: PublicKey,
-  sendTransaction: (transaction: Transaction, connection: Connection, options?: any) => Promise<string>,
+  sendTransaction: SendTransactionFn,
   tokenParams: TokenParams
-) => {
-  console.log('Creating Solana token with params:', {
-    name: tokenParams.name,
-    symbol: tokenParams.symbol,
-    supply: tokenParams.supply,
-    decimals: tokenParams.decimals,
-    authorities: tokenParams.authorities
-  });
-
-  // Validate decimals - Solana only supports 0-9 decimals for tokens
-  if (tokenParams.decimals < 0 || tokenParams.decimals > 9) {
-    throw new Error(`Invalid decimals value: ${tokenParams.decimals}. Must be between 0 and 9.`);
+): Promise<CreateTokenResult> => {
+  // 1. Validate everything before the user is asked to sign anything
+  const { valid, errors } = validateTokenParams(tokenParams);
+  if (!valid) {
+    throw new Error(Object.values(errors)[0] || 'Invalid token parameters.');
   }
-
-  // Create mint keypair
-  const mintKeypair = Keypair.generate();
-  console.log('Generated mint keypair with public key:', mintKeypair.publicKey.toString());
-  
-  const lamports = await getMinimumBalanceForRentExemptMint(connection);
-  console.log('Minimum balance for rent exemption:', lamports);
-  
   const decimals = tokenParams.decimals;
-  
-  // Create token transaction
-  const createTokenTx = new Transaction();
-  
-  // Create an account for the mint
-  createTokenTx.add(
+  const rawSupply = toRawAmount(tokenParams.supply, decimals);
+
+  // 2. Make sure the RPC is really the cluster the app says it is
+  await assertExpectedCluster(connection);
+
+  const mintKeypair = Keypair.generate();
+  const lamports = await getMinimumBalanceForRentExemptMint(connection);
+  const authorities = tokenParams.authorities;
+  const revokeMint = isRevoked(authorities, 'mint');
+  const revokeFreeze = isRevoked(authorities, 'freeze');
+  const revokeUpdate = isRevoked(authorities, 'update');
+
+  const tx = new Transaction();
+
+  tx.add(
     SystemProgram.createAccount({
       fromPubkey: publicKey,
       newAccountPubkey: mintKeypair.publicKey,
@@ -55,160 +74,104 @@ export const createSolanaToken = async (
       programId: TOKEN_PROGRAM_ID,
     })
   );
-  
-  // Calculate fee based on authority revocations
-  const totalFee = calculateFee(tokenParams);
-  
-  // Add fee transfer instruction if any authorities are revoked - CRUCIAL TO BE BEFORE TOKEN CREATION
-  const feeInstruction = createFeeInstruction(publicKey, totalFee);
-  if (feeInstruction) {
-    createTokenTx.add(feeInstruction);
-  }
-  
-  // Fix: Always pass the connected wallet's public key as the authority 
-  // even when we plan to revoke it later
-  createTokenTx.add(
+
+  // Platform fee (only when the creator revokes authorities). Same transaction, so it is
+  // refunded automatically if anything below fails.
+  const fees = getFeeBreakdown(authorities);
+  const feeInstruction = createFeeInstruction(publicKey, fees.totalSol);
+  if (feeInstruction) tx.add(feeInstruction);
+
+  // Freeze authority is revoked by never setting it. Mint authority starts as the creator so
+  // we can mint the supply and create metadata, and is revoked at the end if requested.
+  tx.add(
     createInitializeMintInstruction(
-      mintKeypair.publicKey, // mint pubkey
-      decimals, // decimals
-      publicKey, // mint authority (always set initially)
-      tokenParams.authorities?.freeze !== false ? publicKey : null, // freeze authority
+      mintKeypair.publicKey,
+      decimals,
+      publicKey,
+      revokeFreeze ? null : publicKey,
       TOKEN_PROGRAM_ID
     )
   );
-  
-  // Create associated token account
-  const associatedTokenAccount = await getAssociatedTokenAddress(
-    mintKeypair.publicKey,
-    publicKey
-  );
-  
-  console.log('Associated token account:', associatedTokenAccount.toString());
-  
-  createTokenTx.add(
+
+  const associatedTokenAccount = await getAssociatedTokenAddress(mintKeypair.publicKey, publicKey);
+  tx.add(
     createAssociatedTokenAccountInstruction(
       publicKey,
       associatedTokenAccount,
       publicKey,
       mintKeypair.publicKey
     ),
-    createMintToInstruction(
-      mintKeypair.publicKey,
-      associatedTokenAccount,
-      publicKey,
-      BigInt(parseFloat(tokenParams.supply) * (10 ** decimals))
-    )
+    createMintToInstruction(mintKeypair.publicKey, associatedTokenAccount, publicKey, rawSupply)
   );
-  
-  // Add metadata creation in the same transaction if possible
-  try {
-    if (tokenParams.name) {
-      console.log('Adding metadata creation to the same transaction');
-      
-      // We'll integrate metadata creation directly here to avoid a second wallet popup
-      const metadataInstructions = await getTokenMetadataInstructions(
-        connection,
+
+  // Metadata is required. If it cannot be built, stop before the user pays for a nameless token.
+  getTokenMetadataInstructions(mintKeypair.publicKey, publicKey, tokenParams, !revokeUpdate).forEach(
+    (instruction) => tx.add(instruction)
+  );
+
+  // Permanently remove the ability to mint more supply. Must come last (see note above).
+  if (revokeMint) {
+    tx.add(
+      createSetAuthorityInstruction(
         mintKeypair.publicKey,
         publicKey,
-        tokenParams
-      );
-      
-      if (metadataInstructions && metadataInstructions.length > 0) {
-        // Add metadata instructions to the same transaction
-        metadataInstructions.forEach(instruction => {
-          createTokenTx.add(instruction);
-        });
-        console.log('Metadata instructions added to transaction');
-      }
-    }
-  } catch (err) {
-    console.warn('Could not include metadata in the main transaction:', err);
-    // Continue without metadata - we'll handle it separately if needed
+        AuthorityType.MintTokens,
+        null,
+        [],
+        TOKEN_PROGRAM_ID
+      )
+    );
   }
-  
-  console.log('Transaction created with', createTokenTx.instructions.length, 'instructions');
-  
-  return await sendTokenTransaction(connection, createTokenTx, mintKeypair, publicKey, sendTransaction);
+
+  return sendTokenTransaction(connection, tx, mintKeypair, sendTransaction);
 };
 
-// Separate function to send the token transaction
 async function sendTokenTransaction(
   connection: Connection,
   transaction: Transaction,
   mintKeypair: Keypair,
-  publicKey: PublicKey,
-  sendTransaction: (transaction: Transaction, connection: Connection, options?: any) => Promise<string>
-) {
-  try {
-    // Get a fresh blockhash right before sending the transaction
-    const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash('confirmed');
-    transaction.recentBlockhash = blockhash;
-    transaction.lastValidBlockHeight = lastValidBlockHeight;
-    
-    // Send transaction
-    console.log('Sending transaction...');
-    const signature = await sendTransaction(transaction, connection, {
-      signers: [mintKeypair],
-      preflightCommitment: 'confirmed',
-      skipPreflight: false
-    });
-    
-    console.log('Transaction sent! Signature:', signature);
-    
-    // Confirm transaction with a more reliable strategy
-    console.log('Waiting for transaction confirmation...');
-    
-    // Use a more reliable confirmation method with retries
-    let retries = 5;
-    let confirmed = false;
-    
-    while (retries > 0 && !confirmed) {
-      try {
-        const confirmation = await connection.confirmTransaction({
-          signature,
-          blockhash,
-          lastValidBlockHeight
-        }, 'confirmed');
-        
-        if (confirmation.value.err) {
-          console.warn('Transaction confirmed but has errors:', confirmation.value.err);
-        } else {
-          confirmed = true;
-          console.log('Transaction confirmed successfully!');
-        }
-        break;
-      } catch (err) {
-        console.warn(`Confirmation attempt failed, retries left: ${retries}`, err);
-        retries--;
-        
-        if (retries > 0) {
-          await new Promise(resolve => setTimeout(resolve, 2000));
-        }
+  sendTransaction: SendTransactionFn
+): Promise<CreateTokenResult> {
+  // Fresh blockhash right before sending
+  const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash('confirmed');
+  transaction.recentBlockhash = blockhash;
+  transaction.lastValidBlockHeight = lastValidBlockHeight;
+
+  const signature = await sendTransaction(transaction, connection, {
+    signers: [mintKeypair],
+    preflightCommitment: 'confirmed',
+    skipPreflight: false,
+  });
+
+  // Wait for confirmation. A confirmed transaction that carries an error means the token was
+  // NOT created, so that must surface as a failure (never as success).
+  let lastError: unknown = null;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      const confirmation = await connection.confirmTransaction(
+        { signature, blockhash, lastValidBlockHeight },
+        'confirmed'
+      );
+      if (confirmation.value.err) {
+        throw new Error(`Transaction failed on-chain: ${JSON.stringify(confirmation.value.err)}`);
       }
+      return { mintAddress: mintKeypair.publicKey.toBase58(), txHash: signature };
+    } catch (err) {
+      if (err instanceof Error && err.message.startsWith('Transaction failed on-chain')) throw err;
+      lastError = err;
+      await new Promise((resolve) => setTimeout(resolve, 2000));
     }
-    
-    if (!confirmed) {
-      try {
-        const tokenAccountInfo = await connection.getAccountInfo(mintKeypair.publicKey);
-        if (tokenAccountInfo && tokenAccountInfo.data.length > 0) {
-          console.log('Token account exists despite confirmation timeout');
-          confirmed = true;
-        }
-      } catch (e) {
-        console.error('Error checking token account:', e);
-      }
-    }
-    
-    if (!confirmed) {
-      throw new Error('Could not confirm transaction after multiple attempts');
-    }
-    
-    return {
-      mintAddress: mintKeypair.publicKey.toBase58(),
-      txHash: signature,
-    };
-  } catch (error) {
-    console.error('Error in createSolanaToken:', error);
-    throw error;
   }
+
+  // Confirmation polling timed out. Check the chain directly before giving up.
+  const account = await connection.getAccountInfo(mintKeypair.publicKey, 'confirmed');
+  if (account && account.data.length > 0) {
+    return { mintAddress: mintKeypair.publicKey.toBase58(), txHash: signature };
+  }
+
+  throw new Error(
+    `Could not confirm the transaction (signature ${signature}). Check it on the explorer before retrying. ${
+      lastError instanceof Error ? lastError.message : ''
+    }`
+  );
 }

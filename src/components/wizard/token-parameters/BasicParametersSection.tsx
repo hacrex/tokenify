@@ -10,6 +10,8 @@ import { Info } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
+import { validateTokenParams } from '@/lib/validation';
+import { formatMaxSupply } from '@/utils/token/amounts';
 
 // Supply presets
 const SUPPLY_PRESETS = [
@@ -45,6 +47,7 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
   handleSliderChange,
   touched,
 }) => {
+  const { errors } = validateTokenParams(tokenParams);
   const [supplyValue, setSupplyValue] = useState<number>(tokenParams.supply ? Number(tokenParams.supply) : 10_000_000);
   
   // Always use a valid decimals value (default to 9 if not provided)
@@ -115,6 +118,9 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
           <p className="text-xs text-muted-foreground">
             Choose a descriptive name for your token (e.g., "Solana Gold")
           </p>
+          {touched?.name && errors.name && (
+            <p className="text-xs text-red-500" role="alert">{errors.name}</p>
+          )}
         </div>
         
         {/* Token Symbol */}
@@ -132,6 +138,9 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
           <p className="text-xs text-muted-foreground">
             A short 3-5 letter symbol for your token (e.g., "GOLD")
           </p>
+          {touched?.symbol && errors.symbol && (
+            <p className="text-xs text-red-500" role="alert">{errors.symbol}</p>
+          )}
         </div>
         
         {/* Token Description */}
@@ -227,8 +236,12 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
             />
           </div>
           <p className="text-xs text-muted-foreground">
-            The total number of tokens that will initially exist.
+            The total number of tokens that will initially exist. Maximum for {decimalsValue} decimals:{' '}
+            {formatMaxSupply(decimalsValue)}.
           </p>
+          {errors.supply && (
+            <p className="text-xs text-red-500" role="alert">{errors.supply}</p>
+          )}
         </div>
       </div>
     </div>

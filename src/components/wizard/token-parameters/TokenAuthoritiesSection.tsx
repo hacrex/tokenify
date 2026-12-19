@@ -28,12 +28,12 @@ const TokenAuthoritiesSection: React.FC<AuthoritiesSectionProps> = ({
     <div className="space-y-4">
       <h3 className="text-lg font-semibold">Token Authorities</h3>
       <p className="text-sm text-muted-foreground mb-4">
-        Solana tokens have 3 authorities. Enable the ones you need:
+        Solana tokens have 3 authorities. Switch ON to keep an authority, or OFF to revoke it permanently.
       </p>
-      
+
       <div className="mb-4">
         <p className="text-sm text-amber-500 font-medium">
-          *All 3 options are disabled by default, select them to turn them on.
+          *Revoking is irreversible and costs 0.1 SOL per authority. Revoked mint and freeze authority make a token more trustworthy to buyers.
         </p>
       </div>
       

@@ -10,6 +10,7 @@ import ProgressBar from '@/components/wizard/ProgressBar';
 import WizardNavigation from '@/components/wizard/WizardNavigation';
 import { useTokenWizard } from '@/hooks/use-token-wizard';
 import { WizardStepProps } from '@/types/token';
+import { validateTokenParams } from '@/lib/validation';
 
 // Re-export the types for backward compatibility
 export type { TokenParams, WizardStepProps } from '@/types/token';
@@ -21,11 +22,15 @@ const TokenCreationWizard: React.FC = () => {
     isSubmitting,
     txnHash,
     mintAddress,
+    transactionStatus,
+    metadataStatus,
+    errorMessage,
     tokenParams,
     setConnectedWallet,
     updateTokenParams,
     handleNext,
     handleBack,
+    handleRetry,
     handleSubmit,
   } = useTokenWizard();
   
@@ -85,6 +90,10 @@ const TokenCreationWizard: React.FC = () => {
           setConnectedWallet={setConnectedWallet}
           txnHash={txnHash}
           mintAddress={mintAddress}
+          transactionStatus={transactionStatus}
+          metadataStatus={metadataStatus}
+          errorMessage={errorMessage}
+          onRetry={handleRetry}
         />
       ),
     },
@@ -95,7 +104,7 @@ const TokenCreationWizard: React.FC = () => {
   // Fix the type error by ensuring canProceed is always a boolean
   const canProceed = 
     (currentStep === 0 && Boolean(connectedWallet)) ||
-    (currentStep === 1 && Boolean(tokenParams.name) && Boolean(tokenParams.symbol) && Boolean(tokenParams.supply)) ||
+    (currentStep === 1 && validateTokenParams(tokenParams).valid) ||
     currentStep > 1;
   
   return (

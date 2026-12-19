@@ -3,7 +3,7 @@ import { inherits } from "./patchInherits";
 
 // Cache implementation with TTL (Time to Live)
 class Cache {
-  private cache: Record<string, { value: any; expiry: number }> = {};
+  private cache: Record<string, { value: unknown; expiry: number }> = {};
 
   constructor() {
     // Initialize cache
@@ -12,7 +12,7 @@ class Cache {
   }
 
   // Set a value in the cache with optional TTL
-  set(key: string, value: any, ttlSeconds = 300): void {
+  set(key: string, value: unknown, ttlSeconds = 300): void {
     const expiry = Date.now() + ttlSeconds * 1000;
     this.cache[key] = { value, expiry };
   }

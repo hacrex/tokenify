@@ -1,60 +1,33 @@
 
-import { toast as sonnerToast } from "sonner";
+import { toast as sonnerToast, ExternalToast } from "sonner";
 
-// Define toast props interface compatible with Sonner
-export type ToastProps = {
+// Toast props compatible with Sonner. Extra Sonner options are passed straight through.
+export type ToastProps = ExternalToast & {
   title?: string;
-  description?: string;
   variant?: "default" | "destructive" | "success";
-  // Allow any other properties from sonner
-  [key: string]: any;
 };
 
-export function useToast() {
-  const toast = (props: ToastProps) => {
-    const { title, description, variant, ...rest } = props;
-    
-    if (variant === "destructive") {
-      return sonnerToast.error(title, { 
-        description, 
-        ...rest 
-      });
-    }
-    
-    if (variant === "success") {
-      return sonnerToast.success(title, { 
-        description, 
-        ...rest 
-      });
-    }
-    
-    return sonnerToast(title, { 
-      description, 
-      ...rest 
-    });
-  };
-  
-  toast.error = (props: ToastProps) => {
-    const { title, description, ...rest } = props;
-    return sonnerToast.error(title, { 
-      description, 
-      ...rest 
-    });
-  };
+// Plain functions (no React hooks) so they are safe to call from anywhere
+const show = (props: ToastProps) => {
+  const { title, variant, ...rest } = props;
+  if (variant === "destructive") return sonnerToast.error(title, rest);
+  if (variant === "success") return sonnerToast.success(title, rest);
+  return sonnerToast(title, rest);
+};
 
-  toast.success = (props: ToastProps) => {
-    const { title, description, ...rest } = props;
-    return sonnerToast.success(title, { 
-      description, 
-      ...rest 
-    });
-  };
-  
-  return { toast };
-}
+const error = (props: ToastProps) => {
+  const { title, ...rest } = props;
+  return sonnerToast.error(title, rest);
+};
+
+const success = (props: ToastProps) => {
+  const { title, ...rest } = props;
+  return sonnerToast.success(title, rest);
+};
 
 // Export the toast function directly for use without the hook
-export const toast = (props: ToastProps) => {
-  const { toast: toastFn } = useToast();
-  return toastFn(props);
-};
+export const toast = Object.assign(show, { error, success });
+
+export function useToast() {
+  return { toast };
+}
