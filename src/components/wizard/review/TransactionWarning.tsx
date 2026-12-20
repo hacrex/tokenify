@@ -3,6 +3,7 @@ import React from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { TokenParams } from '@/types/token';
 import { APPROX_RENT_AND_NETWORK_SOL, getFeeBreakdown } from '@/utils/token/feeCalculation';
+import { estimatePriorityFeeSol } from '@/utils/token/priorityFee';
 
 interface TransactionWarningProps {
   tokenParams?: TokenParams;
@@ -10,6 +11,7 @@ interface TransactionWarningProps {
 
 const TransactionWarning: React.FC<TransactionWarningProps> = ({ tokenParams }) => {
   const fees = getFeeBreakdown(tokenParams?.authorities);
+  const priorityTip = estimatePriorityFeeSol(tokenParams?.priorityFee);
 
   return (
     <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-4 flex items-start">
@@ -20,6 +22,12 @@ const TransactionWarning: React.FC<TransactionWarningProps> = ({ tokenParams }) 
           Creating a token on Solana needs roughly {APPROX_RENT_AND_NETWORK_SOL} SOL for account rent and
           network fees. Your wallet shows the exact amount before you sign.
         </p>
+        {priorityTip > 0 && (
+          <p className="mt-2 text-sm flex justify-between">
+            <span>Priority fee (estimate)</span>
+            <span className="font-medium">{priorityTip.toFixed(5)} SOL</span>
+          </p>
+        )}
         {fees.lines.length > 0 && (
           <ul className="mt-2 text-sm space-y-1">
             {fees.lines.map((line) => (

@@ -8,6 +8,7 @@ import TokenAuthorities from './review/TokenAuthorities';
 import SocialLinks from './review/SocialLinks';
 import WalletInfo from './review/WalletInfo';
 import TransactionWarning from './review/TransactionWarning';
+import TransactionDetails from './review/TransactionDetails';
 import { Button } from '@/components/ui/button';
 import { Check } from 'lucide-react';
 
@@ -15,6 +16,7 @@ const ReviewStep: React.FC<WizardStepProps> = ({
   onNext,
   onBack,
   tokenParams,
+  updateTokenParams,
   connectedWallet
 }) => {
   return (
@@ -38,6 +40,10 @@ const ReviewStep: React.FC<WizardStepProps> = ({
       
       <WalletInfo connectedWallet={connectedWallet} />
       
+      <Separator className="my-6" />
+
+      <TransactionDetails tokenParams={tokenParams} updateTokenParams={updateTokenParams} />
+
       <div className="my-6">
         <TransactionWarning tokenParams={tokenParams} />
       </div>

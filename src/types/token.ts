@@ -1,5 +1,6 @@
 
 import { ReactNode } from 'react';
+import type { PriorityLevel } from '@/utils/token/priorityFee';
 
 export interface TokenParams {
   name: string;
@@ -21,6 +22,7 @@ export interface TokenParams {
     discord?: string;
     medium?: string;
   };
+  priorityFee?: PriorityLevel;
   creator?: string;
   creatorShare?: number;
 }

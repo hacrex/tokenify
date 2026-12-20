@@ -17,6 +17,8 @@ import { getTokenMetadataInstructions } from './metadataInstructions';
 import { getFeeBreakdown, createFeeInstruction, isRevoked } from './feeCalculation';
 import { toRawAmount } from './amounts';
 import { validateTokenParams } from '@/lib/validation';
+import { simulateBeforeSigning } from './simulate';
+import { computeBudgetInstructions, computeUnitLimitFromSimulation } from './priorityFee';
 import { assertExpectedCluster } from '@/utils/network';
 
 export type SendTransactionFn = (
@@ -121,6 +123,18 @@ export const createSolanaToken = async (
         TOKEN_PROGRAM_ID
       )
     );
+  }
+
+  // 3. Dry-run first. If the transaction would fail, stop before the wallet pops up.
+  const simulation = await simulateBeforeSigning(connection, tx, publicKey);
+
+  // 4. Optional priority fee. Compute budget instructions must come first in the transaction.
+  const budgetInstructions = computeBudgetInstructions(
+    tokenParams.priorityFee,
+    computeUnitLimitFromSimulation(simulation.unitsConsumed ?? 200_000)
+  );
+  if (budgetInstructions.length > 0) {
+    tx.instructions = [...budgetInstructions, ...tx.instructions];
   }
 
   return sendTokenTransaction(connection, tx, mintKeypair, sendTransaction);
