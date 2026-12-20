@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { AlertTriangle, CheckCircle2, Download, ExternalLink, Loader2, Upload, XCircle } from 'lucide-react';
 import Layout from '@/components/Layout';
@@ -41,7 +42,9 @@ const Airdrop: React.FC = () => {
   const [assetError, setAssetError] = useState<string | null>(null);
   const [loadingAsset, setLoadingAsset] = useState(false);
 
-  const [text, setText] = useState('');
+  const location = useLocation();
+  // A list handed over from the Snapshot page
+  const [text, setText] = useState<string>((location.state as { csv?: string } | null)?.csv ?? '');
   const [mergeDuplicates, setMergeDuplicates] = useState(true);
   const [priority, setPriority] = useState<PriorityLevel>('none');
 

@@ -46,6 +46,9 @@ const NavBar: React.FC = () => {
     to: '/airdrop',
     label: 'Airdrop'
   }, {
+    to: '/snapshot',
+    label: 'Snapshot'
+  }, {
     to: 'https://raydium.io/liquidity-pools/?tab=standard',
     label: 'Create Liquidity',
     external: true
