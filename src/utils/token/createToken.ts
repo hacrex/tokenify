@@ -5,6 +5,7 @@ import {
   createInitializeMintInstruction,
   createSetAuthorityInstruction,
   TOKEN_PROGRAM_ID,
+  TOKEN_2022_PROGRAM_ID,
   MINT_SIZE,
   getMinimumBalanceForRentExemptMint,
   getAssociatedTokenAddress,
@@ -18,6 +19,7 @@ import { getFeeBreakdown, createFeeInstruction, isRevoked } from './feeCalculati
 import { toRawAmount } from './amounts';
 import { validateTokenParams } from '@/lib/validation';
 import { simulateBeforeSigning } from './simulate';
+import { buildToken2022MintInstructions, isToken2022, revokeToken2022UpdateAuthority } from './token2022';
 import { computeBudgetInstructions, computeUnitLimitFromSimulation } from './priorityFee';
 import { assertExpectedCluster } from '@/utils/network';
 
@@ -65,51 +67,85 @@ export const createSolanaToken = async (
   const revokeFreeze = isRevoked(authorities, 'freeze');
   const revokeUpdate = isRevoked(authorities, 'update');
 
-  const tx = new Transaction();
-
-  tx.add(
-    SystemProgram.createAccount({
-      fromPubkey: publicKey,
-      newAccountPubkey: mintKeypair.publicKey,
-      space: MINT_SIZE,
-      lamports,
-      programId: TOKEN_PROGRAM_ID,
-    })
-  );
-
-  // Platform fee (only when the creator revokes authorities). Same transaction, so it is
-  // refunded automatically if anything below fails.
+  const is2022 = isToken2022(tokenParams);
+  const programId = is2022 ? TOKEN_2022_PROGRAM_ID : TOKEN_PROGRAM_ID;
   const fees = getFeeBreakdown(authorities);
   const feeInstruction = createFeeInstruction(publicKey, fees.totalSol);
-  if (feeInstruction) tx.add(feeInstruction);
 
-  // Freeze authority is revoked by never setting it. Mint authority starts as the creator so
-  // we can mint the supply and create metadata, and is revoked at the end if requested.
-  tx.add(
-    createInitializeMintInstruction(
-      mintKeypair.publicKey,
-      decimals,
-      publicKey,
-      revokeFreeze ? null : publicKey,
-      TOKEN_PROGRAM_ID
-    )
+  const tx = new Transaction();
+
+  if (is2022) {
+    // Token-2022: extensions and on-chain metadata live in the mint itself (no Metaplex account)
+    const { create, init } = await buildToken2022MintInstructions({
+      connection,
+      payer: publicKey,
+      mint: mintKeypair.publicKey,
+      params: tokenParams,
+      revokeFreeze,
+      revokeUpdate,
+    });
+    tx.add(create);
+    if (feeInstruction) tx.add(feeInstruction);
+    tx.add(...init);
+  } else {
+    tx.add(
+      SystemProgram.createAccount({
+        fromPubkey: publicKey,
+        newAccountPubkey: mintKeypair.publicKey,
+        space: MINT_SIZE,
+        lamports,
+        programId: TOKEN_PROGRAM_ID,
+      })
+    );
+
+    // Platform fee (only when the creator revokes authorities). Same transaction, so it is
+    // refunded automatically if anything below fails.
+    if (feeInstruction) tx.add(feeInstruction);
+
+    // Freeze authority is revoked by never setting it. Mint authority starts as the creator so
+    // we can mint the supply and create metadata, and is revoked at the end if requested.
+    tx.add(
+      createInitializeMintInstruction(
+        mintKeypair.publicKey,
+        decimals,
+        publicKey,
+        revokeFreeze ? null : publicKey,
+        TOKEN_PROGRAM_ID
+      )
+    );
+  }
+
+  const associatedTokenAccount = await getAssociatedTokenAddress(
+    mintKeypair.publicKey,
+    publicKey,
+    false,
+    programId
   );
-
-  const associatedTokenAccount = await getAssociatedTokenAddress(mintKeypair.publicKey, publicKey);
   tx.add(
     createAssociatedTokenAccountInstruction(
       publicKey,
       associatedTokenAccount,
       publicKey,
-      mintKeypair.publicKey
+      mintKeypair.publicKey,
+      programId
     ),
-    createMintToInstruction(mintKeypair.publicKey, associatedTokenAccount, publicKey, rawSupply)
+    createMintToInstruction(
+      mintKeypair.publicKey,
+      associatedTokenAccount,
+      publicKey,
+      rawSupply,
+      [],
+      programId
+    )
   );
 
-  // Metadata is required. If it cannot be built, stop before the user pays for a nameless token.
-  getTokenMetadataInstructions(mintKeypair.publicKey, publicKey, tokenParams, !revokeUpdate).forEach(
-    (instruction) => tx.add(instruction)
-  );
+  // Classic tokens: Metaplex metadata is required. If it cannot be built, stop before the user
+  // pays for a nameless token. (Token-2022 metadata was already added above.)
+  if (!is2022) {
+    getTokenMetadataInstructions(mintKeypair.publicKey, publicKey, tokenParams, !revokeUpdate).forEach(
+      (instruction) => tx.add(instruction)
+    );
+  }
 
   // Permanently remove the ability to mint more supply. Must come last (see note above).
   if (revokeMint) {
@@ -120,9 +156,14 @@ export const createSolanaToken = async (
         AuthorityType.MintTokens,
         null,
         [],
-        TOKEN_PROGRAM_ID
+        programId
       )
     );
+  }
+
+  // Token-2022: make the on-chain metadata permanent if the creator chose to revoke it
+  if (is2022 && revokeUpdate) {
+    tx.add(revokeToken2022UpdateAuthority(mintKeypair.publicKey, publicKey));
   }
 
   // 3. Dry-run first. If the transaction would fail, stop before the wallet pops up.

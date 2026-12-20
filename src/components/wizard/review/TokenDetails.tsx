@@ -56,6 +56,23 @@ const TokenDetails: React.FC<TokenDetailsProps> = ({ tokenParams }) => {
           value={tokenParams.decimals.toString()} 
           isRequired
         />
+        <InfoItem
+          label="Token Standard"
+          value={tokenParams.standard === 'token2022' ? 'Token-2022' : 'Classic SPL'}
+          isRequired={false}
+        />
+        {tokenParams.standard === 'token2022' && tokenParams.transferFee?.basisPoints ? (
+          <InfoItem
+            label="Transfer Fee"
+            value={`${tokenParams.transferFee.basisPoints / 100}% per transfer${
+              tokenParams.transferFee.maxFee ? `, max ${tokenParams.transferFee.maxFee}` : ''
+            }${tokenParams.transferFee.lockConfig ? ', locked forever' : ', you can change it later'}`}
+            isRequired={false}
+          />
+        ) : null}
+        {tokenParams.standard === 'token2022' && tokenParams.nonTransferable ? (
+          <InfoItem label="Transfers" value="Non-transferable (soulbound)" isRequired={false} />
+        ) : null}
         <InfoItem 
           label="Website" 
           value={tokenParams.website || "Not specified"} 

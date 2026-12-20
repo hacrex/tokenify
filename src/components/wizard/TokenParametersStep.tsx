@@ -6,6 +6,8 @@ import TokenParametersIntro from './token-parameters/TokenParametersIntro';
 import BasicParametersSection from './token-parameters/BasicParametersSection';
 import LogoUploadSection from './token-parameters/LogoUploadSection';
 import TokenAuthoritiesSection from './token-parameters/TokenAuthoritiesSection';
+import TokenStandardSection from './token-parameters/TokenStandardSection';
+import { validateTokenParams } from '@/lib/validation';
 import AdditionalOptionsSection from './token-parameters/AdditionalOptionsSection';
 
 const TokenParametersStep: React.FC<WizardStepProps> = ({ 
@@ -92,6 +94,14 @@ const TokenParametersStep: React.FC<WizardStepProps> = ({
 
       <Separator />
       
+      <TokenStandardSection
+        tokenParams={tokenParams}
+        updateTokenParams={updateTokenParams}
+        errors={validateTokenParams(tokenParams).errors}
+      />
+
+      <Separator />
+
       {/* Token Authorities Section */}
       <TokenAuthoritiesSection
         authorities={authorities}

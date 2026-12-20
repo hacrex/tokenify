@@ -23,6 +23,17 @@ export interface TokenParams {
     medium?: string;
   };
   priorityFee?: PriorityLevel;
+  /** 'spl' (classic, default) or 'token2022' (extensions, on-chain metadata) */
+  standard?: 'spl' | 'token2022';
+  transferFee?: {
+    /** 100 = 1% */
+    basisPoints: number;
+    /** whole tokens; blank means no cap */
+    maxFee?: string;
+    /** revoke the creator's ability to change the fee later */
+    lockConfig?: boolean;
+  };
+  nonTransferable?: boolean;
   creator?: string;
   creatorShare?: number;
 }

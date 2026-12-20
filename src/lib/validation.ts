@@ -9,7 +9,7 @@ export const MAX_URI_BYTES = 200;
 
 const byteLength = (value: string): number => new TextEncoder().encode(value).length;
 
-export type TokenParamErrors = Partial<Record<'name' | 'symbol' | 'supply' | 'decimals' | 'website', string>>;
+export type TokenParamErrors = Partial<Record<'name' | 'symbol' | 'supply' | 'decimals' | 'website' | 'transferFee' | 'maxFee' | 'extensions', string>>;
 
 export function validateTokenParams(params: TokenParams): { valid: boolean; errors: TokenParamErrors } {
   const errors: TokenParamErrors = {};
@@ -38,6 +38,25 @@ export function validateTokenParams(params: TokenParams): { valid: boolean; erro
       if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new Error('bad protocol');
     } catch {
       errors.website = 'Website must be a valid http(s) URL.';
+    }
+  }
+
+  if (params.standard === 'token2022') {
+    const fee = params.transferFee;
+    if (fee && fee.basisPoints) {
+      if (!Number.isInteger(fee.basisPoints) || fee.basisPoints < 0 || fee.basisPoints > 10_000) {
+        errors.transferFee = 'Transfer fee must be between 0% and 100%.';
+      }
+      if (fee.maxFee?.trim()) {
+        try {
+          toRawAmount(fee.maxFee, params.decimals);
+        } catch (err) {
+          errors.maxFee = err instanceof Error ? err.message.replace('Total supply', 'Maximum fee') : 'Invalid maximum fee.';
+        }
+      }
+      if (params.nonTransferable) {
+        errors.extensions = 'A non-transferable token cannot charge a transfer fee.';
+      }
     }
   }
 
