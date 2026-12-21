@@ -3,6 +3,8 @@ import { useWallet } from '@solana/wallet-adapter-react';
 import { PROGRAM_ID as METADATA_PROGRAM_ID } from '@metaplex-foundation/mpl-token-metadata';
 import { TOKEN_PROGRAM_ID } from '@solana/spl-token';
 import { TokenParams } from '@/types/token';
+import ExplainButton from '@/components/ExplainButton';
+import { toCreateFacts } from '@/utils/explain';
 import { FEE_RECEIVER, getFeeBreakdown } from '@/utils/token/feeCalculation';
 import {
   PRIORITY_PRESETS,
@@ -89,6 +91,9 @@ const TransactionDetails: React.FC<TransactionDetailsProps> = ({ tokenParams, up
             <span className="text-xs text-muted-foreground">address shown after creation</span>
           </li>
         </ul>
+        <div className="mt-3">
+          <ExplainButton getFacts={() => toCreateFacts(tokenParams)} label="Explain this transaction" />
+        </div>
         <p className="mt-2 text-xs text-muted-foreground">
           Before your wallet opens, the transaction is dry-run on the network. If it would fail, you are told
           here and nothing is sent.

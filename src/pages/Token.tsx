@@ -10,6 +10,8 @@ import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 import ManageToken from '@/components/token/ManageToken';
+import ExplainButton from '@/components/ExplainButton';
+import { toRiskFacts } from '@/utils/explain';
 import { FlagLevel, inspectToken } from '@/utils/token/inspectToken';
 import { revokeAuthorities } from '@/utils/token/revokeAuthority';
 import { AuthorityKey, getFeeBreakdown } from '@/utils/token/feeCalculation';
@@ -167,7 +169,10 @@ const Token: React.FC = () => {
             </div>
 
             <div className="space-y-3">
-              <h3 className="font-semibold">Checks</h3>
+              <div className="flex items-center justify-between gap-3 flex-wrap">
+                <h3 className="font-semibold">Checks</h3>
+                <ExplainButton getFacts={() => toRiskFacts(report)} />
+              </div>
               {report.flags.map((flag) => (
                 <div key={flag.id} className={`flex gap-3 border rounded-lg p-3 ${LEVEL_STYLE[flag.level].box}`}>
                   {LEVEL_STYLE[flag.level].icon}
