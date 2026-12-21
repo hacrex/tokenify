@@ -5,6 +5,8 @@ import { useWallet, useConnection } from '@solana/wallet-adapter-react';
 import { TokenParams } from '@/types/token';
 import { createSolanaToken } from '@/utils/token/createToken';
 import { prepareAndUploadMetadata } from '@/utils/storage';
+import { rememberCreatedToken } from '@/utils/token/myTokens';
+import { getNetworkDisplayName } from '@/utils/network';
 import { APPROX_RENT_AND_NETWORK_SOL, getFeeBreakdown } from '@/utils/token/feeCalculation';
 
 type Status = 'pending' | 'success' | 'error' | null;
@@ -104,6 +106,14 @@ export const useTokenCreation = () => {
         metadataUri,
       });
 
+      rememberCreatedToken({
+        mint: result.mintAddress,
+        name: tokenParams.name,
+        symbol: tokenParams.symbol,
+        wallet: publicKey.toBase58(),
+        network: getNetworkDisplayName(),
+        createdAt: Date.now(),
+      });
       setMintAddress(result.mintAddress);
       setTxnHash(result.txHash);
       setTransactionStatus('success');

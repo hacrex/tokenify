@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
+import ManageToken from '@/components/token/ManageToken';
 import { FlagLevel, inspectToken } from '@/utils/token/inspectToken';
 import { revokeAuthorities } from '@/utils/token/revokeAuthority';
 import { AuthorityKey, getFeeBreakdown } from '@/utils/token/feeCalculation';
@@ -217,6 +218,8 @@ const Token: React.FC = () => {
                 </Button>
               </div>
             )}
+
+            {publicKey && <ManageToken key={report.mint + (wallet ?? '')} report={report} onChanged={() => void refetch()} />}
 
             <p className="text-xs text-muted-foreground">
               This report reads public on-chain data and uses simple rules. It is not financial advice and cannot detect

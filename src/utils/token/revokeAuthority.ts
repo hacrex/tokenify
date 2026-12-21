@@ -5,8 +5,11 @@ import {
   TOKEN_2022_PROGRAM_ID,
   TOKEN_PROGRAM_ID,
   createSetAuthorityInstruction,
+  getMetadataPointerState,
   getMint,
+  getTokenMetadata,
 } from '@solana/spl-token';
+import { createUpdateAuthorityInstruction } from '@solana/spl-token-metadata';
 import { Metadata, createUpdateMetadataAccountV2Instruction } from '@metaplex-foundation/mpl-token-metadata';
 import type { SendTransactionFn } from './createToken';
 import { AuthorityKey, createFeeInstruction, getFeeBreakdown } from './feeCalculation';
@@ -59,7 +62,20 @@ export async function revokeAuthorities(
     tx.add(createSetAuthorityInstruction(mintKey, wallet, AuthorityType.FreezeAccount, null, [], programId));
   }
 
-  if (which.includes('update')) {
+  if (which.includes('update') && programId.equals(TOKEN_2022_PROGRAM_ID)) {
+    // Token-2022 native metadata: remove the metadata update authority, and the pointer
+    // authority too so the metadata cannot be re-pointed elsewhere.
+    const native = await getTokenMetadata(connection, mintKey, 'confirmed', programId);
+    if (!native?.updateAuthority) throw new Error('This token\'s metadata is already immutable.');
+    if (!native.updateAuthority.equals(wallet)) throw new Error('Your wallet is not this token\'s update authority.');
+    tx.add(
+      createUpdateAuthorityInstruction({ programId, metadata: mintKey, oldAuthority: wallet, newAuthority: null })
+    );
+    const pointer = getMetadataPointerState(mint);
+    if (pointer?.authority?.equals(wallet)) {
+      tx.add(createSetAuthorityInstruction(mintKey, wallet, AuthorityType.MetadataPointer, null, [], programId));
+    }
+  } else if (which.includes('update')) {
     const pda = metadataPda(mintKey);
     const meta = await Metadata.fromAccountAddress(connection, pda, 'confirmed');
     if (!meta.updateAuthority.equals(wallet)) throw new Error('Your wallet is not this token\'s update authority.');

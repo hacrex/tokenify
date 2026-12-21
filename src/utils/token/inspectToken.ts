@@ -6,6 +6,7 @@ import {
   TOKEN_PROGRAM_ID,
   getExtensionTypes,
   getMint,
+  getTokenMetadata,
 } from '@solana/spl-token';
 import { Metadata, PROGRAM_ID as METADATA_PROGRAM_ID } from '@metaplex-foundation/mpl-token-metadata';
 
@@ -110,6 +111,25 @@ export async function inspectToken(connection: Connection, mintAddress: string):
   // On-chain metadata (Metaplex)
   let metadata: TokenReport['metadata'] = null;
   const pda = metadataPda(mintKey);
+  if (programId.equals(TOKEN_2022_PROGRAM_ID) && extensionTypes.includes(ExtensionType.TokenMetadata)) {
+    // Token-2022 keeps name, symbol and link inside the mint itself
+    try {
+      const native = await getTokenMetadata(connection, mintKey, 'confirmed', programId);
+      if (native) {
+        metadata = {
+          pda: mintKey.toBase58(),
+          name: clean(native.name),
+          symbol: clean(native.symbol),
+          uri: clean(native.uri),
+          isMutable: Boolean(native.updateAuthority),
+          updateAuthority: native.updateAuthority?.toBase58() ?? '',
+        };
+      }
+    } catch {
+      // fall through to the "no metadata" warning
+    }
+  }
+  if (!metadata) {
   try {
     const meta = await Metadata.fromAccountAddress(connection, pda, 'confirmed');
     metadata = {
@@ -122,6 +142,7 @@ export async function inspectToken(connection: Connection, mintAddress: string):
     };
   } catch {
     // No Metaplex metadata account (Token-2022 may use its own metadata extension)
+  }
   }
 
   // Top holders. Note: this includes liquidity pools and exchange wallets, so a high number is

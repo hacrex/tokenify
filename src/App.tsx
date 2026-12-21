@@ -12,6 +12,7 @@ import NotFound from "./pages/NotFound";
 import Token from "./pages/Token";
 import Airdrop from "./pages/Airdrop";
 import Snapshot from "./pages/Snapshot";
+import Dashboard from "./pages/Dashboard";
 
 // Solana wallet adapter imports
 import { ConnectionProvider, WalletProvider } from '@solana/wallet-adapter-react';
@@ -61,6 +62,7 @@ const App = () => {
                   <Route path="/token/:mint?" element={<Token />} />
                   <Route path="/airdrop" element={<Airdrop />} />
                   <Route path="/snapshot" element={<Snapshot />} />
+                  <Route path="/dashboard" element={<Dashboard />} />
                   {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                   <Route path="*" element={<NotFound />} />
                 </Routes>
