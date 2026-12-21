@@ -5,6 +5,7 @@ import { useWallet, useConnection } from '@solana/wallet-adapter-react';
 import { TokenParams } from '@/types/token';
 import { createSolanaToken } from '@/utils/token/createToken';
 import { prepareAndUploadMetadata } from '@/utils/storage';
+import { recordCreation } from '@/utils/recordCreation';
 import { rememberCreatedToken } from '@/utils/token/myTokens';
 import { getNetworkDisplayName } from '@/utils/network';
 import { APPROX_RENT_AND_NETWORK_SOL, getFeeBreakdown } from '@/utils/token/feeCalculation';
@@ -114,6 +115,7 @@ export const useTokenCreation = () => {
         network: getNetworkDisplayName(),
         createdAt: Date.now(),
       });
+      void recordCreation(result.txHash);
       setMintAddress(result.mintAddress);
       setTxnHash(result.txHash);
       setTransactionStatus('success');
