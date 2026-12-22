@@ -11,6 +11,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 import ManageToken from '@/components/token/ManageToken';
 import ExplainButton from '@/components/ExplainButton';
+import LaunchChecklist from '@/components/token/LaunchChecklist';
 import { toRiskFacts } from '@/utils/explain';
 import { FlagLevel, inspectToken } from '@/utils/token/inspectToken';
 import { revokeAuthorities } from '@/utils/token/revokeAuthority';
@@ -223,6 +224,8 @@ const Token: React.FC = () => {
                 </Button>
               </div>
             )}
+
+            <LaunchChecklist report={report} />
 
             {publicKey && <ManageToken key={report.mint + (wallet ?? '')} report={report} onChanged={() => void refetch()} />}
 

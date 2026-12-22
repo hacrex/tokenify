@@ -7,7 +7,8 @@ export type Style = (typeof STYLES)[number];
 
 export type StudioRequest =
   | { kind: 'names'; theme: string; style: Style }
-  | { kind: 'logo'; theme: string; style: Style; symbol: string };
+  | { kind: 'logo'; theme: string; style: Style; symbol: string }
+  | { kind: 'social'; theme: string; style: Style; name: string; symbol: string };
 
 const clean = (value: string) => value.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
 
@@ -20,6 +21,12 @@ export function parseStudioRequest(input: unknown): StudioRequest | null {
   const style = (STYLES as readonly string[]).includes(o.style as string) ? (o.style as Style) : 'cool';
 
   if (o.kind === 'names') return { kind: 'names', theme, style };
+  if (o.kind === 'social') {
+    const name = typeof o.name === 'string' ? clean(o.name).slice(0, 32) : '';
+    const symbol = typeof o.symbol === 'string' ? clean(o.symbol).replace(/[^A-Za-z0-9]/g, '').slice(0, 10) : '';
+    if (!name || !symbol) return null;
+    return { kind: 'social', theme, style, name, symbol };
+  }
   if (o.kind === 'logo') {
     const symbol = typeof o.symbol === 'string' ? clean(o.symbol).slice(0, 10) : '';
     return { kind: 'logo', theme, style, symbol };
@@ -38,6 +45,40 @@ export const namesPrompt = (r: Extract<StudioRequest, { kind: 'names' }>) =>
   `Style: ${r.style}\nTheme: ${r.theme}`;
 export const logoPrompt = (r: Extract<StudioRequest, { kind: 'logo' }>) =>
   `Style: ${r.style}\nTheme: ${r.theme}`;
+
+export const SOCIAL_SYSTEM = `You write launch posts for a meme coin. ${COMMON_RULES} Rules: playful tone matching the style; never promise or hint at price increases, profits, returns, "moon", "100x" or guaranteed anything; never call it an investment; no fake partnerships or endorsements; no claims about audits or safety; at most 2 hashtags; mention it is a meme coin made for fun. Reply with ONLY a JSON object: {"tweet": string (max 270 characters), "telegram": string (max 500 characters), "bio": string (max 150 characters)}.`;
+
+export const socialPrompt = (r: Extract<StudioRequest, { kind: 'social' }>) =>
+  `Style: ${r.style}\nToken name: ${r.name}\nTicker: ${r.symbol}\nTheme: ${r.theme}`;
+
+export interface SocialKit {
+  tweet: string;
+  telegram: string;
+  bio: string;
+}
+
+// Phrases that make a post read like a pump promise. Posts containing them are refused even if
+// the model ignored the rules, rather than handed to a creator to publish.
+const HYPE = /\b(\d+\s?x|moon(ing|shot)?|guarantee[ds]?|get rich|financial advice|risk[- ]free|can'?t lose|to the moon|pump(ing)?|passive income|profit)\b/i;
+
+export function parseSocialKit(text: string): SocialKit | null {
+  const match = /\{[\s\S]*\}/.exec(text);
+  if (!match) return null;
+  let raw: unknown;
+  try {
+    raw = JSON.parse(match[0]);
+  } catch {
+    return null;
+  }
+  if (!raw || typeof raw !== 'object') return null;
+  const o = raw as Record<string, unknown>;
+  const field = (v: unknown) => (typeof v === 'string' ? clean(v) : '');
+  const kit = { tweet: field(o.tweet), telegram: field(o.telegram), bio: field(o.bio) };
+  if (!kit.tweet || !kit.telegram || !kit.bio) return null;
+  if (kit.tweet.length > 280 || kit.telegram.length > 600 || kit.bio.length > 160) return null;
+  if (HYPE.test(`${kit.tweet} ${kit.telegram} ${kit.bio}`)) return null;
+  return kit;
+}
 
 // ---- Names ---------------------------------------------------------------------------------
 

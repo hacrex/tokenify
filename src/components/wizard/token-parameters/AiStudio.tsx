@@ -3,7 +3,7 @@ import { Loader2, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { TokenParams } from '@/types/token';
-import { NameIdea, STYLE_OPTIONS, Style, generateLogoSvg, suggestNames, svgToPngDataUrl } from '@/utils/studio';
+import { NameIdea, STYLE_OPTIONS, SocialKit, Style, generateLogoSvg, generateSocialKit, suggestNames, svgToPngDataUrl } from '@/utils/studio';
 
 interface Props {
   tokenParams: TokenParams;
@@ -15,9 +15,10 @@ const AiStudio: React.FC<Props> = ({ tokenParams, updateTokenParams, setLogoPrev
   const [open, setOpen] = useState(false);
   const [theme, setTheme] = useState('');
   const [style, setStyle] = useState<Style>('cool');
-  const [busy, setBusy] = useState<'names' | 'logo' | null>(null);
+  const [busy, setBusy] = useState<'names' | 'logo' | 'social' | null>(null);
   const [ideas, setIdeas] = useState<NameIdea[]>([]);
   const [logo, setLogo] = useState<string | null>(null);
+  const [kit, setKit] = useState<SocialKit | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
   const ready = theme.trim().length >= 3;
@@ -46,6 +47,17 @@ const AiStudio: React.FC<Props> = ({ tokenParams, updateTokenParams, setLogoPrev
     }
     setBusy(null);
   };
+
+  const posts = async () => {
+    setBusy('social');
+    setMessage(null);
+    const result = await generateSocialKit(theme, style, tokenParams.name ?? '', tokenParams.symbol ?? '');
+    if ('data' in result) setKit(result.data.kit);
+    else setMessage(result.message);
+    setBusy(null);
+  };
+
+  const copy = (text: string) => void navigator.clipboard?.writeText(text).catch(() => undefined);
 
   if (!open) {
     return (
@@ -80,6 +92,16 @@ const AiStudio: React.FC<Props> = ({ tokenParams, updateTokenParams, setLogoPrev
         <Button type="button" variant="outline" size="sm" disabled={!ready || busy !== null} onClick={makeLogo}>
           {busy === 'logo' && <Loader2 className="w-4 h-4 mr-2 animate-spin" />} Make a logo
         </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={!ready || busy !== null || !tokenParams.name || !tokenParams.symbol}
+          onClick={posts}
+          title={!tokenParams.name || !tokenParams.symbol ? 'Fill in the token name and symbol first' : undefined}
+        >
+          {busy === 'social' && <Loader2 className="w-4 h-4 mr-2 animate-spin" />} Write launch posts
+        </Button>
       </div>
 
       {message && <p className="text-sm text-muted-foreground" role="status">{message}</p>}
@@ -113,6 +135,18 @@ const AiStudio: React.FC<Props> = ({ tokenParams, updateTokenParams, setLogoPrev
             </Button>
             <Button type="button" size="sm" variant="outline" disabled={busy !== null} onClick={makeLogo}>Try another</Button>
           </div>
+        </div>
+      )}
+
+      {kit && (
+        <div className="space-y-3">
+          {([['Post for X', kit.tweet], ['Telegram announcement', kit.telegram], ['Short bio', kit.bio]] as const).map(([label, text]) => (
+            <div key={label} className="rounded-lg border border-border p-3 text-sm">
+              <p className="text-xs text-muted-foreground mb-1">{label}</p>
+              <p className="whitespace-pre-line">{text}</p>
+              <Button type="button" size="sm" variant="ghost" className="mt-1 px-0 text-primary" onClick={() => copy(text)}>Copy</Button>
+            </div>
+          ))}
         </div>
       )}
 

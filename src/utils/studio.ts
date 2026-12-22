@@ -1,6 +1,6 @@
-import { STYLES, type NameIdea, type Style } from '@/server/studio';
+import { STYLES, type NameIdea, type SocialKit, type Style } from '@/server/studio';
 
-export type { NameIdea, Style };
+export type { NameIdea, SocialKit, Style };
 export const STYLE_OPTIONS = STYLES;
 
 const call = async <T>(body: unknown): Promise<{ ok: true; data: T } | { ok: false; message: string }> => {
@@ -24,6 +24,9 @@ export const suggestNames = (theme: string, style: Style) =>
 
 export const generateLogoSvg = (theme: string, style: Style, symbol: string) =>
   call<{ svg: string }>({ kind: 'logo', theme, style, symbol });
+
+export const generateSocialKit = (theme: string, style: Style, name: string, symbol: string) =>
+  call<{ kit: SocialKit }>({ kind: 'social', theme, style, name, symbol });
 
 /**
  * Draw the (already server-sanitised) SVG onto a canvas and export a PNG data URL. Only the PNG

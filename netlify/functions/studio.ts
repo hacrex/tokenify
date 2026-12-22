@@ -3,6 +3,7 @@
 // POST /.netlify/functions/studio
 //   { kind: "names", theme, style }            -> { ideas: [{ name, symbol, tagline }] }
 //   { kind: "logo",  theme, style, symbol? }   -> { svg }
+//   { kind: "social", theme, style, name, symbol } -> { kit: { tweet, telegram, bio } }
 //
 // Whatever the model returns is validated before it leaves this function (see
 // src/server/studio.ts). Key stays on the server (ANTHROPIC_API_KEY).
@@ -13,6 +14,9 @@ import {
   logoPrompt,
   namesPrompt,
   parseNameIdeas,
+  parseSocialKit,
+  SOCIAL_SYSTEM,
+  socialPrompt,
   parseStudioRequest,
   sanitizeSvg,
 } from '../../src/server/studio';
@@ -85,6 +89,13 @@ export default async (req: Request): Promise<Response> => {
       const ideas = text ? parseNameIdeas(text) : [];
       if (ideas.length === 0) return json(502, { error: 'No usable ideas came back. Try again.' });
       return json(200, { ideas });
+    }
+
+    if (parsed.kind === 'social') {
+      const text = await ask(apiKey, SOCIAL_SYSTEM, socialPrompt(parsed), 700);
+      const kit = text ? parseSocialKit(text) : null;
+      if (!kit) return json(502, { error: 'No usable posts came back. Try again.' });
+      return json(200, { kit });
     }
 
     const text = await ask(apiKey, LOGO_SYSTEM, logoPrompt(parsed), 3500);

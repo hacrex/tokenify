@@ -125,3 +125,46 @@ describe('studio function', () => {
     expect(statuses.filter((s) => s === 429)).toHaveLength(2);
   });
 });
+
+describe('social kit', () => {
+  beforeEach(() => {
+    process.env.ANTHROPIC_API_KEY = 'k';
+    __resetRateLimit();
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete process.env.ANTHROPIC_API_KEY;
+  });
+  const kit = { tweet: 'Meet Frog King, a meme coin made for fun. #memecoin', telegram: 'Welcome to the pond! Just a meme coin for laughs.', bio: 'Frog King: a meme coin for fun.' };
+
+  it('parses and validates a good kit', async () => {
+    const { parseSocialKit } = await import('../studio');
+    expect(parseSocialKit(JSON.stringify(kit))).toEqual(kit);
+    expect(parseSocialKit('```json\n' + JSON.stringify(kit) + '\n```')).toEqual(kit);
+  });
+
+  it('refuses pump promises, missing fields and overlong posts', async () => {
+    const { parseSocialKit } = await import('../studio');
+    for (const bad of [
+      { ...kit, tweet: 'This will 100x, to the moon!' },
+      { ...kit, telegram: 'Guaranteed profit for early holders' },
+      { ...kit, bio: 'Risk-free fun' },
+      { ...kit, bio: '' },
+      { ...kit, tweet: 'x'.repeat(281) },
+    ]) expect(parseSocialKit(JSON.stringify(bad))).toBeNull();
+    expect(parseSocialKit('not json')).toBeNull();
+  });
+
+  it('needs a name and symbol to ask for posts', async () => {
+    const { parseStudioRequest } = await import('../studio');
+    expect(parseStudioRequest({ kind: 'social', theme: 'frog king' })).toBeNull();
+    expect(parseStudioRequest({ kind: 'social', theme: 'frog king', name: 'Frog King', symbol: 'fr!og' })).toMatchObject({ kind: 'social', symbol: 'frog' });
+  });
+
+  it('function returns a vetted kit and rejects a hype one', async () => {
+    modelSays(JSON.stringify(kit));
+    expect(await (await call({ kind: 'social', theme: 'frog king', name: 'Frog King', symbol: 'FROG' })).json()).toEqual({ kit });
+    modelSays(JSON.stringify({ ...kit, tweet: 'Next 1000x gem, to the moon' }));
+    expect((await call({ kind: 'social', theme: 'frog king', name: 'Frog King', symbol: 'FROG' })).status).toBe(502);
+  });
+});
