@@ -10,6 +10,7 @@ export type StudioRequest =
   | { kind: 'logo'; theme: string; style: Style; symbol: string }
   | { kind: 'social'; theme: string; style: Style; name: string; symbol: string };
 
+// eslint-disable-next-line no-control-regex -- stripping control characters is the point
 const clean = (value: string) => value.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
 
 export function parseStudioRequest(input: unknown): StudioRequest | null {

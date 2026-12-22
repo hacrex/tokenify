@@ -16,6 +16,7 @@ const Token = lazy(() => import("./pages/Token"));
 const Airdrop = lazy(() => import("./pages/Airdrop"));
 const Snapshot = lazy(() => import("./pages/Snapshot"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
+const EvmCreate = lazy(() => import("./pages/EvmCreate"));
 
 // Solana wallet adapter imports
 import { ConnectionProvider, WalletProvider } from '@solana/wallet-adapter-react';
@@ -59,6 +60,7 @@ const App = () => {
                   <Route path="/airdrop" element={<Airdrop />} />
                   <Route path="/snapshot" element={<Snapshot />} />
                   <Route path="/dashboard" element={<Dashboard />} />
+                  <Route path="/evm" element={<EvmCreate />} />
                   {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                   <Route path="*" element={<NotFound />} />
                 </Routes>
