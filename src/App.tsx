@@ -6,22 +6,22 @@ import { Toaster } from "@/components/ui/sonner"; // Using just one toaster impl
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { lazy, Suspense } from "react";
 import Index from "./pages/Index";
-import Create from "./pages/Create";
 import NotFound from "./pages/NotFound";
-import Token from "./pages/Token";
-import Airdrop from "./pages/Airdrop";
-import Snapshot from "./pages/Snapshot";
-import Dashboard from "./pages/Dashboard";
+
+// Heavy pages load on demand so the first visit downloads less code
+const Create = lazy(() => import("./pages/Create"));
+const Token = lazy(() => import("./pages/Token"));
+const Airdrop = lazy(() => import("./pages/Airdrop"));
+const Snapshot = lazy(() => import("./pages/Snapshot"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
 
 // Solana wallet adapter imports
 import { ConnectionProvider, WalletProvider } from '@solana/wallet-adapter-react';
 import { WalletModalProvider } from '@solana/wallet-adapter-react-ui';
-import { 
-  PhantomWalletAdapter,
-  SolflareWalletAdapter,
-  // Removing BackpackWalletAdapter as it's not available in the current version
-} from '@solana/wallet-adapter-wallets';
+import { PhantomWalletAdapter } from '@solana/wallet-adapter-phantom';
+import { SolflareWalletAdapter } from '@solana/wallet-adapter-solflare';
 import { useMemo } from 'react';
 import { getRpcUrl } from '@/utils/network';
 
@@ -38,15 +38,10 @@ const App = () => {
   // Single source of truth: VITE_SOLANA_NETWORK / VITE_SOLANA_RPC_URL (see utils/network.ts)
   const endpoint = useMemo(() => getRpcUrl(), []);
   
-  // Set up supported wallet adapters
-  const wallets = useMemo(
-    () => [
-      new PhantomWalletAdapter(),
-      new SolflareWalletAdapter(),
-      // Removed BackpackWalletAdapter as it's not available
-    ],
-    []
-  );
+  // Phantom and Solflare are listed even when not installed (so users see an install link).
+  // Every other Wallet Standard wallet (Backpack, Coinbase Wallet, Glow, ...) is detected
+  // automatically when the user has it installed, so it needs no code here.
+  const wallets = useMemo(() => [new PhantomWalletAdapter(), new SolflareWalletAdapter()], []);
 
   return (
     <ConnectionProvider endpoint={endpoint}>
@@ -56,6 +51,7 @@ const App = () => {
             <TooltipProvider>
               <Toaster />
               <BrowserRouter basename={baseUrl}>
+                <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-muted-foreground" role="status">Loading...</div>}>
                 <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/create" element={<Create />} />
@@ -66,6 +62,7 @@ const App = () => {
                   {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                   <Route path="*" element={<NotFound />} />
                 </Routes>
+                </Suspense>
               </BrowserRouter>
             </TooltipProvider>
           </QueryClientProvider>

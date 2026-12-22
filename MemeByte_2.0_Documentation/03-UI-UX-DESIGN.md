@@ -37,7 +37,7 @@ Hero:
 - "Create. Launch. Grow."
 - "Launch tokens across chains without writing smart contracts."
 - Create Token CTA
-- Explore Tokens CTA
+- Explore Tools CTA
 - Supported chains strip
 
 Below:
