@@ -8,6 +8,7 @@ import LogoUploadSection from './token-parameters/LogoUploadSection';
 import TokenAuthoritiesSection from './token-parameters/TokenAuthoritiesSection';
 import TokenStandardSection from './token-parameters/TokenStandardSection';
 import { validateTokenParams } from '@/lib/validation';
+import AiStudio from './token-parameters/AiStudio';
 import AdditionalOptionsSection from './token-parameters/AdditionalOptionsSection';
 
 const TokenParametersStep: React.FC<WizardStepProps> = ({ 
@@ -73,6 +74,8 @@ const TokenParametersStep: React.FC<WizardStepProps> = ({
   return (
     <div className="space-y-6">
       <TokenParametersIntro />
+
+      <AiStudio tokenParams={tokenParams} updateTokenParams={updateTokenParams} setLogoPreview={setLogoPreview} />
       
       <div className="grid md:grid-cols-2 gap-6">
         <BasicParametersSection
