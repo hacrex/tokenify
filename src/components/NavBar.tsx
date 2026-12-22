@@ -52,6 +52,9 @@ const NavBar: React.FC = () => {
     to: '/wallet-scan',
     label: 'Wallet Scan'
   }, {
+    to: '/lp-check',
+    label: 'LP Check'
+  }, {
     to: '/evm',
     label: 'EVM Token'
   }, {
