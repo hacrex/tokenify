@@ -14,7 +14,7 @@ const FOOTER_LINKS = [
 ];
 
 const Layout: React.FC<LayoutProps> = ({ children }) => (
-  <div className="flex min-h-screen flex-col bg-background text-foreground">
+  <div className="vault flex min-h-screen flex-col text-foreground">
     <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-signal focus:px-3 focus:py-2 focus:text-signal-foreground">
       Skip to content
     </a>
@@ -22,8 +22,9 @@ const Layout: React.FC<LayoutProps> = ({ children }) => (
     <main id="main" className="flex-grow">
       {children}
     </main>
-    <footer className="border-t border-border px-4 py-8 md:px-6">
-      <div className="container mx-auto flex flex-col gap-4 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
+    <footer className="px-3 pb-6 pt-10 md:px-6">
+      <div className="glass mx-auto max-w-6xl rounded-2xl px-5 py-6">
+      <div className="flex flex-col gap-4 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
         <p>© {new Date().getFullYear()} MemeByte. Open source. Not financial advice.</p>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
           {FOOTER_LINKS.map((l) => (
@@ -32,6 +33,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => (
             </Link>
           ))}
         </nav>
+      </div>
       </div>
     </footer>
   </div>

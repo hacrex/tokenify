@@ -9,6 +9,7 @@ import TokenAuthoritiesSection from './token-parameters/TokenAuthoritiesSection'
 import TokenStandardSection from './token-parameters/TokenStandardSection';
 import { validateTokenParams } from '@/lib/validation';
 import AiStudio from './token-parameters/AiStudio';
+import Coin from '@/components/coin/Coin';
 import AdditionalOptionsSection from './token-parameters/AdditionalOptionsSection';
 
 const TokenParametersStep: React.FC<WizardStepProps> = ({ 
@@ -74,6 +75,17 @@ const TokenParametersStep: React.FC<WizardStepProps> = ({
   return (
     <div className="space-y-6">
       <TokenParametersIntro />
+
+      <div className="glass flex items-center gap-5 rounded-2xl p-4 md:p-5" aria-label="Token preview">
+        <Coin sym={(tokenParams.symbol || 'MEME').trim() || 'MEME'} size={96} lean={-12} shadow aria-hidden />
+        <div className="min-w-0">
+          <p className="truncate font-display text-xl font-extrabold">{tokenParams.name || 'Your token'}</p>
+          <p className="text-sm text-muted-foreground">
+            {(tokenParams.symbol || 'SYMBOL').toUpperCase()}, {tokenParams.supply ? Number(tokenParams.supply).toLocaleString() : '0'} supply, {tokenParams.decimals} decimals
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">Preview only. The coin is decorative and is not stored on-chain.</p>
+        </div>
+      </div>
 
       <AiStudio tokenParams={tokenParams} updateTokenParams={updateTokenParams} setLogoPreview={setLogoPreview} />
       
