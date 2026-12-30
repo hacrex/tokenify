@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Check, TriangleAlert } from 'lucide-react';
 import Layout from '@/components/Layout';
 import { Button } from '@/components/ui/button';
+import Coin from '@/components/coin/Coin';
 
 const REPORT = [
   { ok: true, title: 'Mint authority revoked', detail: 'No one can create more supply.' },
@@ -26,6 +27,15 @@ const STEPS = [
   'Enter the name, symbol, supply and logo.',
   'Choose which powers to keep. Revoking mint, freeze or metadata edits costs 0.1 SOL each.',
   'Approve one transaction. The token and its fees succeed or fail together.',
+];
+
+const NETWORKS = [
+  { sym: 'SOL', name: 'Solana' },
+  { sym: 'ETH', name: 'Ethereum' },
+  { sym: 'BASE', name: 'Base' },
+  { sym: 'BNB', name: 'BNB Chain' },
+  { sym: 'POL', name: 'Polygon' },
+  { sym: 'ARB', name: 'Arbitrum' },
 ];
 
 const FAQ = [
@@ -53,10 +63,10 @@ const FAQ = [
 
 const Index: React.FC = () => (
   <Layout>
-    <section className="container mx-auto grid gap-12 px-4 py-14 md:px-6 md:py-24 lg:grid-cols-[1.15fr_1fr] lg:items-center">
+    <section className="mx-auto grid max-w-6xl gap-10 px-4 pb-14 pt-10 md:px-6 md:pb-24 md:pt-16 lg:grid-cols-[1.05fr_1fr] lg:items-center">
       <div>
-        <h1 className="font-display text-5xl font-extrabold leading-[0.98] md:text-7xl">
-          Launch a Solana token, then prove it is safe.
+        <h1 className="font-display text-5xl font-black leading-[0.96] tracking-[-0.03em] md:text-7xl">
+          Launch a token, then prove it is safe.
         </h1>
         <p className="mt-6 max-w-xl text-lg text-muted-foreground">
           Create the token without code, give up the powers buyers worry about, and share a safety report anyone can verify on-chain.
@@ -71,10 +81,18 @@ const Index: React.FC = () => (
         </div>
       </div>
 
-      <figure aria-label="Example safety report" className="overflow-hidden rounded-lg border border-border bg-card shadow-sm">
+      <div className="mx-auto w-full max-w-md">
+        <div className="relative h-[17rem] w-full sm:h-[19rem]" aria-hidden>
+          <Coin sym="BTC" size={84} lean={-18} blur={1.5} className="absolute left-0 top-4" />
+          <Coin sym="ETH" size={72} lean={16} blur={1} className="absolute right-4 top-0" />
+          <Coin sym="BNB" size={60} lean={-14} blur={1.5} className="absolute bottom-4 left-4 hidden sm:block" />
+          <Coin sym="SOL" size={92} lean={12} className="absolute bottom-2 right-0 hidden sm:block" />
+          <Coin sym="MEME" size={200} lean={-10} shadow interactive className="absolute left-1/2 top-4 -translate-x-1/2" />
+        </div>
+      <figure aria-label="Example safety report" className="glass relative mt-2 overflow-hidden rounded-2xl">
         <div className="tape h-2" aria-hidden />
         <div className="p-5 md:p-6">
-          <figcaption className="font-display text-lg font-bold">Safety report</figcaption>
+          <figcaption className="font-display text-lg font-extrabold">Safety report</figcaption>
           <p className="text-sm text-muted-foreground">Example. Every check is read from the chain.</p>
           <ul className="mt-4 divide-y divide-border">
             {REPORT.map((r) => (
@@ -93,40 +111,60 @@ const Index: React.FC = () => (
           </ul>
         </div>
       </figure>
-    </section>
-
-    <section className="border-t border-border">
-      <div className="container mx-auto px-4 py-14 md:px-6 md:py-20">
-        <h2 className="font-display text-3xl font-extrabold md:text-4xl">Everything for a launch</h2>
-        <ul className="mt-8 divide-y divide-border border-y border-border">
-          {TOOLS.map((t) => (
-            <li key={t.to}>
-              <Link to={t.to} className="grid gap-1 py-4 transition-colors hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:grid-cols-[18rem_1fr_9rem] md:items-baseline md:gap-6 md:px-3">
-                <span className="font-display text-lg font-bold">{t.name}</span>
-                <span className="text-muted-foreground">{t.note}</span>
-                <span className="text-sm font-medium md:text-right">{t.cost}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
 
-    <section className="border-t border-border bg-muted/50">
-      <div className="container mx-auto grid gap-10 px-4 py-14 md:px-6 md:py-20 lg:grid-cols-[1fr_1.2fr]">
-        <h2 className="font-display text-3xl font-extrabold md:text-4xl">Creating a token takes four steps</h2>
-        <ol className="max-w-xl list-decimal space-y-4 pl-6 text-lg marker:font-bold">
-          {STEPS.map((s) => (
-            <li key={s} className="pl-2">{s}</li>
+    <section className="mx-auto max-w-6xl px-4 py-16 md:px-6 md:py-24">
+      <h2 className="font-display text-3xl font-black md:text-5xl">Everything for a launch</h2>
+      <ul className="mt-8 grid gap-4 md:grid-cols-3">
+        {TOOLS.map((t, i) => (
+          <li key={t.to} className={i === 0 ? 'md:col-span-2' : ''}>
+            <Link
+              to={t.to}
+              className="glass group flex h-full flex-col justify-between gap-6 rounded-2xl p-5 transition-colors hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:p-6"
+            >
+              <span>
+                <span className="block font-display text-xl font-extrabold">{t.name}</span>
+                <span className="mt-1 block text-muted-foreground">{t.note}</span>
+              </span>
+              <span className="text-sm font-semibold text-primary">{t.cost}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section className="mx-auto max-w-6xl px-4 pb-16 md:px-6 md:pb-24">
+      <div className="glass grid gap-10 rounded-3xl p-6 md:p-10 lg:grid-cols-[1fr_1.2fr]">
+        <h2 className="font-display text-3xl font-black md:text-4xl">Creating a token takes four steps</h2>
+        <ol className="max-w-xl space-y-5">
+          {STEPS.map((st, n) => (
+            <li key={st} className="flex gap-4 text-lg">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-signal font-display text-sm font-black text-signal-foreground" aria-hidden>{n + 1}</span>
+              <span>{st}</span>
+            </li>
           ))}
         </ol>
       </div>
     </section>
 
-    <section className="border-t border-border">
-      <div className="container mx-auto grid gap-10 px-4 py-14 md:px-6 md:py-20 lg:grid-cols-[1fr_1.2fr]">
-        <h2 className="font-display text-3xl font-extrabold md:text-4xl">Questions</h2>
-        <div className="max-w-2xl divide-y divide-border border-y border-border">
+    <section className="mx-auto max-w-6xl px-4 pb-16 md:px-6 md:pb-24">
+      <h2 className="font-display text-3xl font-black md:text-4xl">One creator, six networks</h2>
+      <p className="mt-2 max-w-xl text-muted-foreground">Coin art is illustrative. Tickers are engraved, not official logos.</p>
+      <ul className="mt-8 grid grid-cols-3 gap-6 sm:grid-cols-6">
+        {NETWORKS.map((n) => (
+          <li key={n.sym} className="flex flex-col items-center gap-3">
+            <Coin sym={n.sym} size={72} lean={-10} shadow aria-hidden />
+            <span className="text-sm font-medium">{n.name}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section className="mx-auto max-w-6xl px-4 pb-8 md:px-6">
+      <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr]">
+        <h2 className="font-display text-3xl font-black md:text-4xl">Questions</h2>
+        <div className="glass max-w-2xl divide-y divide-border rounded-2xl px-5">
           {FAQ.map((f) => (
             <details key={f.q} className="group py-4">
               <summary className="cursor-pointer list-none font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">

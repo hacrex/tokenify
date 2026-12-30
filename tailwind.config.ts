@@ -25,8 +25,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ['Bricolage Grotesque Variable', 'Public Sans Variable', 'system-ui', 'sans-serif'],
-        sans: ['Public Sans Variable', 'system-ui', 'sans-serif'],
+        display: ['Red Hat Display Variable', 'Red Hat Text Variable', 'system-ui', 'sans-serif'],
+        sans: ['Red Hat Text Variable', 'system-ui', 'sans-serif'],
       },
       colors: {
         border: 'hsl(var(--border))',

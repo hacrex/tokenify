@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import WalletConnect from './WalletConnect';
+import Coin from '@/components/coin/Coin';
 
 interface NavItem {
   to: string;
@@ -48,13 +49,18 @@ const GROUPS: NavGroup[] = [
   },
 ];
 
+const applyTheme = (t: 'light' | 'dark') => {
+  document.documentElement.classList.toggle('dark', t === 'dark');
+  document.documentElement.classList.toggle('light', t === 'light');
+};
+
 const linkBase = 'rounded-md px-3 py-2 text-sm font-medium transition-colors';
 
 const NavBar: React.FC = () => {
   const isMobile = useIsMobile();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [theme, setTheme] = useState<'light' | 'dark'>('dark');
 
   useEffect(() => {
     let stored: string | null = null;
@@ -63,9 +69,9 @@ const NavBar: React.FC = () => {
     } catch {
       // storage blocked: fall back to the system setting
     }
-    const next = stored === 'light' || stored === 'dark' ? stored : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    const next = stored === 'light' || stored === 'dark' ? stored : window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
     setTheme(next);
-    document.documentElement.classList.toggle('dark', next === 'dark');
+    applyTheme(next);
   }, []);
 
   useEffect(() => setMenuOpen(false), [location.pathname]);
@@ -73,7 +79,7 @@ const NavBar: React.FC = () => {
   const toggleTheme = () => {
     const next = theme === 'light' ? 'dark' : 'light';
     setTheme(next);
-    document.documentElement.classList.toggle('dark', next === 'dark');
+    applyTheme(next);
     try {
       localStorage.setItem('memebyte.theme', next);
     } catch {
@@ -84,10 +90,10 @@ const NavBar: React.FC = () => {
   const groupActive = (g: NavGroup) => g.items.some((i) => !i.external && location.pathname.startsWith(i.to));
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
-      <div className="container mx-auto flex h-16 items-center justify-between gap-4 px-4 md:px-6">
+    <header className="sticky top-0 z-40 px-3 pt-3 md:px-6">
+      <div className="glass glass-strong mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 rounded-2xl px-3 md:px-4">
         <Link to="/" className="flex items-center gap-2 font-display text-xl font-extrabold tracking-tight">
-          <span aria-hidden className="grid h-7 w-7 place-items-center rounded-[5px] bg-signal text-signal-foreground text-sm font-black">M</span>
+          <Coin sym="M" size={28} thickness={0} aria-hidden />
           MemeByte
         </Link>
 
@@ -96,7 +102,7 @@ const NavBar: React.FC = () => {
             {GROUPS.map((group) => (
               <DropdownMenu key={group.label}>
                 <DropdownMenuTrigger
-                  className={`${linkBase} flex items-center gap-1 hover:bg-accent data-[state=open]:bg-accent ${groupActive(group) ? 'underline decoration-signal decoration-2 underline-offset-[10px]' : ''}`}
+                  className={`${linkBase} flex items-center gap-1 hover:bg-accent data-[state=open]:bg-accent ${groupActive(group) ? 'text-primary' : ''}`}
                 >
                   {group.label}
                   <ChevronDown className="h-3.5 w-3.5" aria-hidden />
@@ -122,7 +128,7 @@ const NavBar: React.FC = () => {
             ))}
             <NavLink
               to="/dashboard"
-              className={({ isActive }) => `${linkBase} hover:bg-accent ${isActive ? 'underline decoration-signal decoration-2 underline-offset-[10px]' : ''}`}
+              className={({ isActive }) => `${linkBase} hover:bg-accent ${isActive ? 'text-primary' : ''}`}
             >
               My tokens
             </NavLink>
@@ -152,7 +158,7 @@ const NavBar: React.FC = () => {
       </div>
 
       {isMobile && menuOpen && (
-        <nav aria-label="Main" className="max-h-[80vh] overflow-y-auto border-t border-border bg-background px-4 pb-6 pt-2">
+        <nav aria-label="Main" className="glass glass-strong mx-auto mt-2 max-h-[75vh] max-w-6xl overflow-y-auto rounded-2xl px-4 pb-6 pt-2">
           {GROUPS.map((group) => (
             <div key={group.label} className="mt-4">
               <p className="px-3 pb-1 text-sm font-semibold text-muted-foreground">{group.label}</p>
