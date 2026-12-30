@@ -1,3 +1,5 @@
+@import '@fontsource-variable/bricolage-grotesque/wght.css';
+@import '@fontsource-variable/public-sans/wght.css';
 
 @tailwind base;
 @tailwind components;
@@ -5,35 +7,43 @@
 
 @layer base {
   :root {
-    --background: 220 33% 98%;
-    --foreground: 220 14% 10%;
+    /* Concrete, ink and one signal yellow. Red and green appear only as safety verdicts. */
+    --background: 220 14% 94%;
+    --foreground: 224 20% 9%;
 
     --card: 0 0% 100%;
-    --card-foreground: 220 14% 10%;
+    --card-foreground: 224 20% 9%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 220 14% 10%;
+    --popover-foreground: 224 20% 9%;
 
-    --primary: 262 100% 64%;
-    --primary-foreground: 210 40% 98%;
+    /* primary is for text, icons and focus; the yellow fill lives in --signal */
+    --primary: 224 20% 9%;
+    --primary-foreground: 220 14% 96%;
 
-    --secondary: 160 92% 50%;
-    --secondary-foreground: 210 40% 98%;
+    --signal: 49 100% 50%;
+    --signal-foreground: 224 20% 9%;
 
-    --muted: 220 14% 96%;
-    --muted-foreground: 220 14% 46%;
+    --secondary: 220 14% 88%;
+    --secondary-foreground: 224 20% 9%;
 
-    --accent: 262 100% 64%;
-    --accent-foreground: 0 0% 100%;
+    --muted: 220 14% 90%;
+    --muted-foreground: 220 9% 34%;
 
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 210 40% 98%;
+    --accent: 220 14% 88%;
+    --accent-foreground: 224 20% 9%;
 
-    --border: 220 14% 90%;
-    --input: 220 14% 90%;
-    --ring: 262 100% 64%;
+    --destructive: 4 72% 44%;
+    --destructive-foreground: 0 0% 100%;
 
-    --radius: 0.75rem;
+    --success: 150 72% 26%;
+    --warning: 32 95% 34%;
+
+    --border: 220 12% 80%;
+    --input: 220 12% 72%;
+    --ring: 224 20% 9%;
+
+    --radius: 0.5rem;
 
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
@@ -46,33 +56,39 @@
   }
 
   .dark {
-    --background: 225 14% 10%;
-    --foreground: 210 40% 98%;
+    --background: 225 14% 8%;
+    --foreground: 220 14% 93%;
 
-    --card: 225 16% 12%;
-    --card-foreground: 210 40% 98%;
+    --card: 225 14% 11%;
+    --card-foreground: 220 14% 93%;
 
-    --popover: 225 16% 12%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 225 14% 11%;
+    --popover-foreground: 220 14% 93%;
 
-    --primary: 262 100% 64%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 49 100% 55%;
+    --primary-foreground: 224 20% 9%;
 
-    --secondary: 160 92% 50%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --signal: 49 100% 50%;
+    --signal-foreground: 224 20% 9%;
 
-    --muted: 225 14% 20%;
-    --muted-foreground: 210 40% 80%;
+    --secondary: 225 12% 18%;
+    --secondary-foreground: 220 14% 93%;
 
-    --accent: 262 100% 64%;
-    --accent-foreground: 210 40% 98%;
+    --muted: 225 12% 15%;
+    --muted-foreground: 220 10% 68%;
 
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 210 40% 98%;
+    --accent: 225 12% 18%;
+    --accent-foreground: 220 14% 93%;
 
-    --border: 225 14% 20%;
-    --input: 225 14% 20%;
-    --ring: 262 100% 64%;
+    --destructive: 4 80% 62%;
+    --destructive-foreground: 224 20% 9%;
+
+    --success: 150 60% 52%;
+    --warning: 36 95% 60%;
+
+    --border: 225 12% 22%;
+    --input: 225 12% 30%;
+    --ring: 49 100% 55%;
   }
 }
 
@@ -81,70 +97,49 @@
     @apply border-border;
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
     @apply bg-background text-foreground antialiased overflow-x-hidden;
-    font-feature-settings: "ss01", "ss02", "cv01", "cv02", "cv03";
+    font-family: 'Public Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   }
-  
+
+  h1, h2, h3 {
+    font-family: 'Bricolage Grotesque Variable', 'Public Sans Variable', system-ui, sans-serif;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p { text-wrap: pretty; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
   /* Scrollbar styling */
   ::-webkit-scrollbar {
     @apply w-1.5;
   }
-  
+
   ::-webkit-scrollbar-track {
     @apply bg-transparent;
   }
-  
+
   ::-webkit-scrollbar-thumb {
     @apply bg-muted-foreground/30 rounded-full hover:bg-muted-foreground/50 transition-colors;
   }
 }
 
 @layer components {
-  .glass-card {
-    @apply bg-white/5 backdrop-blur-xl border border-white/10 shadow-glass;
-  }
-  
-  .glass-panel {
-    @apply bg-gradient-to-b from-white/10 to-white/5 backdrop-blur-xl border border-white/10 shadow-glass;
-  }
-  
-  .glass-button {
-    @apply bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/20 transition-all duration-300;
-  }
-  
-  .glass-input {
-    @apply bg-white/5 backdrop-blur-xl border border-white/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition-colors;
-  }
-  
-  .button-glow {
-    @apply relative overflow-hidden before:absolute before:inset-0 before:bg-primary/20 before:blur-xl before:opacity-0 hover:before:opacity-100 before:transition-opacity;
-  }
-  
-  .text-gradient {
-    @apply bg-gradient-to-r from-solana-purple to-solana-green bg-clip-text text-transparent;
-  }
-  
-  .floating-element {
-    @apply animate-float transition-transform;
-  }
-  
-  .glowing-border {
-    @apply border border-transparent transition-all duration-300 hover:border-primary/50 hover:shadow-neon;
-  }
-}
-
-@layer utilities {
-  .perspective {
-    perspective: 1000px;
-  }
-  
-  .preserve-3d {
-    transform-style: preserve-3d;
-  }
-  
-  .transition-gpu {
-    transform: translateZ(0);
-    backface-visibility: hidden;
+  /* Hazard tape: used once, on the safety report, because that is what the product checks */
+  .tape {
+    background: repeating-linear-gradient(-45deg, hsl(var(--signal)) 0 10px, hsl(var(--signal-foreground)) 10px 20px);
   }
 }

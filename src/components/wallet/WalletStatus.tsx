@@ -19,7 +19,7 @@ const WalletStatus: React.FC<WalletStatusProps> = ({
   return (
     <button 
       onClick={onClick} 
-      className="flex items-center gap-2 px-3 py-2 rounded-lg bg-gradient-to-r from-primary/10 to-secondary/10 hover:from-primary/20 hover:to-secondary/20 transition-colors border border-border/60"
+      className="flex items-center gap-2 rounded-md border border-input bg-card px-3 py-1.5 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {walletIcon && (
         <img src={walletIcon} alt={walletName} className="w-5 h-5" />

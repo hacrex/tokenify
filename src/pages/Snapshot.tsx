@@ -110,8 +110,8 @@ const Snapshot: React.FC = () => {
   return (
     <Layout>
       <div className="container mx-auto px-4 py-8 md:py-12 max-w-3xl">
-        <h1 className="text-2xl md:text-4xl font-bold mb-2 text-gradient text-center">Holder Snapshot</h1>
-        <p className="text-muted-foreground text-center mb-6">
+        <h1 className="font-display text-3xl md:text-4xl font-extrabold mb-2">Holder snapshot</h1>
+        <p className="text-muted-foreground mb-6">
           Export who holds a token or NFTs on {network}. No wallet needed. Use the result for airdrops.
         </p>
 

@@ -223,8 +223,8 @@ const Airdrop: React.FC = () => {
   return (
     <Layout>
       <div className="container mx-auto px-4 py-8 md:py-12 max-w-3xl">
-        <h1 className="text-2xl md:text-4xl font-bold mb-2 text-gradient text-center">Airdrop and Multisend</h1>
-        <p className="text-muted-foreground text-center mb-8">
+        <h1 className="font-display text-3xl md:text-4xl font-extrabold mb-2">Airdrop</h1>
+        <p className="text-muted-foreground mb-8">
           Send SOL or any token to many wallets on {network}. Paste a list, check the preview, approve once.
         </p>
 

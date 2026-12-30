@@ -50,8 +50,8 @@ const Dashboard: React.FC = () => {
   return (
     <Layout>
       <div className="container mx-auto px-4 py-8 md:py-12 max-w-3xl">
-        <h1 className="text-2xl md:text-4xl font-bold mb-2 text-gradient text-center">My Tokens</h1>
-        <p className="text-muted-foreground text-center mb-8">Tokens you created, hold or control on {network}.</p>
+        <h1 className="font-display text-3xl md:text-4xl font-extrabold mb-2">My tokens</h1>
+        <p className="text-muted-foreground mb-8">Tokens you created, hold or control on {network}.</p>
 
         {!publicKey ? (
           <p className="text-center text-muted-foreground">Connect your wallet (top right) to see your tokens.</p>
