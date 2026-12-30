@@ -18,12 +18,12 @@ const AuthorityItem: React.FC<AuthorityItemProps> = ({ name, enabled, icon, fee 
       </div>
       <div className="flex items-center gap-2">
         {enabled ? (
-          <div className="bg-green-500/10 text-green-500 text-xs font-medium px-2 py-1 rounded-full flex items-center gap-1">
+          <div className="bg-success/10 text-success text-xs font-medium px-2 py-1 rounded-full flex items-center gap-1">
             <Check className="h-3 w-3" />
             Enabled
           </div>
         ) : (
-          <div className="bg-amber-500/10 text-amber-500 text-xs font-medium px-2 py-1 rounded-full flex items-center gap-1">
+          <div className="bg-warning/10 text-warning text-xs font-medium px-2 py-1 rounded-full flex items-center gap-1">
             <X className="h-3 w-3" />
             Revoked
           </div>

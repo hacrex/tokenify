@@ -254,7 +254,7 @@ const Airdrop: React.FC = () => {
                     {loadingAsset ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Load'}
                   </Button>
                 </div>
-                {assetError && <p className="mt-2 text-sm text-red-500" role="alert">{assetError}</p>}
+                {assetError && <p className="mt-2 text-sm text-destructive" role="alert">{assetError}</p>}
                 {asset?.kind === 'spl' && (
                   <p className="mt-2 text-sm">
                     <span className="font-medium">{asset.symbol}</span>{' '}
@@ -264,7 +264,7 @@ const Airdrop: React.FC = () => {
                   </p>
                 )}
                 {assetWarnings.map((w) => (
-                  <p key={w} className="mt-2 text-sm text-yellow-600 flex gap-2">
+                  <p key={w} className="mt-2 text-sm text-warning flex gap-2">
                     <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5" /> {w}
                   </p>
                 ))}
@@ -303,10 +303,10 @@ const Airdrop: React.FC = () => {
                   {parsed.keptDuplicates > 0 && `, ${parsed.keptDuplicates} duplicate address(es) kept as separate payments`}
                 </p>
                 {parsed.tooMany && (
-                  <p className="text-red-500">Maximum {MAX_RECIPIENTS} recipients per airdrop. Split the list.</p>
+                  <p className="text-destructive">Maximum {MAX_RECIPIENTS} recipients per airdrop. Split the list.</p>
                 )}
                 {parsed.errors.length > 0 && (
-                  <details className="border border-red-500/30 bg-red-500/10 rounded-lg p-3" open>
+                  <details className="border border-destructive/30 bg-destructive/10 rounded-lg p-3" open>
                     <summary className="cursor-pointer font-medium">{parsed.errors.length} row(s) need fixing</summary>
                     <ul className="mt-2 space-y-1 text-xs max-h-40 overflow-auto">
                       {parsed.errors.slice(0, 50).map((e) => (
@@ -327,7 +327,7 @@ const Airdrop: React.FC = () => {
             <section className="bg-card border border-border rounded-xl p-5">
               <h2 className="font-semibold mb-3">3. Review</h2>
               {!publicKey && <p className="text-sm text-muted-foreground">Connect your wallet (top right) to see costs.</p>}
-              {preflightError && <p className="text-sm text-red-500">{preflightError}</p>}
+              {preflightError && <p className="text-sm text-destructive">{preflightError}</p>}
               {publicKey && !cost && !preflightError && (
                 <p className="text-sm text-muted-foreground flex items-center gap-2">
                   <Loader2 className="w-4 h-4 animate-spin" /> Checking balances and accounts...
@@ -378,10 +378,10 @@ const Airdrop: React.FC = () => {
                   </details>
 
                   {problems.map((p) => (
-                    <p key={p} className="text-red-500 flex gap-2" role="alert"><XCircle className="w-4 h-4 flex-shrink-0 mt-0.5" /> {p}</p>
+                    <p key={p} className="text-destructive flex gap-2" role="alert"><XCircle className="w-4 h-4 flex-shrink-0 mt-0.5" /> {p}</p>
                   ))}
                   {!signAllTransactions && (
-                    <p className="text-yellow-600 flex gap-2"><AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5" /> This wallet cannot approve many transactions at once, so you will be asked once per transaction.</p>
+                    <p className="text-warning flex gap-2"><AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5" /> This wallet cannot approve many transactions at once, so you will be asked once per transaction.</p>
                   )}
                   <p className="text-xs text-muted-foreground">
                     Transfers cannot be undone. Your wallet shows each transaction before you sign. Nothing is sent without your approval.
@@ -395,7 +395,7 @@ const Airdrop: React.FC = () => {
                   </div>
 
                   <Button
-                    className="w-full bg-gradient-to-r from-primary to-secondary"
+                    className="w-full"
                     disabled={!canSend}
                     onClick={() => start(initialStates(batches))}
                   >
@@ -415,12 +415,12 @@ const Airdrop: React.FC = () => {
                 {states.map((s) => (
                   <li key={s.index} className="flex items-center justify-between gap-2">
                     <span className="flex items-center gap-2">
-                      {s.status === 'confirmed' && <CheckCircle2 className="w-4 h-4 text-green-500" />}
-                      {s.status === 'failed' && <XCircle className="w-4 h-4 text-red-500" />}
+                      {s.status === 'confirmed' && <CheckCircle2 className="w-4 h-4 text-success" />}
+                      {s.status === 'failed' && <XCircle className="w-4 h-4 text-destructive" />}
                       {(s.status === 'signing' || s.status === 'sent') && <Loader2 className="w-4 h-4 animate-spin" />}
                       {s.status === 'pending' && <span className="w-4 h-4 rounded-full border border-border inline-block" />}
                       Batch {s.index + 1} ({s.recipients})
-                      {s.error && s.status === 'failed' && <span className="text-xs text-red-500">{s.error}</span>}
+                      {s.error && s.status === 'failed' && <span className="text-xs text-destructive">{s.error}</span>}
                     </span>
                     {s.signature && (
                       <a href={getExplorerUrl('tx', s.signature)} target="_blank" rel="noopener noreferrer" className="text-primary inline-flex items-center gap-1 text-xs">
@@ -440,7 +440,7 @@ const Airdrop: React.FC = () => {
                   </Button>
                 </div>
               )}
-              {allDone && <p className="mt-4 text-sm text-green-600">Done. Every recipient was paid.</p>}
+              {allDone && <p className="mt-4 text-sm text-success">Done. Every recipient was paid.</p>}
             </section>
           )}
         </div>

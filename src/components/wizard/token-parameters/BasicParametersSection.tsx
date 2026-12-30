@@ -119,7 +119,7 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
             Choose a descriptive name for your token (e.g., "Solana Gold")
           </p>
           {touched?.name && errors.name && (
-            <p className="text-xs text-red-500" role="alert">{errors.name}</p>
+            <p className="text-xs text-destructive" role="alert">{errors.name}</p>
           )}
         </div>
         
@@ -139,7 +139,7 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
             A short 3-5 letter symbol for your token (e.g., "GOLD")
           </p>
           {touched?.symbol && errors.symbol && (
-            <p className="text-xs text-red-500" role="alert">{errors.symbol}</p>
+            <p className="text-xs text-destructive" role="alert">{errors.symbol}</p>
           )}
         </div>
         
@@ -240,7 +240,7 @@ const BasicParametersSection: React.FC<BasicParametersSectionProps> = ({
             {formatMaxSupply(decimalsValue)}.
           </p>
           {errors.supply && (
-            <p className="text-xs text-red-500" role="alert">{errors.supply}</p>
+            <p className="text-xs text-destructive" role="alert">{errors.supply}</p>
           )}
         </div>
       </div>

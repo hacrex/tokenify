@@ -68,9 +68,9 @@ const EvmCreate: React.FC = () => {
 
   return (
     <Layout>
-      <div className="container mx-auto max-w-xl py-10 px-4 space-y-6">
+      <div className="container mx-auto px-4 py-8 md:py-12 max-w-3xl space-y-6">
         <div>
-          <h1 className="text-3xl font-bold">Create an EVM token</h1>
+          <h1 className="font-display text-3xl md:text-4xl font-extrabold">Create an EVM token</h1>
           <p className="text-muted-foreground mt-1">
             A standard ERC-20 built on OpenZeppelin. No fees on transfers, no blacklist, no pause. The whole supply goes to your wallet.
           </p>
@@ -82,7 +82,7 @@ const EvmCreate: React.FC = () => {
             id="chain"
             value={chainKey}
             onChange={(e) => setChainKey(e.target.value)}
-            className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+            className="h-10 w-full rounded-md border border-input bg-card px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {EVM_CHAINS.map((c) => (
               <option key={c.key} value={c.key}>{c.name}</option>

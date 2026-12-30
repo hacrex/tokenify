@@ -49,7 +49,7 @@ const LaunchChecklist: React.FC<{ report: TokenReport }> = ({ report }) => {
       <ul className="space-y-3">
         {items.map((item) => (
           <li key={item.id} className="flex gap-3 text-sm">
-            {item.done ? <CheckCircle2 className="w-5 h-5 text-green-500 flex-shrink-0" aria-label="Done" /> : <Circle className="w-5 h-5 text-muted-foreground flex-shrink-0" aria-label="Not done" />}
+            {item.done ? <CheckCircle2 className="w-5 h-5 text-success flex-shrink-0" aria-label="Done" /> : <Circle className="w-5 h-5 text-muted-foreground flex-shrink-0" aria-label="Not done" />}
             <span>
               <span className="font-medium block">{item.title}</span>
               <span className="text-muted-foreground">{item.detail}</span>

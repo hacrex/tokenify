@@ -45,7 +45,7 @@ const ConnectWalletStep: React.FC<WizardStepProps> = ({
       {!connected ? (
         <>
           <div className="bg-muted/50 rounded-lg p-4 mb-6 flex items-start">
-            <AlertTriangle className="w-5 h-5 text-yellow-500 mr-3 mt-0.5 flex-shrink-0" />
+            <AlertTriangle className="w-5 h-5 text-warning mr-3 mt-0.5 flex-shrink-0" />
             <p className="text-sm">
               You'll need a Solana wallet to create a token. Connect an existing wallet or create a new one to continue.
             </p>
@@ -71,8 +71,8 @@ const ConnectWalletStep: React.FC<WizardStepProps> = ({
         </>
       ) : (
         <>
-          <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-4 mb-6 flex items-start">
-            <CheckCircle2 className="w-5 h-5 text-green-500 mr-3 mt-0.5 flex-shrink-0" />
+          <div className="bg-success/10 border border-success/30 rounded-lg p-4 mb-6 flex items-start">
+            <CheckCircle2 className="w-5 h-5 text-success mr-3 mt-0.5 flex-shrink-0" />
             <div>
               <p className="font-medium">Wallet Connected</p>
               <p className="text-sm text-muted-foreground">

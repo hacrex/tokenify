@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useConnection, useWallet } from '@solana/wallet-adapter-react';
+import { useWalletModal } from '@solana/wallet-adapter-react-ui';
 import { Loader2 } from 'lucide-react';
 import Layout from '@/components/Layout';
 import { Button } from '@/components/ui/button';
@@ -27,6 +28,7 @@ const Row: React.FC<{ mint: string; title: string; detail?: string }> = ({ mint,
 const Dashboard: React.FC = () => {
   const { connection } = useConnection();
   const { publicKey } = useWallet();
+  const { setVisible } = useWalletModal();
   const network = getNetworkDisplayName();
   const wallet = publicKey?.toBase58();
 
@@ -54,7 +56,11 @@ const Dashboard: React.FC = () => {
         <p className="text-muted-foreground mb-8">Tokens you created, hold or control on {network}.</p>
 
         {!publicKey ? (
-          <p className="text-center text-muted-foreground">Connect your wallet (top right) to see your tokens.</p>
+          <div className="rounded-lg border border-dashed border-border p-6">
+            <p className="font-medium">No wallet connected</p>
+            <p className="mt-1 text-sm text-muted-foreground">Connect your wallet to see the tokens you created, hold or control.</p>
+            <Button className="mt-4" onClick={() => setVisible(true)}>Connect wallet</Button>
+          </div>
         ) : (
           <div className="space-y-8">
             <section>
@@ -75,7 +81,7 @@ const Dashboard: React.FC = () => {
             <section>
               <h2 className="font-semibold mb-2">Tokens in your wallet</h2>
               {holdings.isFetching && <p className="text-sm text-muted-foreground flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Loading...</p>}
-              {holdings.error && <p className="text-sm text-red-500" role="alert">Could not load your tokens. Try again in a moment.</p>}
+              {holdings.error && <p className="text-sm text-destructive" role="alert">Could not load your tokens. Try again in a moment.</p>}
               {holdings.data && holdings.data.length === 0 && <p className="text-sm text-muted-foreground">No tokens found in this wallet.</p>}
               {holdings.data && holdings.data.length > 0 && (
                 <div className="border border-border rounded-xl divide-y divide-border overflow-hidden">
@@ -100,7 +106,7 @@ const Dashboard: React.FC = () => {
                 {controlled.isFetching && <Loader2 className="w-4 h-4 mr-2 animate-spin" />} Scan
               </Button>
               {controlled.data?.limited && (
-                <p className="text-sm text-yellow-600 mt-2">
+                <p className="text-sm text-warning mt-2">
                   Your RPC endpoint refused part of this scan. Set VITE_SOLANA_RPC_URL to your own provider for full results.
                 </p>
               )}

@@ -32,9 +32,9 @@ const ProgressBar: React.FC<ProgressBarProps> = ({ currentStep, totalSteps, step
                 `}
               >
                 {isCompleted ? (
-                  <Check className="w-5 h-5 text-white" />
+                  <Check className="w-5 h-5 text-primary-foreground" />
                 ) : (
-                  <span className={`text-sm font-medium ${isActive ? 'text-white' : 'text-muted-foreground'}`}>
+                  <span className={`text-sm font-medium ${isActive ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
                     {index + 1}
                   </span>
                 )}
@@ -58,7 +58,7 @@ const ProgressBar: React.FC<ProgressBarProps> = ({ currentStep, totalSteps, step
         <div 
           className="w-10 h-10 rounded-full bg-primary flex items-center justify-center"
         >
-          <span className="text-white font-medium">{currentStep + 1}</span>
+          <span className="text-primary-foreground font-medium">{currentStep + 1}</span>
         </div>
         <div className="ml-3 font-medium">{steps[currentStep].title}</div>
         <div className="ml-auto text-sm text-muted-foreground">

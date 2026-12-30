@@ -71,7 +71,7 @@ const LogoUploadSection: React.FC<LogoUploadSectionProps> = ({
             />
             <div className="absolute bottom-0 right-0 flex space-x-1">
               <button 
-                className="bg-primary text-white p-1 rounded-full"
+                className="bg-primary text-primary-foreground p-1 rounded-full"
                 onClick={(e) => {
                   e.stopPropagation();
                   triggerFileInput();
@@ -80,7 +80,7 @@ const LogoUploadSection: React.FC<LogoUploadSectionProps> = ({
                 <Pencil className="h-4 w-4" />
               </button>
               <button 
-                className="bg-destructive text-white p-1 rounded-full"
+                className="bg-destructive text-destructive-foreground p-1 rounded-full"
                 onClick={(e) => {
                   e.stopPropagation();
                   setLogoPreview(null);

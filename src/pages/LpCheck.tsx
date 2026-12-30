@@ -41,9 +41,9 @@ const LpCheck: React.FC = () => {
 
   return (
     <Layout>
-      <div className="container mx-auto max-w-2xl py-10 px-4 space-y-6">
+      <div className="container mx-auto px-4 py-8 md:py-12 max-w-3xl space-y-6">
         <div>
-          <h1 className="text-3xl font-bold">Liquidity safety check</h1>
+          <h1 className="font-display text-3xl md:text-4xl font-extrabold">Liquidity safety check</h1>
           <p className="text-muted-foreground mt-1">
             Paste the LP token mint of a pool ({getNetworkDisplayName()}). Shows who holds the LP tokens, because whoever holds them can
             remove the liquidity. Pools are created on{' '}

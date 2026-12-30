@@ -86,9 +86,9 @@ const WalletScan: React.FC = () => {
 
   return (
     <Layout>
-      <div className="container mx-auto max-w-2xl py-10 px-4 space-y-6">
+      <div className="container mx-auto px-4 py-8 md:py-12 max-w-3xl space-y-6">
         <div>
-          <h1 className="text-3xl font-bold">Wallet scan</h1>
+          <h1 className="font-display text-3xl md:text-4xl font-extrabold">Wallet scan</h1>
           <p className="text-muted-foreground mt-1">
             Paste any Solana address ({getNetworkDisplayName()}). Nothing to connect for the scan. Finds empty token accounts holding
             SOL rent you can take back, and checks the tokens in the wallet for common scam signs.

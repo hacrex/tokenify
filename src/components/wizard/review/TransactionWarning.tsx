@@ -14,8 +14,8 @@ const TransactionWarning: React.FC<TransactionWarningProps> = ({ tokenParams }) 
   const priorityTip = estimatePriorityFeeSol(tokenParams?.priorityFee);
 
   return (
-    <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-4 flex items-start">
-      <AlertTriangle className="w-5 h-5 text-yellow-500 mr-3 mt-0.5 flex-shrink-0" />
+    <div className="bg-warning/10 border border-warning/30 rounded-lg p-4 flex items-start">
+      <AlertTriangle className="w-5 h-5 text-warning mr-3 mt-0.5 flex-shrink-0" />
       <div className="w-full">
         <p className="font-medium">Important: Transaction Fee Required</p>
         <p className="text-sm text-muted-foreground">
@@ -36,7 +36,7 @@ const TransactionWarning: React.FC<TransactionWarningProps> = ({ tokenParams }) 
                 <span className="font-medium">{line.sol.toFixed(1)} SOL</span>
               </li>
             ))}
-            <li className="flex justify-between border-t border-yellow-500/30 pt-1 font-medium">
+            <li className="flex justify-between border-t border-warning/30 pt-1 font-medium">
               <span>MemeByte fee total</span>
               <span>{fees.totalSol.toFixed(1)} SOL</span>
             </li>

@@ -108,7 +108,7 @@ const ManageToken: React.FC<Props> = ({ report, onChanged }) => {
             <Input value={meta.symbol} onChange={(e) => setMeta({ ...meta, symbol: e.target.value })} placeholder="Symbol" aria-label="Symbol" />
             <Input value={meta.uri} onChange={(e) => setMeta({ ...meta, uri: e.target.value })} placeholder="Metadata link (https:// or ipfs://)" aria-label="Metadata link" className="sm:col-span-2 font-mono text-xs" />
           </div>
-          {metaProblem && <p className="text-sm text-red-500" role="alert">{metaProblem}</p>}
+          {metaProblem && <p className="text-sm text-destructive" role="alert">{metaProblem}</p>}
           <Button
             disabled={Boolean(metaProblem) || busy !== null}
             onClick={() => run('meta', 'Metadata updated', () => updateTokenMetadata(connection, publicKey, sendTransaction, report.mint, meta))}

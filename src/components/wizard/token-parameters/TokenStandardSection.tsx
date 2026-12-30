@@ -111,12 +111,12 @@ const TokenStandardSection: React.FC<Props> = ({ tokenParams, updateTokenParams,
                   />
                 </div>
                 {Number(percent) > 5 && (
-                  <p className="sm:col-span-2 text-sm text-yellow-600">
+                  <p className="sm:col-span-2 text-sm text-warning">
                     A fee above 5% is a red flag for buyers, and safety checkers will warn about it.
                   </p>
                 )}
                 {(errors.transferFee || errors.maxFee) && (
-                  <p className="sm:col-span-2 text-sm text-red-500" role="alert">{errors.transferFee || errors.maxFee}</p>
+                  <p className="sm:col-span-2 text-sm text-destructive" role="alert">{errors.transferFee || errors.maxFee}</p>
                 )}
               </div>
             )}
@@ -134,7 +134,7 @@ const TokenStandardSection: React.FC<Props> = ({ tokenParams, updateTokenParams,
               aria-label="Non-transferable"
             />
           </div>
-          {errors.extensions && <p className="text-sm text-red-500" role="alert">{errors.extensions}</p>}
+          {errors.extensions && <p className="text-sm text-destructive" role="alert">{errors.extensions}</p>}
         </div>
       )}
     </div>

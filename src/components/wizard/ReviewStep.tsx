@@ -51,7 +51,7 @@ const ReviewStep: React.FC<WizardStepProps> = ({
       <div className="mt-8 flex justify-center sm:justify-end my-0 px-2 sm:px-4 md:px-[40px]">
         <Button 
           onClick={onNext} 
-          className="bg-gradient-to-r from-primary to-secondary w-full sm:w-auto sm:px-6 md:px-10 lg:px-[120px]"
+          className="w-full sm:w-auto sm:px-6 md:px-10 lg:px-[120px]"
         >
           Create Token
           <Check className="ml-2 h-4 w-4" />

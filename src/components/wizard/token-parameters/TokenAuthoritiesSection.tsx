@@ -32,7 +32,7 @@ const TokenAuthoritiesSection: React.FC<AuthoritiesSectionProps> = ({
       </p>
 
       <div className="mb-4">
-        <p className="text-sm text-amber-500 font-medium">
+        <p className="text-sm text-warning font-medium">
           *Revoking is irreversible and costs 0.1 SOL per authority. Revoked mint and freeze authority make a token more trustworthy to buyers.
         </p>
       </div>

@@ -128,7 +128,7 @@ const Snapshot: React.FC = () => {
               <Button onClick={takeTokenSnapshot} disabled={!mint.trim() || busy} className="w-full">
                 {busy ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Reading holders...</> : 'Take snapshot'}
               </Button>
-              {error && <p className="text-sm text-red-500" role="alert">{error}</p>}
+              {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
             </div>
 
             {snapshot && (
@@ -188,7 +188,7 @@ const Snapshot: React.FC = () => {
               <Button onClick={takeNftSnapshot} disabled={!mintList.trim() || busy} className="w-full">
                 {busy ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Looking up owners...</> : 'Find owners'}
               </Button>
-              {nftError && <p className="text-sm text-red-500" role="alert">{nftError}</p>}
+              {nftError && <p className="text-sm text-destructive" role="alert">{nftError}</p>}
             </div>
 
             {nft && (

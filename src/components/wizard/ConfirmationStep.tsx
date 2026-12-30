@@ -108,8 +108,8 @@ const ConfirmationStep: React.FC<ConfirmationStepProps> = ({
   if (transactionStatus === 'error') {
     return (
       <div className="flex flex-col items-center justify-center py-8 text-center" role="alert">
-        <div className="w-16 h-16 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center mb-4">
-          <AlertTriangle className="w-8 h-8 text-red-500" />
+        <div className="w-16 h-16 rounded-full bg-destructive/15 flex items-center justify-center mb-4">
+          <AlertTriangle className="w-8 h-8 text-destructive" />
         </div>
         <h3 className="text-2xl font-bold mb-2">Token was not created</h3>
         <p className="text-muted-foreground max-w-md mb-6">
@@ -132,8 +132,8 @@ const ConfirmationStep: React.FC<ConfirmationStepProps> = ({
         transition={{ duration: 0.5 }}
         className="flex flex-col items-center justify-center mb-8"
       >
-        <div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mb-4">
-          <CheckCircle2 className="w-8 h-8 text-green-500" />
+        <div className="w-16 h-16 rounded-full bg-success/15 flex items-center justify-center mb-4">
+          <CheckCircle2 className="w-8 h-8 text-success" />
         </div>
         <h3 className="text-2xl font-bold mb-2 text-center">Token Created Successfully!</h3>
         <p className="text-muted-foreground text-center">
@@ -155,7 +155,7 @@ const ConfirmationStep: React.FC<ConfirmationStepProps> = ({
                 aria-label="Copy mint address"
               >
                 {isMintCopied ? (
-                  <CheckCircle2 className="w-4 h-4 text-green-500" />
+                  <CheckCircle2 className="w-4 h-4 text-success" />
                 ) : (
                   <Copy className="w-4 h-4" />
                 )}
@@ -185,7 +185,7 @@ const ConfirmationStep: React.FC<ConfirmationStepProps> = ({
               aria-label="Copy transaction hash"
             >
               {isCopied ? (
-                <CheckCircle2 className="w-4 h-4 text-green-500" />
+                <CheckCircle2 className="w-4 h-4 text-success" />
               ) : (
                 <Copy className="w-4 h-4" />
               )}

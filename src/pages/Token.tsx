@@ -22,16 +22,16 @@ const short = (value: string): string => `${value.slice(0, 4)}...${value.slice(-
 
 const LEVEL_STYLE: Record<FlagLevel, { box: string; icon: React.ReactNode }> = {
   good: {
-    box: 'border-green-500/30 bg-green-500/10',
-    icon: <ShieldCheck className="w-5 h-5 text-green-500 flex-shrink-0" />,
+    box: 'border-success/30 bg-success/10',
+    icon: <ShieldCheck className="w-5 h-5 text-success flex-shrink-0" />,
   },
   warn: {
-    box: 'border-yellow-500/30 bg-yellow-500/10',
-    icon: <AlertTriangle className="w-5 h-5 text-yellow-500 flex-shrink-0" />,
+    box: 'border-warning/30 bg-warning/10',
+    icon: <AlertTriangle className="w-5 h-5 text-warning flex-shrink-0" />,
   },
   bad: {
-    box: 'border-red-500/30 bg-red-500/10',
-    icon: <ShieldAlert className="w-5 h-5 text-red-500 flex-shrink-0" />,
+    box: 'border-destructive/30 bg-destructive/10',
+    icon: <ShieldAlert className="w-5 h-5 text-destructive flex-shrink-0" />,
   },
 };
 
@@ -120,7 +120,7 @@ const Token: React.FC = () => {
         </form>
 
         {error && (
-          <div className="border border-red-500/30 bg-red-500/10 rounded-lg p-4 text-sm" role="alert">
+          <div className="border border-destructive/30 bg-destructive/10 rounded-lg p-4 text-sm" role="alert">
             {error instanceof Error ? error.message : 'Could not load this token.'}
           </div>
         )}
