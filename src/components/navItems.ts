@@ -32,6 +32,7 @@ export const GROUPS: NavGroup[] = [
   {
     label: 'Grow',
     items: [
+      { to: '/launch', label: 'Launch guide', hint: 'Six steps from new token to trusted launch' },
       { to: '/airdrop', label: 'Airdrop', hint: 'Send to many wallets at once' },
       { to: '/snapshot', label: 'Holder snapshot', hint: 'Export holders as CSV' },
       { to: 'https://raydium.io/liquidity-pools/?tab=standard', label: 'Create pool on Raydium', hint: 'Opens raydium.io', external: true },

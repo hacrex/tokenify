@@ -42,7 +42,7 @@ const LaunchChecklist: React.FC<{ report: TokenReport }> = ({ report }) => {
         <h3 className="font-semibold">Launch checklist</h3>
         <span className="text-sm text-muted-foreground">{done} of {total} done</span>
       </div>
-      <div className="h-2 rounded-full bg-muted overflow-hidden" role="progressbar" aria-valuenow={done} aria-valuemin={0} aria-valuemax={total}>
+      <div className="h-2 rounded-full bg-muted overflow-hidden" role="progressbar" aria-label="Launch progress" aria-valuenow={done} aria-valuemin={0} aria-valuemax={total}>
         <div className="h-full bg-primary transition-all" style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
       </div>
 

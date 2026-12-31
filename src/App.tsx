@@ -19,6 +19,7 @@ const Dashboard = lazy(() => import("./pages/Dashboard"));
 const EvmCreate = lazy(() => import("./pages/EvmCreate"));
 const WalletScan = lazy(() => import("./pages/WalletScan"));
 const LpCheck = lazy(() => import("./pages/LpCheck"));
+const Launch = lazy(() => import("./pages/Launch"));
 
 // Solana wallet adapter imports
 import { ConnectionProvider, WalletProvider } from '@solana/wallet-adapter-react';
@@ -59,6 +60,7 @@ const App = () => {
                   <Route path="/" element={<Index />} />
                   <Route path="/create" element={<Create />} />
                   <Route path="/token/:mint?" element={<Token />} />
+                  <Route path="/launch/:mint?" element={<Launch />} />
                   <Route path="/airdrop" element={<Airdrop />} />
                   <Route path="/snapshot" element={<Snapshot />} />
                   <Route path="/dashboard" element={<Dashboard />} />

@@ -230,8 +230,9 @@ const ConfirmationStep: React.FC<ConfirmationStepProps> = ({
       {mintAddress && (
         <div className="glass mb-6 rounded-2xl p-4">
           <p className="mb-2 font-display font-extrabold">Next steps</p>
-          <ul className="grid gap-2 text-sm sm:grid-cols-3">
-            <li><Link className="text-primary hover:underline" to={`/token/${mintAddress}`}>View your safety report and launch checklist</Link></li>
+          <ul className="grid gap-2 text-sm sm:grid-cols-2">
+            <li><Link className="text-primary underline underline-offset-2" to={`/launch/${mintAddress}`}>Follow the launch guide</Link></li>
+            <li><Link className="text-primary underline underline-offset-2" to={`/token/${mintAddress}`}>View your safety report</Link></li>
             <li><a className="text-primary hover:underline" href="https://raydium.io/liquidity-pools/?tab=standard" target="_blank" rel="noopener noreferrer">Create a liquidity pool on Raydium</a></li>
             <li><Link className="text-primary hover:underline" to="/airdrop">Airdrop to your first holders</Link></li>
           </ul>
