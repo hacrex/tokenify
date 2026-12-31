@@ -22,8 +22,8 @@ const Layout: React.FC<LayoutProps> = ({ children }) => (
     <main id="main" className="flex-grow">
       {children}
     </main>
-    <footer className="px-3 pb-6 pt-10 md:px-6">
-      <div className="glass mx-auto max-w-6xl rounded-2xl px-5 py-6">
+    <footer className="border-t border-border px-4 py-8 md:px-6">
+      <div className="mx-auto max-w-6xl">
       <div className="flex flex-col gap-4 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
         <p>© {new Date().getFullYear()} MemeByte. Open source. Not financial advice.</p>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">

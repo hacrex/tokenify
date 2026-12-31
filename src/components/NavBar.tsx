@@ -9,7 +9,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import WalletConnect from './WalletConnect';
-import Coin from '@/components/coin/Coin';
 
 interface NavItem {
   to: string;
@@ -51,7 +50,6 @@ const GROUPS: NavGroup[] = [
 
 const applyTheme = (t: 'light' | 'dark') => {
   document.documentElement.classList.toggle('dark', t === 'dark');
-  document.documentElement.classList.toggle('light', t === 'light');
 };
 
 const linkBase = 'rounded-md px-3 py-2 text-sm font-medium transition-colors';
@@ -60,7 +58,7 @@ const NavBar: React.FC = () => {
   const isMobile = useIsMobile();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [theme, setTheme] = useState<'light' | 'dark'>('dark');
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
 
   useEffect(() => {
     let stored: string | null = null;
@@ -69,7 +67,7 @@ const NavBar: React.FC = () => {
     } catch {
       // storage blocked: fall back to the system setting
     }
-    const next = stored === 'light' || stored === 'dark' ? stored : window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    const next = stored === 'light' || stored === 'dark' ? stored : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     setTheme(next);
     applyTheme(next);
   }, []);
@@ -90,10 +88,10 @@ const NavBar: React.FC = () => {
   const groupActive = (g: NavGroup) => g.items.some((i) => !i.external && location.pathname.startsWith(i.to));
 
   return (
-    <header className="sticky top-0 z-40 px-3 pt-3 md:px-6">
-      <div className="glass glass-strong mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 rounded-2xl px-3 md:px-4">
+    <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 md:px-6">
         <Link to="/" className="flex items-center gap-2 font-display text-xl font-extrabold tracking-tight">
-          <Coin sym="M" size={28} thickness={0} aria-hidden />
+          <span aria-hidden className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-sm font-black text-primary-foreground">M</span>
           MemeByte
         </Link>
 
@@ -158,7 +156,7 @@ const NavBar: React.FC = () => {
       </div>
 
       {isMobile && menuOpen && (
-        <nav aria-label="Main" className="glass glass-strong mx-auto mt-2 max-h-[75vh] max-w-6xl overflow-y-auto rounded-2xl px-4 pb-6 pt-2">
+        <nav aria-label="Main" className="max-h-[80vh] overflow-y-auto border-b border-border bg-background px-4 pb-6 pt-2">
           {GROUPS.map((group) => (
             <div key={group.label} className="mt-4">
               <p className="px-3 pb-1 text-sm font-semibold text-muted-foreground">{group.label}</p>

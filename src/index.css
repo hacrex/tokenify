@@ -6,113 +6,97 @@
 @tailwind utilities;
 
 @layer base {
-  /* Struck: dark vault is the default. Pearl (light) is the .light variant, set on <html> by the theme toggle. */
+  /* Clean product UI: cool white, ink text, one electric blue. Red and green only for safety verdicts. */
   :root {
-    --background: 222 41% 7%;
-    --foreground: 43 40% 93%;
+    --background: 220 25% 97%;
+    --foreground: 226 45% 8%;
 
-    --card: 222 33% 12%;
-    --card-foreground: 43 40% 93%;
+    --card: 0 0% 100%;
+    --card-foreground: 226 45% 8%;
 
-    --popover: 222 33% 12%;
-    --popover-foreground: 43 40% 93%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 226 45% 8%;
 
-    /* primary is for text, icons and focus; the gold fill lives in --signal */
-    --primary: 41 87% 62%;
-    --primary-foreground: 43 66% 6%;
+    --primary: 228 90% 50%;
+    --primary-foreground: 0 0% 100%;
 
-    --signal: 41 87% 62%;
-    --signal-foreground: 43 66% 6%;
+    --signal: 228 90% 50%;
+    --signal-foreground: 0 0% 100%;
 
-    --secondary: 222 24% 17%;
-    --secondary-foreground: 43 40% 93%;
+    --secondary: 220 20% 93%;
+    --secondary-foreground: 226 45% 8%;
 
-    --muted: 222 26% 14%;
-    --muted-foreground: 222 16% 71%;
+    --muted: 220 20% 94%;
+    --muted-foreground: 224 14% 36%;
 
-    --accent: 222 24% 18%;
-    --accent-foreground: 43 40% 93%;
+    --accent: 220 30% 93%;
+    --accent-foreground: 226 45% 8%;
 
-    --destructive: 13 100% 67%;
-    --destructive-foreground: 43 66% 6%;
+    --destructive: 4 74% 44%;
+    --destructive-foreground: 0 0% 100%;
 
-    --success: 166 65% 56%;
-    --warning: 36 95% 62%;
+    --success: 152 70% 25%;
+    --warning: 28 90% 30%;
 
-    --border: 222 20% 22%;
-    --input: 222 18% 32%;
-    --ring: 41 87% 62%;
+    --border: 220 16% 88%;
+    --input: 220 12% 70%;
+    --ring: 228 90% 50%;
 
     --radius: 0.75rem;
 
-    /* glass surfaces */
-    --glass-fill: 0 0% 100% / 0.06;
-    --glass-fill-strong: 0 0% 100% / 0.09;
-    --glass-edge: 0 0% 100% / 0.14;
-    --glass-solid: 222 33% 12%;
-    --vault-line: 43 40% 93% / 0.035;
-    --vault-glow: 41 87% 62% / 0.10;
-
-    --sidebar-background: 222 33% 12%;
-    --sidebar-foreground: 43 40% 93%;
-    --sidebar-primary: 41 87% 62%;
-    --sidebar-primary-foreground: 43 66% 6%;
-    --sidebar-accent: 222 24% 18%;
-    --sidebar-accent-foreground: 43 40% 93%;
-    --sidebar-border: 222 20% 22%;
-    --sidebar-ring: 41 87% 62%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 226 45% 8%;
+    --sidebar-primary: 228 90% 50%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 30% 93%;
+    --sidebar-accent-foreground: 226 45% 8%;
+    --sidebar-border: 220 16% 88%;
+    --sidebar-ring: 228 90% 50%;
   }
 
-  .light {
-    --background: 40 30% 95%;
-    --foreground: 222 41% 9%;
+  .dark {
+    --background: 228 36% 7%;
+    --foreground: 220 25% 95%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222 41% 9%;
+    --card: 228 30% 11%;
+    --card-foreground: 220 25% 95%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 41% 9%;
+    --popover: 228 30% 11%;
+    --popover-foreground: 220 25% 95%;
 
-    --primary: 222 41% 9%;
-    --primary-foreground: 40 30% 95%;
+    --primary: 226 100% 72%;
+    --primary-foreground: 228 36% 7%;
 
-    --signal: 41 87% 58%;
-    --signal-foreground: 43 66% 6%;
+    --signal: 226 100% 68%;
+    --signal-foreground: 228 36% 7%;
 
-    --secondary: 40 20% 89%;
-    --secondary-foreground: 222 41% 9%;
+    --secondary: 228 22% 17%;
+    --secondary-foreground: 220 25% 95%;
 
-    --muted: 40 20% 91%;
-    --muted-foreground: 222 14% 32%;
+    --muted: 228 24% 14%;
+    --muted-foreground: 224 14% 70%;
 
-    --accent: 40 20% 89%;
-    --accent-foreground: 222 41% 9%;
+    --accent: 228 22% 18%;
+    --accent-foreground: 220 25% 95%;
 
-    --destructive: 8 75% 40%;
-    --destructive-foreground: 0 0% 100%;
+    --destructive: 6 90% 66%;
+    --destructive-foreground: 228 36% 7%;
 
-    --success: 166 80% 21%;
-    --warning: 28 90% 30%;
+    --success: 152 60% 52%;
+    --warning: 36 95% 62%;
 
-    --border: 40 14% 80%;
-    --input: 40 10% 62%;
-    --ring: 222 41% 9%;
+    --border: 228 20% 22%;
+    --input: 228 16% 32%;
+    --ring: 226 100% 72%;
 
-    --glass-fill: 0 0% 100% / 0.62;
-    --glass-fill-strong: 0 0% 100% / 0.8;
-    --glass-edge: 222 41% 9% / 0.12;
-    --glass-solid: 0 0% 100%;
-    --vault-line: 222 41% 9% / 0.045;
-    --vault-glow: 41 87% 58% / 0.22;
-
-    --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 222 41% 9%;
-    --sidebar-primary: 222 41% 9%;
-    --sidebar-primary-foreground: 40 30% 95%;
-    --sidebar-accent: 40 20% 89%;
-    --sidebar-accent-foreground: 222 41% 9%;
-    --sidebar-border: 40 14% 80%;
-    --sidebar-ring: 222 41% 9%;
+    --sidebar-background: 228 30% 11%;
+    --sidebar-foreground: 220 25% 95%;
+    --sidebar-primary: 226 100% 72%;
+    --sidebar-primary-foreground: 228 36% 7%;
+    --sidebar-accent: 228 22% 18%;
+    --sidebar-accent-foreground: 220 25% 95%;
+    --sidebar-border: 228 20% 22%;
+    --sidebar-ring: 226 100% 72%;
   }
 }
 
@@ -162,42 +146,25 @@
 }
 
 @layer components {
-  /* Banknote guilloche: two sets of fine rings and a warm light pool behind the content */
+  /* Page background: flat with a faint grid that fades out below the hero */
   .vault {
     background:
-      radial-gradient(60rem 28rem at 50% -8%, hsl(var(--vault-glow)), transparent 70%),
-      repeating-radial-gradient(circle at 12% 0%, transparent 0 15px, hsl(var(--vault-line)) 15px 16px),
-      repeating-radial-gradient(circle at 92% 38%, transparent 0 19px, hsl(var(--vault-line)) 19px 20px),
+      linear-gradient(to bottom, hsl(var(--background)) 0, hsl(var(--background) / 0) 28rem),
+      linear-gradient(hsl(var(--border) / 0.55) 1px, transparent 1px) 0 0 / 56px 56px,
+      linear-gradient(90deg, hsl(var(--border) / 0.55) 1px, transparent 1px) 0 0 / 56px 56px,
       hsl(var(--background));
+    background-repeat: no-repeat, repeat, repeat, repeat;
   }
 
-  /* Glass: translucent fill, 1px edge, top highlight. Solid fallback when blur is unavailable or transparency is reduced. */
+  /* Surface: solid card with hairline border and soft shadow (name kept from the earlier theme) */
   .glass {
-    background-color: hsl(var(--glass-solid));
-    border: 1px solid hsl(var(--glass-edge));
-    box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.10), 0 12px 40px -16px hsl(222 60% 2% / 0.6);
+    background-color: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    box-shadow: 0 1px 2px hsl(226 45% 8% / 0.04), 0 8px 24px -12px hsl(226 45% 8% / 0.12);
   }
-  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-    .glass {
-      background-color: hsl(var(--glass-fill));
-      -webkit-backdrop-filter: blur(22px) saturate(140%);
-      backdrop-filter: blur(22px) saturate(140%);
-    }
-    .glass-strong {
-      background-color: hsl(var(--glass-fill-strong));
-    }
-  }
-  @media (prefers-reduced-transparency: reduce) {
-    .glass, .glass-strong {
-      background-color: hsl(var(--glass-solid));
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
-  }
-  .light .glass { box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.8), 0 12px 32px -18px hsl(222 41% 9% / 0.25); }
+  .glass-strong { background-color: hsl(var(--card)); }
+  .dark .glass { box-shadow: 0 1px 0 hsl(0 0% 100% / 0.04) inset, 0 8px 24px -12px hsl(0 0% 0% / 0.6); }
 
-  /* Hazard tape: used once, on the safety report, because that is what the product checks */
-  .tape {
-    background: repeating-linear-gradient(-45deg, hsl(var(--signal)) 0 10px, hsl(var(--signal-foreground)) 10px 20px);
-  }
+  /* Top accent bar on the example safety report */
+  .tape { background: hsl(var(--primary)); }
 }
