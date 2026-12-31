@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { PublicKey } from '@solana/web3.js';
 import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { Loader2 } from 'lucide-react';
@@ -18,7 +19,8 @@ const WalletScan: React.FC = () => {
   const { connection } = useConnection();
   const wallet = useWallet();
   const { toast } = useToast();
-  const [address, setAddress] = useState('');
+  const [sp] = useSearchParams();
+  const [address, setAddress] = useState(sp.get('address') ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [scan, setScan] = useState<Scan | null>(null);

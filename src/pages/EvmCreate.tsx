@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import type { EIP1193Provider } from 'viem';
 import { formatEther } from 'viem';
@@ -16,7 +17,9 @@ const getProvider = (): EIP1193Provider | undefined =>
 
 const EvmCreate: React.FC = () => {
   const { toast } = useToast();
-  const [chainKey, setChainKey] = useState('base');
+  const [params] = useSearchParams();
+  const initialChain = EVM_CHAINS.some((c) => c.key === params.get('chain')) ? (params.get('chain') as string) : 'base';
+  const [chainKey, setChainKey] = useState(initialChain);
   const [name, setName] = useState('');
   const [symbol, setSymbol] = useState('');
   const [decimals, setDecimals] = useState('18');

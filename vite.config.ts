@@ -93,7 +93,19 @@ export default defineConfig((config: ConfigEnv) => {
             include: ['buffer', 'process', 'util', 'stream', 'events']
           })
         ],
-        external: ['estree-walker']  // Mark as external to avoid processing it
+        external: ['estree-walker'],  // Mark as external to avoid processing it
+        output: {
+          // Stable vendor chunks cache across deploys and keep the entry bundle small
+          manualChunks(id: string) {
+            if (!id.includes('node_modules')) return undefined;
+            // Solana libraries are left in the entry chunk on purpose: they need the Buffer polyfill to run first
+            if (id.includes('@noble') || id.includes('@scure')) return 'vendor-crypto';
+            if (id.includes('viem') || id.includes('abitype')) return 'vendor-evm';
+            if (id.includes('@radix-ui') || id.includes('cmdk') || id.includes('vaul')) return 'vendor-ui';
+            if (id.includes('framer-motion')) return 'vendor-motion';
+            return undefined;
+          },
+        },
       },
     }
   };
