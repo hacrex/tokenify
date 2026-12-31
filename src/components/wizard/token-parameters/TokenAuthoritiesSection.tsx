@@ -33,7 +33,7 @@ const TokenAuthoritiesSection: React.FC<AuthoritiesSectionProps> = ({
 
       <div className="mb-4">
         <p className="text-sm text-warning font-medium">
-          *Revoking is irreversible and costs 0.1 SOL per authority. Revoked mint and freeze authority make a token more trustworthy to buyers.
+          *Revoking is irreversible. One flat fee of 0.15 SOL covers any number of revocations, and keeping everything is free. Revoked mint and freeze authority make a token more trustworthy to buyers.
         </p>
       </div>
       
@@ -52,11 +52,6 @@ const TokenAuthoritiesSection: React.FC<AuthoritiesSectionProps> = ({
           <p className="text-sm text-muted-foreground">
             Allows you to freeze token accounts of holders
           </p>
-          {authorities.freeze === false && (
-            <div className="absolute top-2 right-2 text-primary font-medium text-sm">
-              +0.1 SOL
-            </div>
-          )}
         </div>
         
         <div className="border border-border rounded-lg p-4 hover:border-primary/30 transition-colors relative">
@@ -83,11 +78,6 @@ const TokenAuthoritiesSection: React.FC<AuthoritiesSectionProps> = ({
           <p className="text-sm text-muted-foreground">
             Makes your token mintable - allows creating more tokens later
           </p>
-          {authorities.mint === false && (
-            <div className="absolute top-2 right-2 text-primary font-medium text-sm">
-              +0.1 SOL
-            </div>
-          )}
         </div>
         
         <div className="border border-border rounded-lg p-4 hover:border-primary/30 transition-colors relative">
@@ -104,11 +94,6 @@ const TokenAuthoritiesSection: React.FC<AuthoritiesSectionProps> = ({
           <p className="text-sm text-muted-foreground">
             Allows you to update token metadata
           </p>
-          {authorities.update === false && (
-            <div className="absolute top-2 right-2 text-primary font-medium text-sm">
-              +0.1 SOL
-            </div>
-          )}
         </div>
       </div>
     </div>

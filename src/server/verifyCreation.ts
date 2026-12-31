@@ -6,7 +6,8 @@
 export interface FeeConfig {
   version: number;
   feeReceiver: string;
-  revokeFeeLamports: bigint;
+  /** one flat fee, due when at least one authority is revoked; covers every revocation */
+  flatFeeLamports: bigint;
 }
 
 export interface ParsedInstruction {
@@ -53,9 +54,10 @@ const keyOf = (key: { pubkey: string } | string): string => (typeof key === 'str
  * Decide whether a confirmed transaction is a MemeByte token creation, and whether the fee that
  * went to the fee wallet matches the fee configuration.
  *
- * Fee rule: 0.1 SOL per REVOKED authority (mint, freeze, update). Mint and freeze revocation is
- * readable from the transaction. Update-authority revocation lives inside the metadata program's
- * data, so it is treated as "either": the accepted range is [revoked * fee, (revoked + 1) * fee].
+ * Fee rule: one flat fee when at least one authority (mint, freeze, update) is revoked, nothing
+ * when all are kept. Mint and freeze revocation is readable from the transaction. Update-authority
+ * revocation lives inside the metadata program's data, so when neither mint nor freeze was revoked
+ * the fee is "either": the accepted range is [0, fee]. Otherwise exactly the flat fee is due.
  */
 export function verifyCreationTransaction(tx: ParsedTransactionLike | null, config: FeeConfig): VerifyResult {
   if (!tx) return { valid: false, reason: 'Transaction not found.' };
@@ -97,9 +99,9 @@ export function verifyCreationTransaction(tx: ParsedTransactionLike | null, conf
   if (!mint || !tokenProgram) return { valid: false, reason: 'No token creation found in this transaction.' };
 
   const freezeRevoked = !freezeSet;
-  const revoked = BigInt((mintRevoked ? 1 : 0) + (freezeRevoked ? 1 : 0));
-  const min = revoked * config.revokeFeeLamports;
-  const max = (revoked + BigInt(1)) * config.revokeFeeLamports;
+  const certainlyRevoked = mintRevoked || freezeRevoked;
+  const min = certainlyRevoked ? config.flatFeeLamports : BigInt(0);
+  const max = config.flatFeeLamports;
   const status: VerifyStatus = paid < min ? 'underpaid' : paid > max ? 'overpaid' : 'ok';
 
   return {

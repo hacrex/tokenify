@@ -13,7 +13,7 @@ const Create: React.FC = () => {
         <div className="mb-8 max-w-3xl mx-auto">
           <h1 className="font-display text-3xl md:text-4xl font-extrabold mb-3">Create a token</h1>
           <p className="text-muted-foreground max-w-2xl">
-            Create a Solana token on {networkName}. You pay network fees, plus 0.1 SOL for each authority you revoke.
+            Create a Solana token on {networkName}. You pay network fees, plus one flat 0.15 SOL fee if you revoke any authority.
           </p>
         </div>
         

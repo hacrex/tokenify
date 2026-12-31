@@ -5,7 +5,7 @@ const TOKEN = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
 const RECEIVER = 'nP7op2wbDbaGDoHmfFxv1ZiqRcuGL7fUSoiWzCuoWC3';
 const CREATOR = 'Creator111111111111111111111111111111111111';
 const MINT = 'Mint1111111111111111111111111111111111111111';
-const config: FeeConfig = { version: 1, feeReceiver: RECEIVER, revokeFeeLamports: BigInt(100_000_000) };
+const config: FeeConfig = { version: 1, feeReceiver: RECEIVER, flatFeeLamports: BigInt(150_000_000) };
 
 const initMint = (freeze: boolean): ParsedInstruction => ({
   program: 'spl-token',
@@ -33,25 +33,31 @@ describe('verifyCreationTransaction', () => {
     expect(r).toMatchObject({ valid: true, status: 'ok', mintAuthorityRevoked: false, freezeAuthorityRevoked: false });
   });
 
-  it('revoking mint and freeze with 0.2 SOL paid -> ok', () => {
-    const r = verifyCreationTransaction(tx([fee(200_000_000), initMint(false), revokeMint()]), config);
+  it('revoking mint and freeze with the flat 0.15 SOL paid -> ok (one fee covers both)', () => {
+    const r = verifyCreationTransaction(tx([fee(150_000_000), initMint(false), revokeMint()]), config);
     expect(r).toMatchObject({ valid: true, status: 'ok', mintAuthorityRevoked: true, freezeAuthorityRevoked: true });
   });
 
-  it('0.3 SOL is accepted when the unseen update authority was also revoked', () => {
-    expect(verifyCreationTransaction(tx([fee(300_000_000), initMint(false), revokeMint()]), config)).toMatchObject({ status: 'ok' });
+  it('revoking only mint costs the same flat fee', () => {
+    expect(verifyCreationTransaction(tx([fee(150_000_000), initMint(true), revokeMint()]), config)).toMatchObject({ status: 'ok' });
   });
 
-  it('flags underpayment', () => {
+  it('flags the old per-authority price as underpaid', () => {
     const r = verifyCreationTransaction(tx([fee(100_000_000), initMint(false), revokeMint()]), config);
-    expect(r).toMatchObject({ valid: true, status: 'underpaid', paidLamports: BigInt(100_000_000), expectedMinLamports: BigInt(200_000_000) });
+    expect(r).toMatchObject({ valid: true, status: 'underpaid', paidLamports: BigInt(100_000_000), expectedMinLamports: BigInt(150_000_000) });
   });
 
-  it('flags no payment at all when authorities were revoked', () => {
+  it('flags no payment at all when mint or freeze was revoked', () => {
     expect(verifyCreationTransaction(tx([initMint(false), revokeMint()]), config)).toMatchObject({ status: 'underpaid' });
   });
 
-  it('flags overpayment', () => {
+  it('flags charging twice the flat fee as overpaid', () => {
+    expect(verifyCreationTransaction(tx([fee(300_000_000), initMint(false), revokeMint()]), config)).toMatchObject({ status: 'overpaid' });
+  });
+
+  it('with mint and freeze kept, either 0 or the flat fee is ok (update authority is invisible here)', () => {
+    expect(verifyCreationTransaction(tx([initMint(true)]), config)).toMatchObject({ status: 'ok' });
+    expect(verifyCreationTransaction(tx([fee(150_000_000), initMint(true)]), config)).toMatchObject({ status: 'ok' });
     expect(verifyCreationTransaction(tx([fee(900_000_000), initMint(true)]), config)).toMatchObject({ status: 'overpaid' });
   });
 

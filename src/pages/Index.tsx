@@ -42,7 +42,7 @@ const NETWORKS = ['Solana', 'Ethereum', 'Base', 'BNB Chain', 'Polygon', 'Arbitru
 const STEPS = [
   'Connect your wallet.',
   'Enter the name, symbol, supply and logo.',
-  'Choose which powers to keep. Revoking mint, freeze or metadata edits costs 0.1 SOL each on Solana.',
+  'Choose which powers to keep. One flat 0.15 SOL fee covers any number of revocations on Solana. Keeping everything is free.',
   'Approve one transaction.',
 ];
 
@@ -53,7 +53,7 @@ const FAQ = [
   },
   {
     q: 'What does it cost?',
-    a: 'Network fees and the rent for the new accounts, paid to Solana. MemeByte adds 0.1 SOL for each authority you choose to revoke. The checking tools are free.',
+    a: 'Network fees and the rent for the new accounts, paid to Solana. MemeByte adds one flat 0.15 SOL fee if you revoke any authority, however many. Keeping them all is free. The checking tools are free.',
   },
   {
     q: 'Which wallets work?',
@@ -116,7 +116,7 @@ const Mock: React.FC<{ id: string }> = ({ id }) => (
             </div>
           ))}
           <div className="mt-1 flex items-center justify-between rounded-md bg-accent px-3 py-2 text-sm">
-            <span>Revoke mint authority</span><span className="font-semibold text-primary">0.1 SOL</span>
+            <span>Revoke authorities</span><span className="font-semibold text-primary">0.15 SOL flat</span>
           </div>
         </div>
       </>
