@@ -76,13 +76,14 @@ const EvmCreate: React.FC = () => {
           </p>
         </div>
 
+        <div className="glass space-y-6 rounded-2xl p-5 md:p-6">
         <div className="space-y-2">
           <Label htmlFor="chain">Network</Label>
           <select
             id="chain"
             value={chainKey}
             onChange={(e) => setChainKey(e.target.value)}
-            className="h-10 w-full rounded-md border border-input bg-card px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-10 w-full rounded-md border border-input bg-card/80 px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {EVM_CHAINS.map((c) => (
               <option key={c.key} value={c.key}>{c.name}</option>
@@ -144,6 +145,7 @@ const EvmCreate: React.FC = () => {
             {renounced && <p>Ownership renounced. No one can mint again.</p>}
           </div>
         )}
+        </div>
       </div>
     </Layout>
   );

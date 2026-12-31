@@ -56,7 +56,7 @@ const Dashboard: React.FC = () => {
         <p className="text-muted-foreground mb-8">Tokens you created, hold or control on {network}.</p>
 
         {!publicKey ? (
-          <div className="rounded-lg border border-dashed border-border p-6">
+          <div className="glass rounded-2xl p-6">
             <p className="font-medium">No wallet connected</p>
             <p className="mt-1 text-sm text-muted-foreground">Connect your wallet to see the tokens you created, hold or control.</p>
             <Button className="mt-4" onClick={() => setVisible(true)}>Connect wallet</Button>
