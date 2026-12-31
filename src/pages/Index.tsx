@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, TriangleAlert } from 'lucide-react';
 import Layout from '@/components/Layout';
 import { Button } from '@/components/ui/button';
 import Tilt from '@/components/Tilt';
+import { percent, type PublicStats } from '@/server/stats';
 
 const REPORT = [
   { ok: true, title: 'Mint authority revoked', detail: 'No one can create more supply.' },
@@ -154,7 +155,35 @@ const Mock: React.FC<{ id: string }> = ({ id }) => (
   </div>
 );
 
-const Index: React.FC = () => (
+/** Real counts when the backend is configured and at least one token exists; otherwise null and the page keeps the static strip */
+const useLiveStats = (): PublicStats | null => {
+  const [stats, setStats] = useState<PublicStats | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/.netlify/functions/stats')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!cancelled && d && Number.isInteger(d.tokens) && d.tokens > 0) setStats(d);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return stats;
+};
+
+const Index: React.FC = () => {
+  const live = useLiveStats();
+  const stats = live
+    ? [
+        { n: live.tokens.toLocaleString(), label: 'tokens created on mainnet' },
+        { n: `${percent(live.mintRevoked, live.tokens) ?? 0}%`, label: 'gave up mint authority' },
+        STATS[1],
+        STATS[3],
+      ]
+    : STATS;
+  return (
   <Layout>
     <section className="mx-auto max-w-6xl px-4 pb-10 pt-14 text-center md:px-6 md:pt-24">
       <h1 className="mx-auto max-w-4xl font-display text-5xl font-black leading-[0.98] tracking-[-0.035em] md:text-8xl">
@@ -194,7 +223,7 @@ const Index: React.FC = () => (
 
     <section className="mx-auto max-w-6xl px-4 md:px-6">
       <dl className="glass grid grid-cols-2 gap-6 rounded-3xl px-6 py-8 md:grid-cols-4">
-        {STATS.map((st) => (
+        {stats.map((st) => (
           <div key={st.label}>
             <dt className="sr-only">{st.label}</dt>
             <dd>
@@ -298,7 +327,9 @@ const Index: React.FC = () => (
         </Button>
       </div>
     </section>
+
   </Layout>
-);
+  );
+};
 
 export default Index;
