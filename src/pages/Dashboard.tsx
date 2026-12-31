@@ -6,6 +6,7 @@ import { useWalletModal } from '@solana/wallet-adapter-react-ui';
 import { Loader2 } from 'lucide-react';
 import Layout from '@/components/Layout';
 import { Button } from '@/components/ui/button';
+import WatchedTokens from '@/components/token/WatchedTokens';
 import { formatRaw } from '@/utils/airdrop/parseRecipients';
 import { getNetworkDisplayName } from '@/utils/network';
 import { findMintsControlledBy, getCreatedTokens, loadHoldings } from '@/utils/token/myTokens';
@@ -55,8 +56,10 @@ const Dashboard: React.FC = () => {
         <h1 className="font-display text-3xl md:text-4xl font-extrabold mb-2">My tokens</h1>
         <p className="text-muted-foreground mb-8">Tokens you created, hold or control on {network}.</p>
 
+        <div className="mb-8"><WatchedTokens /></div>
+
         {!publicKey ? (
-          <div className="rounded-lg border border-dashed border-border p-6">
+          <div className="glass rounded-2xl p-6">
             <p className="font-medium">No wallet connected</p>
             <p className="mt-1 text-sm text-muted-foreground">Connect your wallet to see the tokens you created, hold or control.</p>
             <Button className="mt-4" onClick={() => setVisible(true)}>Connect wallet</Button>
@@ -67,10 +70,10 @@ const Dashboard: React.FC = () => {
               <h2 className="font-semibold mb-2">Created with MemeByte in this browser</h2>
               {created.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
-                  Nothing yet. Tokens you create here show up in this list. <Link to="/create" className="text-primary">Create a token</Link>
+                  Nothing yet. Tokens you create here show up in this list. <Link to="/create" className="text-primary underline underline-offset-2">Create a token</Link>
                 </p>
               ) : (
-                <div className="border border-border rounded-xl divide-y divide-border overflow-hidden">
+                <div className="glass rounded-2xl divide-y divide-border overflow-hidden">
                   {created.map((t) => (
                     <Row key={t.mint} mint={t.mint} title={`${t.name} (${t.symbol})`} detail={new Date(t.createdAt).toLocaleDateString()} />
                   ))}
@@ -84,7 +87,7 @@ const Dashboard: React.FC = () => {
               {holdings.error && <p className="text-sm text-destructive" role="alert">Could not load your tokens. Try again in a moment.</p>}
               {holdings.data && holdings.data.length === 0 && <p className="text-sm text-muted-foreground">No tokens found in this wallet.</p>}
               {holdings.data && holdings.data.length > 0 && (
-                <div className="border border-border rounded-xl divide-y divide-border overflow-hidden">
+                <div className="glass rounded-2xl divide-y divide-border overflow-hidden">
                   {holdings.data.map((h) => (
                     <Row
                       key={h.mint}

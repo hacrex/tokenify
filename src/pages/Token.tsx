@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useConnection, useWallet } from '@solana/wallet-adapter-react';
-import { AlertTriangle, ExternalLink, Loader2, Search, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, Eye, EyeOff, ExternalLink, Link2, Loader2, Search, ShieldAlert, ShieldCheck } from 'lucide-react';
 import Layout from '@/components/Layout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,6 +17,7 @@ import { FlagLevel, inspectToken } from '@/utils/token/inspectToken';
 import { revokeAuthorities } from '@/utils/token/revokeAuthority';
 import { AuthorityKey, getFeeBreakdown } from '@/utils/token/feeCalculation';
 import { getExplorerUrl, getNetworkDisplayName } from '@/utils/network';
+import { addWatch, isWatched, removeWatch } from '@/utils/watchlist';
 
 const short = (value: string): string => `${value.slice(0, 4)}...${value.slice(-4)}`;
 
@@ -46,6 +47,7 @@ const Token: React.FC = () => {
   const [input, setInput] = useState(mint ?? '');
   const [selected, setSelected] = useState<AuthorityKey[]>([]);
   const [isRevoking, setIsRevoking] = useState(false);
+  const [watched, setWatched] = useState(false);
 
   const { data: report, error, isFetching, refetch } = useQuery({
     queryKey: ['token-report', mint, network],
@@ -54,6 +56,34 @@ const Token: React.FC = () => {
     retry: false,
     staleTime: 30_000,
   });
+
+  React.useEffect(() => setWatched(mint ? isWatched(mint) : false), [mint]);
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}/token/${report?.mint ?? mint}`);
+      toast({ title: 'Report link copied', description: 'Anyone with the link can run the same on-chain checks.' });
+    } catch {
+      toast({ title: 'Could not copy', description: 'Copy the address from the page instead.', variant: 'destructive' });
+    }
+  };
+
+  const toggleWatch = () => {
+    if (!report) return;
+    if (watched) {
+      removeWatch(report.mint);
+      setWatched(false);
+      return;
+    }
+    addWatch({
+      mint: report.mint,
+      label: report.metadata?.symbol || report.metadata?.name || report.mint.slice(0, 6),
+      mintAuthority: report.mintAuthority,
+      freezeAuthority: report.freezeAuthority,
+    });
+    setWatched(true);
+    toast({ title: 'Watching this token', description: 'It shows on My tokens. You see a flag there if an authority changes.' });
+  };
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -127,7 +157,7 @@ const Token: React.FC = () => {
 
         {report && (
           <div className="space-y-6">
-            <div className="bg-card border border-border rounded-xl p-5">
+            <div className="glass rounded-2xl p-5">
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <h2 className="text-xl font-semibold truncate">
@@ -146,6 +176,15 @@ const Token: React.FC = () => {
                 >
                   Explorer <ExternalLink className="w-4 h-4" />
                 </a>
+              </div>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Button type="button" variant="outline" size="sm" onClick={copyLink}>
+                  <Link2 className="h-4 w-4" aria-hidden /> Copy report link
+                </Button>
+                <Button type="button" variant="outline" size="sm" onClick={toggleWatch} aria-pressed={watched}>
+                  {watched ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
+                  {watched ? 'Stop watching' : 'Watch this token'}
+                </Button>
               </div>
               <dl className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4 text-sm">
                 <div>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Link } from 'react-router-dom';
 import { PublicKey } from '@solana/web3.js';
 import { useConnection } from '@solana/wallet-adapter-react';
@@ -15,7 +16,8 @@ const VERDICT_LABEL = { strong: 'Liquidity burned', partial: 'Program-held: veri
 
 const LpCheck: React.FC = () => {
   const { connection } = useConnection();
-  const [mint, setMint] = useState('');
+  const [sp] = useSearchParams();
+  const [mint, setMint] = useState(sp.get('mint') ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [report, setReport] = useState<LpSafetyReport | null>(null);

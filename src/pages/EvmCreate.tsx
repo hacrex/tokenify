@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import type { EIP1193Provider } from 'viem';
 import { formatEther } from 'viem';
@@ -16,7 +17,9 @@ const getProvider = (): EIP1193Provider | undefined =>
 
 const EvmCreate: React.FC = () => {
   const { toast } = useToast();
-  const [chainKey, setChainKey] = useState('base');
+  const [params] = useSearchParams();
+  const initialChain = EVM_CHAINS.some((c) => c.key === params.get('chain')) ? (params.get('chain') as string) : 'base';
+  const [chainKey, setChainKey] = useState(initialChain);
   const [name, setName] = useState('');
   const [symbol, setSymbol] = useState('');
   const [decimals, setDecimals] = useState('18');
@@ -76,13 +79,14 @@ const EvmCreate: React.FC = () => {
           </p>
         </div>
 
+        <div className="glass space-y-6 rounded-2xl p-5 md:p-6">
         <div className="space-y-2">
           <Label htmlFor="chain">Network</Label>
           <select
             id="chain"
             value={chainKey}
             onChange={(e) => setChainKey(e.target.value)}
-            className="h-10 w-full rounded-md border border-input bg-card px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-10 w-full rounded-md border border-input bg-card/80 px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {EVM_CHAINS.map((c) => (
               <option key={c.key} value={c.key}>{c.name}</option>
@@ -144,6 +148,7 @@ const EvmCreate: React.FC = () => {
             {renounced && <p>Ownership renounced. No one can mint again.</p>}
           </div>
         )}
+        </div>
       </div>
     </Layout>
   );

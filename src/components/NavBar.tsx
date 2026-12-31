@@ -9,44 +9,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import WalletConnect from './WalletConnect';
-
-interface NavItem {
-  to: string;
-  label: string;
-  hint: string;
-  external?: boolean;
-}
-interface NavGroup {
-  label: string;
-  items: NavItem[];
-}
-
-const GROUPS: NavGroup[] = [
-  {
-    label: 'Create',
-    items: [
-      { to: '/create', label: 'Solana token', hint: 'Classic or Token-2022' },
-      { to: '/evm', label: 'EVM token', hint: 'Ethereum, Base, BNB, Polygon, Arbitrum' },
-    ],
-  },
-  {
-    label: 'Check',
-    items: [
-      { to: '/token', label: 'Token safety', hint: 'Authorities, holders, metadata' },
-      { to: '/wallet-scan', label: 'Wallet scan', hint: 'Reclaim rent, spot risky tokens' },
-      { to: '/lp-check', label: 'Liquidity check', hint: 'Who can pull the pool' },
-    ],
-  },
-  {
-    label: 'Grow',
-    items: [
-      { to: '/airdrop', label: 'Airdrop', hint: 'Send to many wallets at once' },
-      { to: '/snapshot', label: 'Holder snapshot', hint: 'Export holders as CSV' },
-      { to: 'https://raydium.io/liquidity-pools/?tab=standard', label: 'Create pool on Raydium', hint: 'Opens raydium.io', external: true },
-      { to: 'https://raydium.io/portfolio/?position_tab=standard', label: 'Manage pools on Raydium', hint: 'Opens raydium.io', external: true },
-    ],
-  },
-];
+import CommandPalette from './CommandPalette';
+import { GROUPS, NavGroup } from './navItems';
 
 const applyTheme = (t: 'light' | 'dark') => {
   document.documentElement.classList.toggle('dark', t === 'dark');
@@ -85,7 +49,7 @@ const NavBar: React.FC = () => {
     }
   };
 
-  const groupActive = (g: NavGroup) => g.items.some((i) => !i.external && location.pathname.startsWith(i.to));
+  const groupActive = (g: NavGroup) => g.items.some((i) => !i.external && location.pathname.startsWith(i.to.split('?')[0]));
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/30 bg-background/55 backdrop-blur-xl backdrop-saturate-150 dark:border-white/10">
@@ -133,7 +97,8 @@ const NavBar: React.FC = () => {
           </nav>
         )}
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
+          <CommandPalette />
           <button
             onClick={toggleTheme}
             className="rounded-md p-2 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

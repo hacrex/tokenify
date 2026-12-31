@@ -227,6 +227,17 @@ const ConfirmationStep: React.FC<ConfirmationStepProps> = ({
         </div>
       </div>
       
+      {mintAddress && (
+        <div className="glass mb-6 rounded-2xl p-4">
+          <p className="mb-2 font-display font-extrabold">Next steps</p>
+          <ul className="grid gap-2 text-sm sm:grid-cols-3">
+            <li><Link className="text-primary hover:underline" to={`/token/${mintAddress}`}>View your safety report and launch checklist</Link></li>
+            <li><a className="text-primary hover:underline" href="https://raydium.io/liquidity-pools/?tab=standard" target="_blank" rel="noopener noreferrer">Create a liquidity pool on Raydium</a></li>
+            <li><Link className="text-primary hover:underline" to="/airdrop">Airdrop to your first holders</Link></li>
+          </ul>
+        </div>
+      )}
+
       <div className="flex flex-col sm:flex-row gap-4">
         <Button
           variant="outline"
@@ -236,8 +247,8 @@ const ConfirmationStep: React.FC<ConfirmationStepProps> = ({
               navigator.share({
                 title: `My ${tokenParams.name} Token`,
                 text: `Check out my new token ${tokenParams.name} (${tokenParams.symbol}) on Solana ${networkName}!`,
-                url: mintAddress 
-                  ? getExplorerUrl('address', mintAddress)
+                url: mintAddress
+                  ? `${window.location.origin}/token/${mintAddress}`
                   : (txnHash ? getExplorerUrl('tx', txnHash) : window.location.href),
               }).catch((error) => console.log('Error sharing', error));
             } else {
@@ -246,7 +257,7 @@ const ConfirmationStep: React.FC<ConfirmationStepProps> = ({
           }}
         >
           <Share className="mr-2 w-4 h-4" />
-          Share
+          Share report link
         </Button>
         
         <Button className="flex-1" asChild>
