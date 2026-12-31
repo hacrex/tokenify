@@ -44,6 +44,18 @@
 
     --radius: 0.75rem;
 
+    --aurora-1: 214 100% 78% / 0.55;
+    --aurora-2: 268 95% 80% / 0.5;
+    --aurora-3: 190 95% 74% / 0.45;
+    --aurora-4: 326 95% 82% / 0.4;
+    --glass-a: 0 0% 100% / 0.74;
+    --glass-b: 0 0% 100% / 0.46;
+    --glass-edge: 0 0% 100% / 0.8;
+    --glass-hi: 0.9;
+    --glass-shadow: 226 60% 20%;
+    --orb-a: 214 100% 72%;
+    --orb-b: 236 85% 52%;
+
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 226 45% 8%;
     --sidebar-primary: 228 90% 50%;
@@ -55,7 +67,20 @@
   }
 
   .dark {
-    --background: 228 36% 7%;
+    --background: 228 36% 6%;
+
+    --aurora-1: 222 100% 58% / 0.42;
+    --aurora-2: 270 90% 55% / 0.4;
+    --aurora-3: 192 90% 45% / 0.28;
+    --aurora-4: 326 85% 55% / 0.28;
+    --glass-a: 0 0% 100% / 0.12;
+    --glass-b: 0 0% 100% / 0.04;
+    --glass-edge: 0 0% 100% / 0.18;
+    --glass-hi: 0.28;
+    --glass-shadow: 228 60% 2%;
+    --orb-a: 222 100% 70%;
+    --orb-b: 262 80% 46%;
+
     --foreground: 220 25% 95%;
 
     --card: 228 30% 11%;
@@ -146,24 +171,49 @@
 }
 
 @layer components {
-  /* Page background: flat with a faint grid that fades out below the hero */
-  .vault {
-    background:
-      linear-gradient(to bottom, hsl(var(--background)) 0, hsl(var(--background) / 0) 28rem),
-      linear-gradient(hsl(var(--border) / 0.55) 1px, transparent 1px) 0 0 / 56px 56px,
-      linear-gradient(90deg, hsl(var(--border) / 0.55) 1px, transparent 1px) 0 0 / 56px 56px,
-      hsl(var(--background));
-    background-repeat: no-repeat, repeat, repeat, repeat;
-  }
+  /* Page background: flat color. The colored aurora blobs live in <Aurora /> so glass has something to blur. */
+  .vault { background: hsl(var(--background)); isolation: isolate; }
 
-  /* Surface: solid card with hairline border and soft shadow (name kept from the earlier theme) */
+  .aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .aurora i { position: absolute; border-radius: 9999px; filter: blur(90px); }
+  .aurora i:nth-child(1) { width: 44rem; height: 44rem; left: -10%; top: -14%; background: hsl(var(--aurora-1)); }
+  .aurora i:nth-child(2) { width: 38rem; height: 38rem; right: -8%; top: 2%; background: hsl(var(--aurora-2)); }
+  .aurora i:nth-child(3) { width: 40rem; height: 40rem; left: 22%; bottom: -22%; background: hsl(var(--aurora-3)); }
+  .aurora i:nth-child(4) { width: 26rem; height: 26rem; right: 6%; bottom: 8%; background: hsl(var(--aurora-4)); }
+
+  /* Glass: solid fallback first, then translucent fill, blur, bright edge and a top highlight */
   .glass {
+    position: relative;
     background-color: hsl(var(--card));
     border: 1px solid hsl(var(--border));
     box-shadow: 0 1px 2px hsl(226 45% 8% / 0.04), 0 8px 24px -12px hsl(226 45% 8% / 0.12);
   }
   .glass-strong { background-color: hsl(var(--card)); }
-  .dark .glass { box-shadow: 0 1px 0 hsl(0 0% 100% / 0.04) inset, 0 8px 24px -12px hsl(0 0% 0% / 0.6); }
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .glass {
+      background-image: linear-gradient(135deg, hsl(var(--glass-a)), hsl(var(--glass-b)));
+      background-color: transparent;
+      border-color: hsl(var(--glass-edge));
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      backdrop-filter: blur(24px) saturate(180%);
+      box-shadow:
+        inset 0 1px 0 hsl(0 0% 100% / var(--glass-hi)),
+        inset 0 -1px 0 hsl(0 0% 100% / 0.06),
+        0 24px 60px -24px hsl(var(--glass-shadow) / 0.35);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass { background-image: none; background-color: hsl(var(--card)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+
+  /* Glass orb: decorative 3D sphere */
+  .orb {
+    border-radius: 9999px;
+    background:
+      radial-gradient(circle at 30% 24%, hsl(0 0% 100% / 0.95) 0, hsl(0 0% 100% / 0.5) 9%, transparent 28%),
+      radial-gradient(circle at 50% 50%, hsl(var(--orb-a)) 0, hsl(var(--orb-b)) 100%);
+    box-shadow: inset -12px -16px 30px hsl(var(--orb-b) / 0.7), inset 8px 10px 24px hsl(0 0% 100% / 0.35), 0 30px 60px -20px hsl(var(--orb-b) / 0.6);
+  }
 
   /* Top accent bar on the example safety report */
   .tape { background: hsl(var(--primary)); }

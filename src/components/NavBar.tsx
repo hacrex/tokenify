@@ -88,7 +88,7 @@ const NavBar: React.FC = () => {
   const groupActive = (g: NavGroup) => g.items.some((i) => !i.external && location.pathname.startsWith(i.to));
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-white/30 bg-background/55 backdrop-blur-xl backdrop-saturate-150 dark:border-white/10">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 md:px-6">
         <Link to="/" className="flex items-center gap-2 font-display text-xl font-extrabold tracking-tight">
           <span aria-hidden className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-sm font-black text-primary-foreground">M</span>

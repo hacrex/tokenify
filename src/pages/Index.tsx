@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Check, TriangleAlert } from 'lucide-react';
 import Layout from '@/components/Layout';
 import { Button } from '@/components/ui/button';
+import Tilt from '@/components/Tilt';
 
 const REPORT = [
   { ok: true, title: 'Mint authority revoked', detail: 'No one can create more supply.' },
@@ -23,6 +24,16 @@ const SECTIONS = [
   { id: 'check', tab: 'Check', title: 'Check any token before you buy or list it', body: 'Read authorities, metadata, top holders and liquidity straight from the chain, with plain-English flags. Works on tokens made anywhere, and it is free.', to: '/token', cta: 'Check a token' },
   { id: 'wallet', tab: 'Wallet', title: 'Clean up your wallet', body: 'Find empty token accounts and reclaim their rent, and spot risky tokens that landed in your wallet. Rent goes back to you only.', to: '/wallet-scan', cta: 'Scan a wallet' },
   { id: 'grow', tab: 'Grow', title: 'Reward your holders', body: 'Export a holder snapshot as CSV, paste it into the airdrop tool, and send to hundreds of wallets in a few approvals.', to: '/airdrop', cta: 'Open airdrop' },
+];
+
+const TOOLS = [
+  { to: '/create', name: 'Create a Solana token', note: 'Classic or Token-2022', cost: 'Network fees' },
+  { to: '/evm', name: 'Create an EVM token', note: 'Ethereum, Base, BNB, Polygon, Arbitrum', cost: 'Network gas' },
+  { to: '/token', name: 'Check a token', note: 'Authorities, holders, plain-English flags', cost: 'Free' },
+  { to: '/wallet-scan', name: 'Scan a wallet', note: 'Reclaim rent, spot risky tokens', cost: 'Free' },
+  { to: '/lp-check', name: 'Check liquidity', note: 'See who can pull the pool', cost: 'Free' },
+  { to: '/airdrop', name: 'Airdrop', note: 'Send to hundreds of wallets', cost: 'Network fees' },
+  { to: '/snapshot', name: 'Holder snapshot', note: 'Export holders as CSV', cost: 'Free' },
 ];
 
 const NETWORKS = ['Solana', 'Ethereum', 'Base', 'BNB Chain', 'Polygon', 'Arbitrum'];
@@ -92,7 +103,7 @@ const Row: React.FC<{ label: string; value: string }> = ({ label, value }) => (
 
 /** Static illustrations of each tool, built from the same components as the app */
 const Mock: React.FC<{ id: string }> = ({ id }) => (
-  <div className="glass rounded-2xl p-5 md:p-6" aria-hidden>
+  <div className="glass rounded-2xl p-5 md:p-6" aria-hidden style={{ transform: 'perspective(1200px) rotateY(-6deg) rotateX(2deg)' }}>
     {id === 'launch' && (
       <>
         <p className="font-display font-extrabold">New token</p>
@@ -145,28 +156,44 @@ const Mock: React.FC<{ id: string }> = ({ id }) => (
 
 const Index: React.FC = () => (
   <Layout>
-    <section className="mx-auto grid max-w-6xl gap-12 px-4 pb-16 pt-14 md:px-6 md:pb-24 md:pt-24 lg:grid-cols-[1.1fr_1fr] lg:items-center">
-      <div>
-        <h1 className="font-display text-5xl font-black leading-[0.98] tracking-[-0.03em] md:text-7xl">
-          Launch a token, then prove it is safe.
-        </h1>
-        <p className="mt-6 max-w-xl text-lg text-muted-foreground">
-          Create the token without code, give up the powers buyers worry about, and share a safety report anyone can verify on-chain.
-        </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Button asChild size="lg">
-            <Link to="/create">Create a token</Link>
-          </Button>
-          <Button asChild size="lg" variant="outline">
-            <Link to="/token">Check a token</Link>
-          </Button>
-        </div>
+    <section className="mx-auto max-w-6xl px-4 pb-10 pt-14 text-center md:px-6 md:pt-24">
+      <h1 className="mx-auto max-w-4xl font-display text-5xl font-black leading-[0.98] tracking-[-0.035em] md:text-8xl">
+        Launch a token. Prove it is safe.
+      </h1>
+      <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground md:text-xl">
+        Create the token without code, give up the powers buyers worry about, and share a safety report anyone can verify on-chain.
+      </p>
+      <div className="mt-8 flex flex-wrap justify-center gap-3">
+        <Button asChild size="lg">
+          <Link to="/create">Create a token</Link>
+        </Button>
+        <Button asChild size="lg" variant="outline">
+          <Link to="/token">Check a token</Link>
+        </Button>
       </div>
-      <Report />
+
+      <div className="mx-auto mt-14 max-w-4xl [perspective:1400px] md:mt-20">
+        <Tilt max={7} className="relative mx-auto h-[27rem] w-full text-left md:h-[32rem]">
+          <div aria-hidden className="orb absolute hidden sm:block left-[2%] top-[12%] h-28 w-28 md:h-40 md:w-40" style={{ transform: 'translateZ(-90px)' }} />
+          <div aria-hidden className="orb absolute hidden sm:block bottom-[6%] right-[4%] h-24 w-24 md:h-36 md:w-36" style={{ transform: 'translateZ(-60px)', ['--orb-a' as string]: '268 90% 74%', ['--orb-b' as string]: '286 80% 50%' }} />
+          <div className="absolute inset-x-0 top-6 mx-auto max-w-md" style={{ transform: 'translateZ(0)' }}>
+            <Report />
+          </div>
+          <div className="glass absolute left-0 top-[14%] hidden items-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold sm:flex" style={{ transform: 'translateZ(90px)' }}>
+            <Check className="h-4 w-4 text-success" aria-hidden /> Mint revoked
+          </div>
+          <div className="glass absolute right-0 top-[40%] hidden items-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold sm:flex" style={{ transform: 'translateZ(130px)' }}>
+            <Check className="h-4 w-4 text-success" aria-hidden /> Liquidity burned
+          </div>
+          <div className="glass absolute bottom-[8%] left-[6%] hidden items-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold sm:flex" style={{ transform: 'translateZ(60px)' }}>
+            <TriangleAlert className="h-4 w-4 text-warning" aria-hidden /> Top 10 hold 61%
+          </div>
+        </Tilt>
+      </div>
     </section>
 
-    <section className="border-y border-border bg-card">
-      <dl className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 py-8 md:grid-cols-4 md:px-6">
+    <section className="mx-auto max-w-6xl px-4 md:px-6">
+      <dl className="glass grid grid-cols-2 gap-6 rounded-3xl px-6 py-8 md:grid-cols-4">
         {STATS.map((st) => (
           <div key={st.label}>
             <dt className="sr-only">{st.label}</dt>
@@ -179,7 +206,7 @@ const Index: React.FC = () => (
       </dl>
     </section>
 
-    <nav aria-label="Sections" className="sticky top-16 z-30 border-b border-border bg-background/90 backdrop-blur">
+    <nav aria-label="Sections" className="sticky top-16 z-30 border-b border-white/30 bg-background/55 backdrop-blur-xl backdrop-saturate-150 dark:border-white/10">
       <ul className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 py-2 md:px-6">
         {SECTIONS.map((sec) => (
           <li key={sec.id}>
@@ -206,6 +233,23 @@ const Index: React.FC = () => (
     ))}
 
     <section className="mx-auto max-w-6xl px-4 py-14 md:px-6 md:py-20">
+      <h2 className="font-display text-3xl font-black md:text-5xl">All tools</h2>
+      <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {TOOLS.map((t) => (
+          <li key={t.to}>
+            <Link to={t.to} className="glass flex h-full flex-col justify-between gap-6 rounded-2xl p-5 transition-transform hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <span>
+                <span className="block font-display text-lg font-extrabold">{t.name}</span>
+                <span className="mt-1 block text-sm text-muted-foreground">{t.note}</span>
+              </span>
+              <span className="text-sm font-semibold text-primary">{t.cost}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section className="mx-auto max-w-6xl px-4 pb-14 md:px-6 md:pb-20">
       <h2 className="font-display text-3xl font-black md:text-4xl">One creator, six networks</h2>
       <ul className="mt-6 flex flex-wrap gap-3">
         {NETWORKS.map((nw) => (
@@ -214,8 +258,8 @@ const Index: React.FC = () => (
       </ul>
     </section>
 
-    <section className="border-y border-border bg-card">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 md:px-6 md:py-20 lg:grid-cols-[1fr_1.2fr]">
+    <section className="mx-auto max-w-6xl px-4 md:px-6">
+      <div className="glass grid gap-10 rounded-3xl px-6 py-12 md:px-10 md:py-16 lg:grid-cols-[1fr_1.2fr]">
         <h2 className="font-display text-3xl font-black md:text-4xl">Creating a token takes four steps</h2>
         <ol className="max-w-xl space-y-5">
           {STEPS.map((st, n) => (

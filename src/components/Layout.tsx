@@ -18,6 +18,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => (
     <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-signal focus:px-3 focus:py-2 focus:text-signal-foreground">
       Skip to content
     </a>
+    <div className="aurora" aria-hidden><i /><i /><i /><i /></div>
     <NavBar />
     <main id="main" className="flex-grow">
       {children}
