@@ -17,8 +17,8 @@ import { metadataPda } from './inspectToken';
 import { assertExpectedCluster } from '@/utils/network';
 
 /**
- * Permanently revoke authorities on a token you already created. Same price as at creation
- * (0.1 SOL each), charged inside the same transaction so it is atomic: if anything fails you
+ * Permanently revoke authorities on a token you already created. Same flat fee as at creation
+ * (0.15 SOL, however many you select), charged inside the same transaction so it is atomic: if anything fails you
  * are not charged and nothing changes.
  *
  *   mint   -> no one can ever mint more supply

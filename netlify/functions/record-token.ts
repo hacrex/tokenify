@@ -67,7 +67,7 @@ export default async (req: Request): Promise<Response> => {
     const config: FeeConfig = {
       version: row.version,
       feeReceiver: row.fee_receiver,
-      revokeFeeLamports: BigInt(row.revoke_fee_lamports),
+      flatFeeLamports: BigInt(row.revoke_fee_lamports) // column name kept; it holds the flat fee since version 2,
     };
 
     // The transaction itself, straight from the chain. A just-confirmed transaction can take a

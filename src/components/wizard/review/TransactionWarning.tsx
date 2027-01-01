@@ -33,12 +33,12 @@ const TransactionWarning: React.FC<TransactionWarningProps> = ({ tokenParams }) 
             {fees.lines.map((line) => (
               <li key={line.key} className="flex justify-between">
                 <span>{line.label}</span>
-                <span className="font-medium">{line.sol.toFixed(1)} SOL</span>
+                <span className="font-medium">{line.sol.toFixed(2)} SOL</span>
               </li>
             ))}
             <li className="flex justify-between border-t border-warning/30 pt-1 font-medium">
               <span>MemeByte fee total</span>
-              <span>{fees.totalSol.toFixed(1)} SOL</span>
+              <span>{fees.totalSol.toFixed(2)} SOL</span>
             </li>
           </ul>
         )}

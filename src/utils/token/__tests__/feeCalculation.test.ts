@@ -11,13 +11,13 @@ describe('getFeeBreakdown', () => {
     expect(isRevoked({}, 'mint')).toBe(false);
   });
 
-  it('charges 0.1 SOL per revoked authority in exact lamports', () => {
-    expect(getFeeBreakdown({ freeze: false, mint: true, update: true }).totalLamports).toBe(100_000_000);
-    expect(getFeeBreakdown({ freeze: false, mint: false, update: true }).totalLamports).toBe(200_000_000);
-    // 0.1 + 0.1 + 0.1 would be 0.30000000000000004 with floats
+  it('charges one flat 0.15 SOL however many authorities are revoked', () => {
+    expect(getFeeBreakdown({ freeze: false, mint: true, update: true }).totalLamports).toBe(150_000_000);
+    expect(getFeeBreakdown({ freeze: false, mint: false, update: true }).totalLamports).toBe(150_000_000);
     const all = getFeeBreakdown({ freeze: false, mint: false, update: false });
-    expect(all.totalLamports).toBe(300_000_000);
-    expect(all.totalSol).toBe(0.3);
-    expect(all.lines).toHaveLength(3);
+    expect(all.totalLamports).toBe(150_000_000);
+    expect(all.totalSol).toBe(0.15);
+    expect(all.lines).toHaveLength(1);
+    expect(all.lines[0].key).toBe('flat');
   });
 });

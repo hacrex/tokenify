@@ -247,7 +247,7 @@ const Token: React.FC = () => {
               <div className="border border-primary/30 bg-primary/5 rounded-xl p-5">
                 <h3 className="font-semibold mb-1">You control this token</h3>
                 <p className="text-sm text-muted-foreground mb-4">
-                  Revoking is permanent and costs 0.1 SOL per authority. Buyers trust tokens with revoked authorities more.
+                  Revoking is permanent. One flat 0.15 SOL fee covers everything you select. Buyers trust tokens with revoked authorities more.
                 </p>
                 <div className="space-y-3 mb-4">
                   {revocable.map(({ key, label }) => (

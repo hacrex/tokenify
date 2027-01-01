@@ -71,7 +71,7 @@ describe('record-token function', () => {
   });
 
   it('stores token, fee record and audit row from the CHAIN data, not the request', async () => {
-    stubBackend(100_000_000); // only mint revoked => 0.1 to 0.2 SOL due; 0.1 paid => ok
+    stubBackend(100_000_000); // only mint revoked => flat fee due; 0.1 paid with a 0.1 flat config => ok
     const res = await handler(request({ signature: SIG, network: 'devnet', creator: 'Spoofed', mint: 'Spoofed' }));
     expect(await res.json()).toEqual({ recorded: true, status: 'ok' });
     const tables = writes.map((w) => w.url.split('/rest/v1/')[1]);

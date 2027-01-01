@@ -43,7 +43,7 @@ describe('facts builders', () => {
       priorityFee: 'fast',
     } as TokenParams;
     const facts = toCreateFacts(params);
-    expect(facts).toMatchObject({ revokeMint: true, revokeFreeze: false, revokeUpdate: true, transferFeePercent: 2.5, platformFeeSol: 0.2, priority: 'fast' });
+    expect(facts).toMatchObject({ revokeMint: true, revokeFreeze: false, revokeUpdate: true, transferFeePercent: 2.5, platformFeeSol: 0.15, priority: 'fast' });
     expect(parseExplainFacts(facts)).toEqual(facts);
   });
 
