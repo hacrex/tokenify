@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
 
 const BASE = process.env.BASE_URL ?? 'http://127.0.0.1:4179';
-const ROUTES = ['/', '/create', '/token', '/airdrop', '/snapshot', '/dashboard', '/evm', '/wallet-scan', '/lp-check', '/nope'];
+const ROUTES = ['/', '/create', '/token', '/airdrop', '/snapshot', '/dashboard', '/evm', '/wallet-scan', '/lp-check', '/launch', '/nope'];
 const axe = readFileSync(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
 
 const failures = [];
