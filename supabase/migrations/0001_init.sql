@@ -65,7 +65,7 @@ create table if not exists public.audit_logs (
 create index if not exists audit_logs_action_idx on public.audit_logs (action, created_at desc);
 
 -- No updates or deletes on the audit log, for anyone (service role included, via trigger)
-create or replace function public.audit_logs_immutable() returns trigger language plpgsql as $$
+create or replace function public.audit_logs_immutable() returns trigger language plpgsql set search_path = '' as $$
 begin
   raise exception 'audit_logs is append-only';
 end;
@@ -75,7 +75,7 @@ create trigger audit_logs_no_update before update or delete on public.audit_logs
   for each row execute function public.audit_logs_immutable();
 
 -- Every fee configuration change is itself audited
-create or replace function public.fee_config_audit() returns trigger language plpgsql security definer as $$
+create or replace function public.fee_config_audit() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
   insert into public.audit_logs (actor, action, subject, details)
   values ('system', 'fee_config.' || lower(tg_op), new.version::text,
